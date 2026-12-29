@@ -1,0 +1,6 @@
+config,weight_mb,output_mse,p50_ms,pareto_status,audit_verdict
+Baseline_FP32,50.4381,0.0,21.016,Nondominated,Verified baseline
+Dynamic_INT8,12.6095,0.000108,20.281,Nondominated,Strongest accuracy-speed-memory balance on PyTorch CPU
+Uniform_INT4_Sim,6.3048,0.001651,21.457,Nondominated (min memory),Storage-only win; no CPU speedup without packed kernels
+Adaptive_Mixed_INT4_INT8,7.881,0.001397,21.701,Nondominated,-15.4% MSE vs Uniform INT4; P99 tail latency spike (55.41 ms)
+SVD_LowRank_50pct,37.8552,0.07541,17.193,Nondominated (min latency),Fastest P50 (-18.2%) but unacceptable MSE without LoRA healing

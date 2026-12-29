@@ -1,0 +1,10 @@
+component,file_path,classification,notes
+HardwareProfiler,src/hardware/profiler.py,Verified and implemented,Tested via pytest & 02_HARDWARE_PROFILE.json
+ModelSensitivityProfiler,src/profiling/sensitivity.py,Verified and implemented,Tested on 4-layer Transformer
+AdaptivePrecisionAllocator,src/quantization/adaptive_precision.py,Implemented but unverified on 7B+,Simulated INT4; no packed INT4 CPU kernel
+SVDCompressor,src/compression/svd_compressor.py,Verified and implemented,Fastest P50 (17.193 ms) but high MSE (0.07541)
+ReasoningPreserver,src/reasoning/preserver.py,Partially implemented,PAL & TokenSkip implemented; Step-LoRA not implemented
+KVCacheManager,src/memory/kv_manager.py,Verified and implemented,KIVI 2-bit & StreamingLLM sinks tested
+ParetoOptimizer,src/optimization/pareto.py,Verified and implemented,Nondominated filter tested
+EAGLE-2 / LayerSkip,N/A,Research only,Not implemented in src/
+Marlin / T-MAC / bitnet.cpp,N/A,Missing,No CUDA GPU or C++ kernel build on host

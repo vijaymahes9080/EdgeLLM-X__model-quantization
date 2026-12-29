@@ -1,0 +1,6 @@
+direction,novelty_class,existing_prior_art,feasibility,recommended_for_stage05
+Reasoning-Aware Mixed Precision + Step-LoRA,Genuinely Novel Combination,AWQ + arXiv:2501.03035 (separate),High (1B-3B on CPU/GPU),YES (Primary Hypothesis)
+Hardware-Adaptive Kernel Routing,Incremental Engineering,llama.cpp / MLC-LLM / T-MAC,High,Supporting
+Adaptive 2-bit KV Cache (PM-KVQ + KIVI),Incremental Extension,KIVI (ICML 2024) + PM-KVQ (arXiv:2505.21206),Medium-High,Supporting
+Hybrid Memory Execution,Existing Technique,PowerInfer-2 / LLM in a flash,Low on CPU-only host,No
+Pareto Research Controller,Incremental Engineering,Multi-fidelity NAS / BO,High,Supporting
