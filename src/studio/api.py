@@ -21,6 +21,7 @@ from src.offline_intel import (
     LocalKnowledgeEngine,
     OfflineIntelligenceRouter,
 )
+from src.models import ModelEntry, ModelRegistry
 from src.studio.packager import DeploymentPackager
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -39,6 +40,7 @@ _quality_gate_engine = QualityGateEngine()
 _knowledge_engine = LocalKnowledgeEngine()
 _offline_router = OfflineIntelligenceRouter(knowledge_engine=_knowledge_engine)
 _packager = DeploymentPackager()
+_model_registry = ModelRegistry()
 
 
 class FeasibilityRequest(BaseModel):
@@ -90,6 +92,25 @@ class PackageExportRequest(BaseModel):
     mode: PolicyMode = PolicyMode.MODE_D
     target_runtime: str = "llama.cpp"
     output_dir: Optional[str] = None
+
+
+class ModelSelectRequest(BaseModel):
+    model_id: str = Field(..., min_length=1)
+
+
+class ModelRegisterRequest(BaseModel):
+    model_id: str = Field(..., min_length=1)
+    name: str = Field(..., min_length=1)
+    family: str = "Custom"
+    params_b: float = Field(..., gt=0)
+    layers: int = Field(32, gt=0)
+    kv_heads: int = Field(8, gt=0)
+    head_dim: int = Field(128, gt=0)
+    context_length: int = Field(8192, gt=0)
+    license: str = "Apache-2.0"
+    architecture: str = "LlamaForCausalLM"
+    hf_repo: str = ""
+    recommended_quant: str = "Q4_K_M"
 
 
 @app.get("/")
@@ -185,3 +206,68 @@ def export_deployment_package(req: PackageExportRequest):
         output_dir=req.output_dir,
     )
     return asdict(bundle)
+
+
+@app.get("/api/v1/models")
+def list_models(
+    family: Optional[str] = None,
+    max_params_b: Optional[float] = None,
+    search: Optional[str] = None,
+):
+    models = _model_registry.list_models(family=family, max_params_b=max_params_b, search=search)
+    active = _model_registry.get_active_model()
+    return {
+        "active_model_id": active.model_id,
+        "active_model": active.to_dict(),
+        "total": len(models),
+        "families": _model_registry.list_families(),
+        "models": [m.to_dict() for m in models],
+    }
+
+
+@app.post("/api/v1/models/select")
+def select_active_model(req: ModelSelectRequest):
+    try:
+        model = _model_registry.set_active_model(req.model_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    return {"active_model_id": model.model_id, "model": model.to_dict()}
+
+
+@app.post("/api/v1/models/register")
+def register_custom_model(req: ModelRegisterRequest):
+    try:
+        entry = ModelEntry(
+            model_id=req.model_id,
+            name=req.name,
+            family=req.family,
+            params_b=req.params_b,
+            layers=req.layers,
+            kv_heads=req.kv_heads,
+            head_dim=req.head_dim,
+            context_length=req.context_length,
+            license=req.license,
+            architecture=req.architecture,
+            hf_repo=req.hf_repo or req.model_id,
+            recommended_quant=req.recommended_quant,
+            is_custom=True,
+        )
+        saved = _model_registry.register_custom_model(entry)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    return {"registered": True, "model": saved.to_dict()}
+
+
+@app.delete("/api/v1/models/{model_id}")
+def delete_custom_model(model_id: str):
+    try:
+        deleted = _model_registry.delete_custom_model(model_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    if not deleted:
+        raise HTTPException(status_code=404, detail=f"Custom model '{model_id}' not found.")
+    return {
+        "deleted": True,
+        "model_id": model_id,
+        "active_model_id": _model_registry.get_active_model().model_id,
+    }

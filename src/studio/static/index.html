@@ -23,11 +23,17 @@
 
   <nav class="tabs">
     <button class="tab-btn active" data-tab="hardware">1. Hardware Profiler</button>
-    <button class="tab-btn" data-tab="feasibility">2. Feasibility Lab</button>
-    <button class="tab-btn" data-tab="pareto">3. Pareto Frontier Lab</button>
-    <button class="tab-btn" data-tab="offline">4. Offline Intelligence</button>
-    <button class="tab-btn" data-tab="packager">5. Deployment Packager</button>
+    <button class="tab-btn" data-tab="models">2. Model Library</button>
+    <button class="tab-btn" data-tab="feasibility">3. Feasibility Lab</button>
+    <button class="tab-btn" data-tab="pareto">4. Pareto Frontier Lab</button>
+    <button class="tab-btn" data-tab="offline">5. Offline Intelligence</button>
+    <button class="tab-btn" data-tab="packager">6. Deployment Packager</button>
   </nav>
+
+  <div id="active-model-banner" class="active-banner">
+    Active Model: <strong id="active-model-name">Qwen2.5-1.5B-Instruct</strong>
+    <span id="active-model-meta" class="muted">1.54B · 28L · Q4_K_M</span>
+  </div>
 
   <main class="container">
     <!-- Tab 1: Hardware Profiler -->
@@ -36,6 +42,38 @@
       <p class="beginner-hint">Inspect your local CPU, RAM, and accelerator envelope before choosing a quantization policy.</p>
       <button id="btn-refresh-hw" class="primary">Profile Local Hardware</button>
       <pre id="hw-output" class="output-box">Click "Profile Local Hardware" to inspect...</pre>
+    </section>
+
+    <!-- Tab 2: Model Library -->
+    <section id="tab-models" class="tab-panel">
+      <h2>Open-Weight Model Library</h2>
+      <p class="beginner-hint">Browse, filter, and switch between open-weight models or register your own custom HuggingFace/local model.</p>
+      <div class="form-grid">
+        <label>Search <input id="model-search" placeholder="e.g. Qwen3, Llama, DeepSeek..." /></label>
+        <label>Family
+          <select id="model-family-filter">
+            <option value="">All Families</option>
+          </select>
+        </label>
+        <label>Max Params (B) <input id="model-max-params" type="number" step="0.5" placeholder="Any size" /></label>
+      </div>
+      <div id="model-list" class="model-grid">Loading models...</div>
+
+      <h3 class="section-subtitle">Register Custom Model</h3>
+      <div class="form-grid">
+        <label>Model ID <input id="reg-id" placeholder="my-custom-llm-3b" /></label>
+        <label>Display Name <input id="reg-name" placeholder="My Custom LLM 3B" /></label>
+        <label>Family <input id="reg-family" value="Custom" /></label>
+        <label>Params (B) <input id="reg-params" type="number" step="0.1" value="3.0" /></label>
+        <label class="expert-only">Layers <input id="reg-layers" type="number" value="32" /></label>
+        <label class="expert-only">KV Heads <input id="reg-kv-heads" type="number" value="8" /></label>
+        <label class="expert-only">Head Dim <input id="reg-head-dim" type="number" value="128" /></label>
+        <label>Context Length <input id="reg-ctx" type="number" value="8192" /></label>
+        <label>HF Repo / Path <input id="reg-hf" placeholder="org/model-name or local path" /></label>
+        <label>Recommended Quant <input id="reg-quant" value="Q4_K_M" /></label>
+      </div>
+      <button id="btn-register-model" class="primary">Register Custom Model</button>
+      <pre id="reg-output" class="output-box"></pre>
     </section>
 
     <!-- Tab 2: Feasibility Lab -->
