@@ -1,0 +1,16 @@
+technique,domain,precision_or_type,retraining_required,storage_compression,real_edge_speedup,reasoning_impact,primary_hardware_target,key_reference
+GQA (Grouped-Query Attention),A_Architecture,Architecture (KV heads),Uptraining (~5%) or Pretrain,KV cache 4x-8x smaller,Yes (reduces KV bandwidth),Neutral/Positive,All (CPU/GPU/NPU),arXiv:2305.13245
+MLA (Multi-head Latent Attention),A_Architecture,Low-rank KV latent,Pretrain from scratch,KV cache ~93% smaller,Yes (high throughput),Positive,GPU / NPU,arXiv:2405.04434
+Mamba / Mamba-2 (SSM),A_Architecture,Recurrent O(1) state,Pretrain from scratch,No KV cache (O(1) state),Yes (2x-8x vs Mamba-1),Weaker exact recall,GPU / Edge NPU,arXiv:2312.00752 / 2405.21060
+AWQ (Activation-aware),B_Quantization,W4A16 (INT4),No (PTQ),~3.5x-4x,Yes (3.2x on Jetson Orin),Preserves >98-99% at 4-bit,GPU (Jetson/Laptop),arXiv:2306.00978
+GPTQ,B_Quantization,W4A16 / W3A16 (INT4/3),No (PTQ),~4x-5.3x,Yes (with Marlin/ExLlama),4-bit good; 3-bit degrades math,GPU (CUDA/Vulkan),arXiv:2210.17323
+GGUF K-Quants (Q4_K_M),B_Quantization,Mixed 4-bit superblocks,No (PTQ),~3.5x,Yes (llama.cpp SIMD/Metal),Preserves >98% general/multilingual,CPU / Apple Silicon / Mobile,ggml-org/llama.cpp
+QuaRot / SpinQuant,B_Quantization,W4A4KV4 (INT4),No (QuaRot) / Calib (SpinQuant),4x (weights+act+KV),Yes (2.16x prefill),Preserves >98% at 4-bit,INT4 Tensor Cores / NPU,arXiv:2404.00456 / 2405.16406
+BitNet b1.58 + bitnet.cpp,B_Quantization,W1.58A8 (Ternary),Yes (Pretrain / QAT),~10x vs FP16,Yes (2.37x-6.17x CPU),Matches FP16 at 3B+ scale,x86 AVX2/512 & ARM NEON,arXiv:2402.17764 / 2502.11880
+QuIP# / AQLM,B_Quantization,2-bit Vector/Lattice,No (PTQ + fine-tune),~7.5x-8x,Only with custom LUT kernels,Degrades math/code vs 4-bit,High-end CUDA GPU,arXiv:2402.04396 / 2401.06118
+Wanda / SparseGPT (Unstructured),C_Compression,50% Unstructured Sparsity,No (PTQ),~2x (sparse format),NO on dense GPUs (storage only),Moderate drop at 50%,Sparse CPU (DeepSparse) only,arXiv:2306.11695 / 2301.00774
+2:4 N:M Sparsity,C_Compression,2:4 Structured Sparsity,Fine-tuning recommended,~2x,Yes (up to 2x on Ampere+),Minimal drop after recovery,NVIDIA Ampere+ (Jetson Orin),arXiv:2104.08378
+LLM-Pruner / ShortGPT / LayerDrop,C_Compression,Structured Channel/Layer,LoRA healing recommended,20%-50% dense reduction,Yes (universal dense speedup),Math/gen degrades without healing,All (CPU/GPU/NPU),arXiv:2305.11627 / 2403.03853
+EAGLE-2 Speculative Decoding,E_Inference,Dynamic Draft Tree,Train lightweight head,Small head (~0.2-0.9B),Yes (3.05x-4.26x),Lossless (exact target),GPU / Apple Silicon,arXiv:2406.16858
+KIVI / KVQuant,E_Inference,2-bit/3-bit KV Cache,No (tuning-free),4x-8x KV reduction,Yes (2.35x-3.47x throughput),Preserves GSM8K at 2-bit (KIVI),GPU / Edge Long-Context,arXiv:2402.02750 / 2401.18079
+PowerInfer / LLM in a flash,E_Inference,Hybrid CPU-GPU / Flash,ReLU/Sparsity preferred,Runs 2x-7x > DRAM,Yes (11x-29x vs naive),Lossless (if sparse model),Laptop / Mobile (UFS),arXiv:2312.12456 / 2312.11514
