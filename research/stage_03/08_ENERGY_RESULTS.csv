@@ -1,0 +1,6 @@
+config,energy_j_per_token,status
+Baseline_FP32,UNAVAILABLE,No hardware RAPL/power meter on Windows CPU host
+Dynamic_INT8,UNAVAILABLE,No hardware RAPL/power meter on Windows CPU host
+Uniform_INT4_Sim,UNAVAILABLE,No hardware RAPL/power meter on Windows CPU host
+Adaptive_Mixed_INT4_INT8,UNAVAILABLE,No hardware RAPL/power meter on Windows CPU host
+SVD_LowRank_50pct,UNAVAILABLE,No hardware RAPL/power meter on Windows CPU host

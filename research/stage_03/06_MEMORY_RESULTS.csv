@@ -1,0 +1,6 @@
+config,weight_mb,bits
+Baseline_FP32,50.4381,32.0
+Dynamic_INT8,12.6095,8.0
+Uniform_INT4_Sim,6.3048,4.0
+Adaptive_Mixed_INT4_INT8,7.881,5.0
+SVD_LowRank_50pct,37.8552,32.0

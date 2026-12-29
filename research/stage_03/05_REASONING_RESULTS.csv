@@ -1,0 +1,4 @@
+mechanism,metric,measured_value,notes
+KIVI_2bit_KV,key_mse,0.590049,2-bit per-channel K / per-token V
+StreamingLLM_Sinks,retained_tokens,36,4 sinks + 32 window from 128
+PAL_Arithmetic,exact_eval_pass,100%,Deterministic AST evaluator
