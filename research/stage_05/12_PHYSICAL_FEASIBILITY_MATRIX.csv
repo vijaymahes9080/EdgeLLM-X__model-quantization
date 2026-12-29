@@ -1,0 +1,7 @@
+device_class,ram_gb,max_resident_4bit,max_resident_1_58bit,offline_capability_tier
+Uno / Microcontroller,<0.002,None (TinyML <10M),None,Task-specific TinyML only
+Smartwatch,1.0-2.0,135M-500M,500M-1B (theoretical),Compact task-specific assistant
+Meta-class Glasses,2.0-4.0,500M-1.5B,1.5B-2B,Vision+Audio + companion offload
+Raspberry Pi 5,4.0-8.0,1.5B-3B,3B (11 tok/s T-MAC),Compact general SLM
+Mobile (Android),8.0-16.0,3B-8B,7B,Full offline assistant + RAG
+Laptop / Jetson,16.0-64.0,7B-32B,14B-70B,Full reasoning + coding + RAG

@@ -1,0 +1,5 @@
+area,novelty,evidence_quality,feasibility,commercial_potential
+Reasoning-Aware Mixed Precision + Step-LoRA,High (Novel Combination),High,High,Very High
+Modular SLM + Flash RAG + PAL,Medium-High,High,High,High
+Native 1.58-bit Ternary + LUT Kernels,High,High,Medium (CPU) / Low (NPU),Medium-High
+Smartwatch Full Foundation-Model Equivalence,Moonshot,Low (Unverified),Very Low Today,Long-Term
