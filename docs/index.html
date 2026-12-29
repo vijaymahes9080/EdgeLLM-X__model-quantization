@@ -4,44 +4,149 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EDGE-LLM-X Optimization Studio</title>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; background: #0b1020; color: #e2e8f0; margin: 0; padding: 2rem; line-height: 1.6; }
-    .container { max-width: 900px; margin: 0 auto; }
-    h1 { color: #38bdf8; margin-bottom: 0.25rem; }
-    .card { background: #131b31; border: 1px solid #24304d; border-radius: 10px; padding: 1.25rem; margin: 1rem 0; }
-    code, pre { background: #090d1a; padding: 0.2rem 0.4rem; border-radius: 6px; color: #7dd3fc; }
-    pre { padding: 1rem; overflow-x: auto; }
-    a { color: #38bdf8; }
-  </style>
+  <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
-  <div class="container">
-    <h1>EDGE-LLM-X Optimization Studio</h1>
-    <p>Hardware-adaptive, offline-first LLM optimization, reasoning preservation, and deployment platform.</p>
-
-    <div class="card">
-      <h2>Quick Start (Local Studio)</h2>
-      <pre>git clone https://github.com/vijaymahes9080/EdgeLLM-X__model-quantization.git
-cd EdgeLLM-X__model-quantization
-pip install -e . --no-deps
-pytest -v
-edgellmx studio</pre>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">EDGE-LLM-X</span>
+      <span class="subtitle">Optimization Studio (100% Local &amp; Offline)</span>
     </div>
-
-    <div class="card">
-      <h2>Key Capabilities</h2>
-      <ul>
-        <li><strong>MODE A–H Policy Engine &amp; PhysicalFeasibilityEngine</strong> (2 GB–64 GB+ budgets)</li>
-        <li><strong>Open-Weight Model Registry</strong> (Qwen2.5/3, Llama 3.1/3.2/3.3, Gemma 2/3, Phi-3/4, DeepSeek-R1-Distill, SmolLM2, BitNet b1.58)</li>
-        <li><strong>Path B Offline Modular Intelligence</strong> (Persistent BM25 + Restricted PAL Math + Verifier)</li>
-        <li><strong>Research Stages 01–05</strong>: 196 verified papers, 9-engine architecture, and CPU Pareto benchmarks</li>
-      </ul>
+    <div class="mode-toggle">
+      <label for="ui-mode-select">Experience:</label>
+      <select id="ui-mode-select">
+        <option value="beginner">Beginner Mode</option>
+        <option value="expert">Expert Mode</option>
+      </select>
     </div>
+  </header>
 
-    <div class="card">
-      <h2>Repository</h2>
-      <p><a href="https://github.com/vijaymahes9080/EdgeLLM-X__model-quantization">github.com/vijaymahes9080/EdgeLLM-X__model-quantization</a></p>
-    </div>
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="hardware">1. Hardware Profiler</button>
+    <button class="tab-btn" data-tab="models">2. Model Library</button>
+    <button class="tab-btn" data-tab="feasibility">3. Feasibility Lab</button>
+    <button class="tab-btn" data-tab="pareto">4. Pareto Frontier Lab</button>
+    <button class="tab-btn" data-tab="offline">5. Offline Intelligence</button>
+    <button class="tab-btn" data-tab="packager">6. Deployment Packager</button>
+  </nav>
+
+  <div id="active-model-banner" class="active-banner">
+    Active Model: <strong id="active-model-name">Qwen2.5-1.5B-Instruct</strong>
+    <span id="active-model-meta" class="muted">1.54B · 28L · Q4_K_M</span>
   </div>
+
+  <main class="container">
+    <!-- Tab 1: Hardware Profiler -->
+    <section id="tab-hardware" class="tab-panel active">
+      <h2>Hardware Profiler</h2>
+      <p class="beginner-hint">Inspect your local CPU, RAM, and accelerator envelope before choosing a quantization policy.</p>
+      <button id="btn-refresh-hw" class="primary">Profile Local Hardware</button>
+      <pre id="hw-output" class="output-box">Click "Profile Local Hardware" to inspect...</pre>
+    </section>
+
+    <!-- Tab 2: Model Library -->
+    <section id="tab-models" class="tab-panel">
+      <h2>Open-Weight Model Library</h2>
+      <p class="beginner-hint">Browse, filter, and switch between open-weight models or register your own custom HuggingFace/local model.</p>
+      <div class="form-grid">
+        <label>Search <input id="model-search" placeholder="e.g. Qwen3, Llama, DeepSeek..." /></label>
+        <label>Family
+          <select id="model-family-filter">
+            <option value="">All Families</option>
+          </select>
+        </label>
+        <label>Max Params (B) <input id="model-max-params" type="number" step="0.5" placeholder="Any size" /></label>
+      </div>
+      <div id="model-list" class="model-grid">Loading models...</div>
+
+      <h3 class="section-subtitle">Register Custom Model</h3>
+      <div class="form-grid">
+        <label>Model ID <input id="reg-id" placeholder="my-custom-llm-3b" /></label>
+        <label>Display Name <input id="reg-name" placeholder="My Custom LLM 3B" /></label>
+        <label>Family <input id="reg-family" value="Custom" /></label>
+        <label>Params (B) <input id="reg-params" type="number" step="0.1" value="3.0" /></label>
+        <label class="expert-only">Layers <input id="reg-layers" type="number" value="32" /></label>
+        <label class="expert-only">KV Heads <input id="reg-kv-heads" type="number" value="8" /></label>
+        <label class="expert-only">Head Dim <input id="reg-head-dim" type="number" value="128" /></label>
+        <label>Context Length <input id="reg-ctx" type="number" value="8192" /></label>
+        <label>HF Repo / Path <input id="reg-hf" placeholder="org/model-name or local path" /></label>
+        <label>Recommended Quant <input id="reg-quant" value="Q4_K_M" /></label>
+      </div>
+      <button id="btn-register-model" class="primary">Register Custom Model</button>
+      <pre id="reg-output" class="output-box"></pre>
+    </section>
+
+    <!-- Tab 2: Feasibility Lab -->
+    <section id="tab-feasibility" class="tab-panel">
+      <h2>Physical Feasibility &amp; MODE A–H Policy Lab</h2>
+      <p class="beginner-hint">Check whether a model fits in your RAM/VRAM under a selected quality-preservation policy (MODE A–H).</p>
+      <div class="form-grid">
+        <label>Model Name <input id="feas-model" value="Qwen2.5-1.5B-Instruct" /></label>
+        <label>Params (B) <input id="feas-params" type="number" step="0.1" value="1.5" /></label>
+        <label>Policy Mode
+          <select id="feas-mode">
+            <option value="MODE_A">MODE_A (Strict Lossless)</option>
+            <option value="MODE_B">MODE_B (Quality Preserving)</option>
+            <option value="MODE_C">MODE_C (Quality First)</option>
+            <option value="MODE_D" selected>MODE_D (Balanced Pareto)</option>
+            <option value="MODE_E">MODE_E (Max Speed)</option>
+            <option value="MODE_F">MODE_F (Min Memory)</option>
+            <option value="MODE_G">MODE_G (Min Energy)</option>
+            <option value="MODE_H">MODE_H (Extreme Edge)</option>
+          </select>
+        </label>
+        <label class="expert-only">Context Length <input id="feas-ctx" type="number" value="4096" /></label>
+        <label class="expert-only">Available RAM (MB, optional) <input id="feas-ram" type="number" placeholder="Auto-detect" /></label>
+      </div>
+      <button id="btn-eval-feas" class="primary">Evaluate Feasibility</button>
+      <pre id="feas-output" class="output-box"></pre>
+    </section>
+
+    <!-- Tab 3: Pareto Frontier Lab -->
+    <section id="tab-pareto" class="tab-panel">
+      <h2>Pareto Frontier Lab (POC-X)</h2>
+      <p class="beginner-hint">Identify non-dominated compression configurations across memory, latency, error, and energy.</p>
+      <button id="btn-run-pareto" class="primary">Compute Sample Pareto Frontier</button>
+      <pre id="pareto-output" class="output-box"></pre>
+    </section>
+
+    <!-- Tab 4: Offline Intelligence Playground -->
+    <section id="tab-offline" class="tab-panel">
+      <h2>Path B Offline Intelligence Playground</h2>
+      <p class="beginner-hint">Test 100% offline Restricted PAL math reasoning and local BM25+Vector knowledge retrieval.</p>
+      <div class="form-grid">
+        <label>Query <input id="offline-query" value="sqrt(144) + 25 * 4" /></label>
+      </div>
+      <button id="btn-run-offline" class="primary">Run Offline Query</button>
+      <pre id="offline-output" class="output-box"></pre>
+    </section>
+
+    <!-- Tab 5: Deployment Packager -->
+    <section id="tab-packager" class="tab-panel">
+      <h2>Deployment Packager</h2>
+      <p class="beginner-hint">Export a reproducible, offline-first deployment manifest for your target runtime.</p>
+      <div class="form-grid">
+        <label>Model <input id="pkg-model" value="Qwen2.5-1.5B-Instruct" /></label>
+        <label>Mode
+          <select id="pkg-mode">
+            <option value="MODE_B">MODE_B</option>
+            <option value="MODE_C">MODE_C</option>
+            <option value="MODE_D" selected>MODE_D</option>
+            <option value="MODE_F">MODE_F</option>
+          </select>
+        </label>
+        <label>Runtime
+          <select id="pkg-runtime">
+            <option value="llama.cpp">llama.cpp</option>
+            <option value="onnxruntime">onnxruntime</option>
+          </select>
+        </label>
+      </div>
+      <button id="btn-export-pkg" class="primary">Generate Deployment Bundle</button>
+      <pre id="pkg-output" class="output-box"></pre>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
 </body>
 </html>
