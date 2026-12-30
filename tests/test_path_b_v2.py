@@ -99,6 +99,15 @@ def test_pal_eval_with_self_repair():
     assert repaired["result"] == 5.0
     assert "[PAL-ERR] ZeroDivisionError:" in repaired["residual_trace"]
 
+    # Failing repair_fn that raises an exception
+    def _bad_repair(expr: str, trace: str) -> str:
+        raise RuntimeError("repair failed")
+
+    bad_res = pal_eval_with_self_repair("10 / 0", repair_fn=_bad_repair)
+    assert bad_res["ok"] is False
+    assert bad_res["repaired"] is True
+    assert "RuntimeError: repair failed" in bad_res["error"]
+
 
 def test_offline_hybrid_rag_rrf(tmp_path: Path):
     db_path = tmp_path / "hybrid_rag.db"

@@ -67,8 +67,8 @@ def pal_eval_with_self_repair(
                 "error": f"{type(exc).__name__}: {exc}",
                 "residual_trace": residual_trace,
             }
-        repaired_expr = repair_fn(expr, residual_trace)
         try:
+            repaired_expr = repair_fn(expr, residual_trace)
             return {
                 "ok": True,
                 "result": safe_eval_arithmetic(repaired_expr),
@@ -76,11 +76,11 @@ def pal_eval_with_self_repair(
                 "error": None,
                 "residual_trace": residual_trace,
             }
-        except (SyntaxError, ZeroDivisionError, NameError, ValueError) as exc2:
+        except Exception as exc2:
             return {
                 "ok": False,
                 "result": None,
                 "repaired": True,
                 "error": f"{type(exc2).__name__}: {exc2}",
-                "residual_trace": format_pal_residual_traceback(exc2, repaired_expr),
+                "residual_trace": format_pal_residual_traceback(exc2, expr),
             }
