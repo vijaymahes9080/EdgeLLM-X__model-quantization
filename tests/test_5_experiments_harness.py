@@ -21,7 +21,7 @@ def test_5_experiments_harness_generates_valid_tracker(tmp_path: Path) -> None:
 
     assert len(csv_rows) == len(rows)
     exp_ids = {r["experiment_id"] for r in csv_rows}
-    assert exp_ids == {"EXP-1", "EXP-2", "EXP-3", "EXP-4", "EXP-5"}
+    assert exp_ids == {"EXP-1", "EXP-2", "EXP-3", "EXP-4", "EXP-5", "EXP-6"}
 
     by_id = {id_: [r for r in csv_rows if r["experiment_id"] == id_] for id_ in exp_ids}
 
