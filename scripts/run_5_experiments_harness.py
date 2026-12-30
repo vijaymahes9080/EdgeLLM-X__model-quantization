@@ -394,7 +394,7 @@ def run_experiment_6_flash_streaming() -> list[dict[str, Any]]:
 
     return [
         {
-            "experiment_id": "EXP-3",
+            "experiment_id": "EXP-6",
             "experiment_name": "Flash-Backed Sparse-Neuron 32B Streaming",
             "variant": "FLASH_STREAM_32B_MMAP",
             "status": "MEASURED",
@@ -409,7 +409,7 @@ def run_experiment_6_flash_streaming() -> list[dict[str, Any]]:
             "notes": "Dense mmap layer streaming baseline (sp=0.0, prefetch=False)",
         },
         {
-            "experiment_id": "EXP-3",
+            "experiment_id": "EXP-6",
             "experiment_name": "Flash-Backed Sparse-Neuron 32B Streaming",
             "variant": "FLASH_SPARSE_32B_90PCT",
             "status": "MEASURED",
