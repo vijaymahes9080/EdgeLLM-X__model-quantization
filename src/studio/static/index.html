@@ -41,6 +41,7 @@
       <h2>Hardware Profiler</h2>
       <p class="beginner-hint">Inspect your local CPU, RAM, and accelerator envelope before choosing a quantization policy.</p>
       <button id="btn-refresh-hw" class="primary">Profile Local Hardware</button>
+      <button id="btn-preset-2gb">2 GB Extreme-Edge Laptop (MODE H)</button>
       <pre id="hw-output" class="output-box">Click "Profile Local Hardware" to inspect...</pre>
     </section>
 
@@ -93,6 +94,12 @@
             <option value="MODE_F">MODE_F (Min Memory)</option>
             <option value="MODE_G">MODE_G (Min Energy)</option>
             <option value="MODE_H">MODE_H (Extreme Edge)</option>
+          </select>
+        </label>
+        <label>Hardware Preset
+          <select id="feas-preset">
+            <option value="">Auto-detect (Local Hardware)</option>
+            <option value="2gb-extreme-edge">2 GB Extreme-Edge Laptop (1248 MB usable · MODE H)</option>
           </select>
         </label>
         <label class="expert-only">Context Length <input id="feas-ctx" type="number" value="4096" /></label>

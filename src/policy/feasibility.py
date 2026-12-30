@@ -101,7 +101,7 @@ class PhysicalFeasibilityEngine:
 
         if headroom_mb < 0:
             blocking_reasons.append(
-                f"Insufficient memory: requires {total_memory_mb:.1f} MB, "
+                f"MEMORY_BUDGET_EXCEEDED: Insufficient memory: requires {total_memory_mb:.1f} MB, "
                 f"but only {effective_budget_mb:.1f} MB available (shortfall {abs(headroom_mb):.1f} MB)."
             )
         elif headroom_mb < 512.0:

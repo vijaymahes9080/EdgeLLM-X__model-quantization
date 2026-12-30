@@ -6,7 +6,11 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from src.hardware.profiler import probe_hardware
+from src.hardware.profiler import (
+    probe_hardware,
+    get_hardware_presets,
+    get_2gb_extreme_edge_recommendation,
+)
 from src.optimization.pareto import pareto_frontier
 from src.policy import (
     HardwareEnvelope,
@@ -130,6 +134,16 @@ def health():
 def get_hardware_profile():
     profile = probe_hardware()
     return asdict(profile)
+
+
+@app.get("/api/v1/hardware/presets")
+def list_hardware_presets():
+    return get_hardware_presets()
+
+
+@app.get("/api/v1/presets/2gb-extreme-edge")
+def get_2gb_extreme_edge_preset():
+    return get_2gb_extreme_edge_recommendation()
 
 
 @app.get("/api/v1/policies")

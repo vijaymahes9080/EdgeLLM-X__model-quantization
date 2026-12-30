@@ -21,6 +21,24 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("hw-output").textContent = JSON.stringify(await res.json(), null, 2);
   });
 
+  document.getElementById("btn-preset-2gb").addEventListener("click", async () => {
+    const res = await fetch("/api/v1/presets/2gb-extreme-edge");
+    const data = await res.json();
+    document.getElementById("hw-output").textContent = JSON.stringify(data, null, 2);
+    document.getElementById("feas-preset").value = "2gb-extreme-edge";
+    document.getElementById("feas-ram").value = data.hardware_profile.usable_ram_mb;
+    document.getElementById("feas-mode").value = data.mode;
+  });
+
+  document.getElementById("feas-preset").addEventListener("change", (e) => {
+    if (e.target.value === "2gb-extreme-edge") {
+      document.getElementById("feas-ram").value = 1248;
+      document.getElementById("feas-mode").value = "MODE_H";
+    } else {
+      document.getElementById("feas-ram").value = "";
+    }
+  });
+
   document.getElementById("btn-eval-feas").addEventListener("click", async () => {
     const ramVal = document.getElementById("feas-ram").value;
     const payload = {
