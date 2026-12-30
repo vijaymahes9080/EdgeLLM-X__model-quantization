@@ -5,7 +5,7 @@ import pytest
 import torch
 
 from src.knowledge.fts5_store import FlashFTS5KnowledgeStore
-from src.memory.kv_manager import compute_kv_cache_bits, quantize_kv_k4v2
+from src.memory.kv_manager import compute_kv_cache_bits, quantize_kv_k4v2, quantize_kv_unified_gdn
 from src.policy.feasibility import HardwareEnvelope, ModelSpec, PhysicalFeasibilityEngine
 from src.policy.mode_engine import PolicyMode
 from src.reasoning.preserver import pal_eval_with_self_repair
@@ -126,3 +126,28 @@ def test_offline_hybrid_rag_rrf(tmp_path: Path):
         assert "rrf_score" in hits[0]
         assert hits[0]["rrf_score"] > 0.0
         assert store.hybrid_search_rrf("", top_k=2) == []
+
+
+def test_quantize_kv_unified_gdn():
+    torch.manual_seed(0)
+    k = torch.randn(1, 4, 256, 128)
+    v = torch.randn(1, 4, 256, 128)
+    k_q, v_q = quantize_kv_unified_gdn(k, v, gdn_ratio=0.75, k_bits=4, v_bits=2, group_size=64, residual_length=128)
+
+    assert k_q.shape == k.shape
+    assert v_q.shape == v.shape
+    # Residual window (last 128 tokens) is preserved at FP16 precision
+    torch.testing.assert_close(k_q[..., -128:, :], k[..., -128:, :].half().float(), atol=1e-3, rtol=1e-3)
+    torch.testing.assert_close(v_q[..., -128:, :], v[..., -128:, :].half().float(), atol=1e-3, rtol=1e-3)
+
+    # Short sequence <= residual_length stays in FP16
+    k_short = torch.randn(1, 4, 64, 128)
+    v_short = torch.randn(1, 4, 64, 128)
+    ks_q, vs_q = quantize_kv_unified_gdn(k_short, v_short, residual_length=128)
+    torch.testing.assert_close(ks_q, k_short.half().float(), atol=1e-3, rtol=1e-3)
+    torch.testing.assert_close(vs_q, v_short.half().float(), atol=1e-3, rtol=1e-3)
+
+    with pytest.raises(ValueError):
+        quantize_kv_unified_gdn(k, v, gdn_ratio=1.0)
+    with pytest.raises(ValueError):
+        quantize_kv_unified_gdn(k, v, k_bits=3)

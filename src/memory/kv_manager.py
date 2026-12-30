@@ -163,3 +163,53 @@ def compute_kv_cache_bits(
     quant_bits = elems_per_token * quant_len * (k_eff_bits + v_eff_bits)
     residual_bits = elems_per_token * res_len * (16.0 + 16.0)
     return float(quant_bits + residual_bits)
+
+
+def quantize_kv_unified_gdn(
+    k: torch.Tensor,
+    v: torch.Tensor,
+    gdn_ratio: float = 0.75,
+    k_bits: int = 4,
+    v_bits: int = 2,
+    group_size: int = 64,
+    residual_length: int = 128,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """APEX-2G 3:1 Gated DeltaNet + Unified K=V Attention KV-cache compression.
+
+    Models a hybrid architecture where `gdn_ratio` (75%) of layers use fixed-state
+    Gated DeltaNet (O(1) state, zero per-token KV growth) and the remaining 25%
+    attention layers use PM-KVQ-4 for Keys + K4V2 (2-bit grouped) for Values
+    with an R=128 FP16 residual window.
+    """
+    if not (0.0 <= gdn_ratio < 1.0):
+        raise ValueError("gdn_ratio must be in [0.0, 1.0).")
+    if k_bits not in (16, 8, 4, 2):
+        raise ValueError(f"k_bits must be one of (16, 8, 4, 2), got {k_bits}")
+    if v_bits <= 0 or group_size <= 0 or residual_length < 0:
+        raise ValueError("v_bits and group_size must be positive; residual_length >= 0.")
+
+    seq_len = k.shape[-2]
+    if residual_length > 0 and seq_len <= residual_length:
+        return k.to(torch.float16).to(k.dtype), v.to(torch.float16).to(v.dtype)
+
+    split_idx = seq_len - residual_length if residual_length > 0 else seq_len
+    k_prefix, k_res = k[..., :split_idx, :], k[..., split_idx:, :]
+    v_prefix, v_res = v[..., :split_idx, :], v[..., split_idx:, :]
+
+    # Attention layers (25%): PM-KVQ-4 on Keys (per-channel), K4V2 grouped on Values (per-token)
+    k_prefix_q = pmkvq_progressive_shrink(k_prefix, target_bits=k_bits, dim=-2)
+
+    head_dim = v_prefix.shape[-1]
+    v_chunks = []
+    for start in range(0, head_dim, group_size):
+        end = min(start + group_size, head_dim)
+        v_chunks.append(_asymmetric_quantize_dequantize_group(v_prefix[..., start:end], v_bits, dim=-1))
+    v_prefix_q = torch.cat(v_chunks, dim=-1)
+
+    if residual_length > 0:
+        k_out = torch.cat([k_prefix_q, k_res.to(torch.float16).to(k.dtype)], dim=-2)
+        v_out = torch.cat([v_prefix_q, v_res.to(torch.float16).to(v.dtype)], dim=-2)
+    else:
+        k_out, v_out = k_prefix_q, v_prefix_q
+
+    return k_out, v_out

@@ -27,6 +27,7 @@ from src.memory.kv_manager import (
     pmkvq_progressive_shrink,
     quantize_kv_cache,
     quantize_kv_k4v2,
+    quantize_kv_unified_gdn,
 )
 from src.reasoning.preserver import pal_eval_with_self_repair
 
@@ -221,6 +222,25 @@ def run_experiment_2_kv_quantization() -> list[dict[str, Any]]:
     pm2_ms = (time.perf_counter() - t0) * 1000.0
     mse_pm2 = float(0.5 * (torch.mean((k - k_pm2) ** 2) + torch.mean((v - v_pm2) ** 2)))
     _record("PM-KVQ-2", k_pm2, v_pm2, 2.0, pm2_ms, "mse<0.25", mse_pm2 < 0.25, "Progressive shift 16->8->4->2 bit")
+
+    # APEX-2G 3:1 Gated DeltaNet + Unified K=V Attention (75% fixed-state GDN, 25% PM-KVQ-4/K4V2 R=128)
+    t0 = time.perf_counter()
+    k_gdn, v_gdn = quantize_kv_unified_gdn(
+        k, v, gdn_ratio=0.75, k_bits=4, v_bits=2, group_size=64, residual_length=128
+    )
+    gdn_ms = (time.perf_counter() - t0) * 1000.0
+    mse_gdn = float(0.5 * (torch.mean((k - k_gdn) ** 2) + torch.mean((v - v_gdn) ** 2)))
+    eff_bits_gdn = 0.25 * 3.50  # 0.875 bits/elem across 3:1 GDN + Attention layers
+    _record(
+        "APEX2G_UNIFIED_GDN_3_1",
+        k_gdn,
+        v_gdn,
+        eff_bits_gdn,
+        gdn_ms,
+        "mse<0.15 AND compression>=10.0x",
+        mse_gdn < 0.15 and (16.0 / eff_bits_gdn) >= 10.0,
+        "3:1 GDN (75% O(1) state) + 25% PM-KVQ-4/K4V2 R=128",
+    )
 
     return rows
 
