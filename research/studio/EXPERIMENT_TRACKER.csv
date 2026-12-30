@@ -1,13 +1,13 @@
 experiment_id,experiment_name,variant,status,primary_metric_name,primary_metric_value,secondary_metrics,rejection_threshold,passed_threshold,notes
-EXP-1,Procedural vs Computational Error Separation,bare_arithmetic_no_repair,MEASURED,accuracy,0.5000,latency_ms=0.365;rss_mb=196.09,baseline,N/A,3/6 exact without repair
-EXP-1,Procedural vs Computational Error Separation,pal_1shot_self_repair,MEASURED,accuracy,1.0000,repaired=3;latency_ms=0.179;rss_mb=196.09,accuracy>=0.95 AND rss_mb<1200,True,6/6 exact with 1-shot PAL repair under 1200 MB RSS
-EXP-2,KV Cache Quantization Scaling,FP16,MEASURED,mse,0.000000,eff_bits=16.00;compression_ratio=1.00x;cpu_latency_ms=2.206,baseline,True,FP16 reference
-EXP-2,KV Cache Quantization Scaling,KIVI-4,MEASURED,mse,0.015955,eff_bits=4.00;compression_ratio=4.00x;cpu_latency_ms=2.501,mse<0.05,True,Symmetric 4-bit K/V
-EXP-2,KV Cache Quantization Scaling,KIVI-2,MEASURED,mse,0.646725,eff_bits=2.00;compression_ratio=8.00x;cpu_latency_ms=1.317,mse<0.50,False,Symmetric 2-bit K/V
-EXP-2,KV Cache Quantization Scaling,K4V2_G64_R128,MEASURED,mse,0.078651,eff_bits=3.50;compression_ratio=4.57x;cpu_latency_ms=5.377,mse<0.15 AND compression>=4.0x,True,Asymmetric K4V2 with FP16 residual window R=128
-EXP-2,KV Cache Quantization Scaling,PM-KVQ-4,MEASURED,mse,0.011904,eff_bits=4.00;compression_ratio=4.00x;cpu_latency_ms=6.200,mse<0.05,True,Progressive shift 16->8->4 bit
-EXP-2,KV Cache Quantization Scaling,PM-KVQ-2,MEASURED,mse,0.300606,eff_bits=2.00;compression_ratio=8.00x;cpu_latency_ms=4.520,mse<0.25,False,Progressive shift 16->8->4->2 bit
-EXP-3,Flash-Backed Hybrid Retrieval,sqlite_fts5_bm25_only,MEASURED,recall_at_3,1.0000,p50_ms=0.343;p95_ms=0.662,baseline,N/A,8/8 recalled@3 via FTS5 BM25
-EXP-3,Flash-Backed Hybrid Retrieval,sqlite_fts5_bm25_plus_semantic_rrf,MEASURED,recall_at_3,1.0000,p50_ms=1.278;p95_ms=1.353,recall_at_3>=0.85 AND p95_ms<50.0,True,8/8 recalled@3 via BM25+Semantic RRF
+EXP-1,Procedural vs Computational Error Separation,bare_arithmetic_no_repair,MEASURED,accuracy,0.5000,latency_ms=0.209;rss_mb=196.26,baseline,N/A,3/6 exact without repair
+EXP-1,Procedural vs Computational Error Separation,pal_1shot_self_repair,MEASURED,accuracy,1.0000,repaired=3;latency_ms=0.184;rss_mb=196.26,accuracy>=0.95 AND rss_mb<1200,True,6/6 exact with 1-shot PAL repair under 1200 MB RSS
+EXP-2,KV Cache Quantization Scaling,FP16,MEASURED,mse,0.000000,eff_bits=16.00;compression_ratio=1.00x;cpu_latency_ms=2.263,baseline,True,FP16 reference
+EXP-2,KV Cache Quantization Scaling,KIVI-4,MEASURED,mse,0.015955,eff_bits=4.00;compression_ratio=4.00x;cpu_latency_ms=1.702,mse<0.05,True,Symmetric 4-bit K/V
+EXP-2,KV Cache Quantization Scaling,KIVI-2,MEASURED,mse,0.646725,eff_bits=2.00;compression_ratio=8.00x;cpu_latency_ms=1.377,mse<0.50,False,Symmetric 2-bit K/V
+EXP-2,KV Cache Quantization Scaling,K4V2_G64_R128,MEASURED,mse,0.078651,eff_bits=3.50;compression_ratio=4.57x;cpu_latency_ms=10.966,mse<0.15 AND compression>=4.0x,True,Asymmetric K4V2 with FP16 residual window R=128
+EXP-2,KV Cache Quantization Scaling,PM-KVQ-4,MEASURED,mse,0.011904,eff_bits=4.00;compression_ratio=4.00x;cpu_latency_ms=6.507,mse<0.05,True,Progressive shift 16->8->4 bit
+EXP-2,KV Cache Quantization Scaling,PM-KVQ-2,MEASURED,mse,0.300606,eff_bits=2.00;compression_ratio=8.00x;cpu_latency_ms=5.600,mse<0.25,False,Progressive shift 16->8->4->2 bit
+EXP-3,Flash-Backed Hybrid Retrieval,sqlite_fts5_bm25_only,MEASURED,recall_at_3,1.0000,p50_ms=0.340;p95_ms=0.676,baseline,N/A,8/8 recalled@3 via FTS5 BM25
+EXP-3,Flash-Backed Hybrid Retrieval,sqlite_fts5_bm25_plus_semantic_rrf,MEASURED,recall_at_3,1.0000,p50_ms=1.381;p95_ms=1.593,recall_at_3>=0.85 AND p95_ms<50.0,True,8/8 recalled@3 via BM25+Semantic RRF
 EXP-4,RL-Stabilized Tool-Integrated Reasoning (SimpleTIR),simpletir_grpo_rl,NOT_RUN_NO_GPU,pass_at_1_delta,NOT_RUN,torch_version=2.14.1+cpu;cuda_available=False,pass_at_1_delta>=+0.05 AND tool_collapse_rate<0.02,NOT_RUN,Requires GPU/CUDA for RL rollouts; never fabricated on CPU-only host
 EXP-5,Shape-Aware CPU-NPU Placement & Power Telemetry,cpu_npu_differential_power,NOT_RUN_NO_NPU,energy_per_token_reduction,NOT_RUN,npu_detected=False;power_telemetry=unavailable,energy_per_token_reduction>=0.20 AND package_power_w<=15.0,NOT_RUN,Requires physical NPU + hardware power sensor; never fabricated on CPU-only host

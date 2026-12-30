@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="IE=edge" http-equiv="X-UA-Compatible"/>
+<meta content="index, follow" name="robots"/>
+<meta content="Learn how to plan, conduct and report a systematic review, from defining research questions and searching evidence to critical appraisal, meta-analysis and PRISMA reporting." name="description"/>
+<title>Systematic Review: Definition, Methodology and How to Conduct One</title>
+<link href="https://www.ottosr.com/discover/systematic-review" rel="canonical"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&amp;family=Newsreader:opsz,wght@6..72,400;6..72,500&amp;display=swap" rel="stylesheet">
+<link href="https://www.google.com/s2/favicons?domain=https://www.ottosr.com&amp;sz=64" rel="icon"/>
+<style>
+            
+            
+/* ------------------------------------------------------------
+Theme colors: change these to restyle the whole page.
+Nothing below this block uses a raw color value.
+------------------------------------------------------------ */
+:root {
+	/* Brand */
+	--primary-color:  #2d5a3d;  /* filled buttons, nav links, small caps labels */
+	--primary-hover:  #1e3f2a;  /* filled buttons on hover                      */
+	--on-primary:     #ffffff;  /* text on top of --primary-color               */
+	--brand-dark:     #1f3a2b;  /* boxed logo wordmark                          */
+	--accent:         #2d5a3d;  /* active "On this page" link, pull-quote rule,
+	                               focus outline, bullets                       */
+	--accent-soft:    #bcd8c6;  /* link underline, block quote rule, selection  */
+
+	/* Headline gradient: wrap words in <span class="highlight"> */
+	--gradient-from:  #3a7552;
+	--gradient-to:    #74c799;
+
+	/* Backgrounds */
+	--bg:             #ffffff;  /* page background                              */
+	--surface:        #ffffff;  /* header, cards                                */
+	--surface-muted:  #f8fafc;  /* hover fills, table header, secondary button  */
+
+	/* Text */
+	--text-strong:    #111827;  /* headings, card titles (deep ink navy)        */
+	--text:           #374151;  /* body text                                    */
+	--text-secondary: #4b5563;  /* lead text, block quotes                      */
+	--text-muted:     #6b7280;  /* sidebar links, captions, footer              */
+	--text-faint:     #9ca3af;  /* placeholder labels, decorative icons         */
+	--on-secondary:   var(--text-strong); /* text on the secondary CTA button   */
+
+	/* Links */
+	--link:           var(--primary-color);
+	--link-underline: var(--accent-soft);
+
+	/* Lines */
+	--border-subtle:  #f1f3f5;  /* table row lines, placeholder stripes         */
+	--border:         #e5e7eb;  /* default borders and dividers                 */
+	--border-strong:  #d1d5db;  /* nav hover underline, secondary button        */
+	--border-hover:   var(--primary-color); /* previous / next links on hover   */
+
+	/* Shadows */
+	--shadow-float:   0 1px 2px rgb(17 24 39 / 0.04), 0 12px 32px -12px rgb(17 24 39 / 0.14);
+	--shadow-button:  0 1px 2px rgb(17 24 39 / 0.10), 0 4px 10px -2px rgb(45 90 61 / 0.35);
+
+	/* Layout */
+	--page-max: 100rem;     /* overall frame width            */
+	--left-w:   17.5rem;    /* left bar width                 */
+	--right-w:  17.5rem;    /* right bar width                */
+	--content-max: 51.8rem; /* readable width of center text  */
+
+	--radius:    0.125rem;  /* buttons: near-square, like the reference */
+	--radius-lg: 0.25rem;   /* cards, tables, images                    */
+
+	--font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+	--font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+	--tracking-caps: 0.2em; /* letter spacing for small uppercase labels */
+}
+
+/* Overall size: every measurement below is in rem, so this one
+number scales the whole page. 100% = original size. */
+html { font-size: 86%; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ------------------------------------------------------------
+Frame: body never scrolls. Header on top, 3 columns below.
+------------------------------------------------------------ */
+html, body { height: 100%; }
+
+body {
+	height: 100vh;
+	height: 100dvh;
+	overflow: hidden;
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr);
+	grid-template-columns: minmax(0, 1fr);
+	font-family: var(--font);
+	font-size: 1.12rem;
+	line-height: 1.7;
+	color: var(--text);
+	background: var(--bg);
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius); }
+::selection { background: var(--accent-soft); color: var(--text-strong); }
+
+.container {
+	width: 100%;
+	max-width: var(--page-max);
+	margin: 0 auto;
+	padding: 0rem 2rem;
+}
+
+/* ------------------------------------------------------------
+1. Top bar
+------------------------------------------------------------ */
+
+.progress-bar {
+	position: fixed;
+	top: 0;
+	left: 0;
+	height: 3px;
+	background: linear-gradient(90deg, var(--gradient-from), var(--gradient-to));
+	width: 0%;
+	z-index: 200;
+	transition: width 0.1s linear;
+}
+
+.site-header {
+	border-bottom: 1px solid var(--border);
+	background: var(--surface);
+}
+
+.topbar {
+	height: 4.5rem;
+	display: flex;
+	align-items: center;
+	gap: 2.5rem;
+}
+
+/* Logo: boxed wordmark, like the reference. The filled square mark
+is hidden here; delete the ".logo .logo-mark" line to bring it back. */
+.logo {
+	flex: none;
+	align-self: center;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.25rem 0.5rem 0.3125rem;
+	border: 2px solid var(--brand-dark);
+	font-size: 1.5rem;
+	font-weight: 500;
+	line-height: 1;
+	letter-spacing: 0.01em;
+	color: var(--brand-dark);
+}
+.logo-mark { width: 1.625rem; height: 1.625rem; border-radius: var(--radius); background: var(--primary-color); }
+.logo .logo-mark { display: none; }
+
+/* Nav links (sit inside the top bar): uppercase text links, no chrome */
+.tabs {
+	display: flex;
+	align-items: center;
+	gap: 2rem;
+	min-width: 0;
+	margin-left: auto;         /* push the links to the right */
+	padding: 0.25rem;          /* room for focus outlines */
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	height: 2.25rem;
+	padding: 0 0.125rem;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	white-space: nowrap;
+	font-size: 0.9375rem;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--primary-color);
+	box-shadow: inset 0 -2px 0 transparent;
+	transition: color 0.15s, box-shadow 0.15s;
+}
+.tab:hover { color: var(--primary-hover); box-shadow: inset 0 -2px 0 var(--border-strong); }
+.tab.is-active { color: var(--primary-hover); box-shadow: inset 0 -2px 0 var(--accent); }
+.tab.is-active:hover { color: var(--primary-hover); }
+
+/* ------------------------------------------------------------
+Three-column body
+------------------------------------------------------------ */
+.layout {
+	display: grid;
+	grid-template-columns: var(--left-w) minmax(0, 1fr) var(--right-w);
+	min-height: 0;      /* lets children shrink so main can scroll */
+	overflow: hidden;
+}
+
+/* Side bars stay put. They only scroll themselves if their own
+content is taller than the window (so no link is ever cut off). */
+.sidebar {
+	min-height: 0;
+	overflow-y: auto;
+	scrollbar-width: thin;
+	padding: 2rem 0 2rem;
+}
+
+/* ------------------------------------------------------------
+2. Left bar
+------------------------------------------------------------ */
+/* Left bar sections: "On this page" + "Related Pages" */
+.sidebar-left { padding-right: 1.5rem; }
+
+.side-section + .side-section { margin-top: 2.25rem; }
+.side-title {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin-bottom: 0.75rem;
+	padding: 0 0.75rem;
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: var(--tracking-caps);
+	text-transform: uppercase;
+	color: var(--primary-color);
+}
+.side-title svg { flex: none; width: 0.9375rem; height: 0.9375rem; color: var(--primary-color); }
+.side-list {
+	margin-left: 0.75rem;
+	border-left: 1px solid var(--border);
+}
+.side-link {
+	display: block;
+	margin-left: -1px;
+	padding: 0.3125rem 0 0.3125rem 1rem;
+	border-left: 2px solid transparent;
+	font-size: 0.9375rem;
+	color: var(--text-muted);
+	white-space: nowrap;        /* one line per link…            */
+	overflow: hidden;
+	text-overflow: ellipsis;    /* …long titles end in "…"       */
+	transition: color 0.15s;
+}
+.side-link:hover { color: var(--text-strong); }
+.side-link.is-active { color: var(--accent); font-weight: 600; border-left-color: var(--accent); }
+
+/* "On this page": long lists show 8 sections + a Show more / Show less button at the bottom */
+.toc-list.is-collapsed .toc-extra { display: none; }
+.toc-toggle {
+	display: flex;
+	align-items: center;
+	gap: 0.375rem;
+	width: 100%;
+	margin-left: -1px;
+	padding: 0.3125rem 0 0.3125rem 1rem;
+	border: 0;
+	border-left: 2px solid transparent;
+	background: none;
+	font: inherit;
+	font-size: 0.875rem;
+	font-weight: 600;
+	text-align: left;
+	color: var(--text-muted);
+	cursor: pointer;
+}
+.toc-toggle[hidden] { display: none; }
+.toc-toggle:hover { color: var(--primary-color); }
+.toc-toggle svg { flex: none; width: 0.875rem; height: 0.875rem; transition: transform 0.15s; }
+.toc-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.toc-toggle[aria-expanded="true"] .toc-show,
+.toc-toggle[aria-expanded="false"] .toc-hide { display: none; }
+/* collapsed while you're reading a hidden section: mark the button instead */
+.toc-list.is-collapsed:has(.toc-extra .toc-link.is-active) .toc-toggle {
+	color: var(--accent);
+	border-left-color: var(--accent);
+}
+
+/* ------------------------------------------------------------
+3. Center (the only area that scrolls)
+------------------------------------------------------------ */
+.main {
+	min-height: 0;
+	overflow-y: auto;
+	scroll-behavior: smooth;
+	padding: 2.5rem 3rem 6rem;
+}
+.content { max-width: var(--content-max); margin: 0 auto; }
+
+/* Small uppercase label, like "INDUSTRY / GOVERNMENT" in the reference */
+.eyebrow {
+	margin-bottom: 0.875rem;
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: var(--tracking-caps);
+	text-transform: uppercase;
+	color: var(--primary-color);
+}
+.content h1 {
+	font-family: var(--font-serif);
+	font-size: 3rem;
+	font-weight: 700;
+	line-height: 1.1;
+	letter-spacing: -0.01em;
+	color: var(--text-strong);
+	margin-bottom: 1rem;
+}
+.lead { font-size: 1.1875rem; line-height: 1.7; color: var(--text-secondary); margin-bottom: 2rem; }
+
+/* Green gradient words, like "Scientific Research" in the reference:
+<h1>AI for <span class="highlight">Scientific Research</span></h1>
+Works in any heading or the pull quote. */
+.highlight { color: var(--accent); }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+	.highlight {
+		background-image: linear-gradient(100deg, var(--gradient-from), var(--gradient-to));
+		-webkit-background-clip: text;
+		background-clip: text;
+		-webkit-box-decoration-break: clone;
+		box-decoration-break: clone;
+		color: transparent;
+	}
+}
+
+/* Byline: author · date · reading time (sits under the subtitle) */
+.content .byline {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.25rem 0.5rem;
+	margin: 0 0 2rem;
+	font-size: 0.875rem;
+	color: var(--text-muted);
+}
+.content .byline-author { font-weight: 600; color: var(--text-strong); }
+.content .byline-sep { color: var(--text-faint); }
+.content h2 {
+	font-family: var(--font-serif);
+	font-size: 2rem;
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: -0.005em;
+	color: var(--text-strong);
+	margin: 3.5rem 0 1rem;
+	scroll-margin-top: 1.5rem;
+}
+.content h3 { font-size: 1.3375rem; font-weight: 600; color: var(--text-strong); margin: 2rem 0 0.5rem; }
+.content p { margin-bottom: 1rem; line-height: 1.75; }
+.content p a {
+	color: var(--link);
+	font-weight: 500;
+	text-decoration: underline;
+	text-decoration-color: var(--link-underline);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.25rem;
+	transition: text-decoration-color 0.15s;
+}
+.content p a:hover { text-decoration-color: var(--link); }
+.content ul.bullets { list-style: disc; padding-left: 1.375rem; margin-bottom: 1rem; }
+.content ul.bullets li + li { margin-top: 0.375rem; }
+.content ul.bullets li::marker { color: var(--accent); }
+
+.placeholder {
+	display: grid;
+	place-items: center;
+	margin: 1.5rem 0 2rem;
+	aspect-ratio: 16 / 7;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-lg);
+	background:
+		repeating-linear-gradient(45deg, transparent 0 0.75rem, var(--border-subtle) 0.75rem 0.8125rem),
+		var(--surface-muted);
+	color: var(--text-faint);
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: var(--tracking-caps);
+	text-transform: uppercase;
+}
+.placeholder.short { aspect-ratio: 16 / 5; }
+
+.card-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin: 1.5rem 0; }
+.card {
+	padding: 1.25rem;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-lg);
+	background: var(--surface);
+}
+.icon {                      /* placeholder icon */
+	display: inline-block;
+	width: 1.125rem; height: 1.125rem;
+	border: 1.5px solid var(--text-faint);
+	border-radius: var(--radius);
+}
+.card .icon { display: block; margin-bottom: 0.75rem; border-color: var(--primary-color); }
+.card h4 { font-size: 1rem; font-weight: 600; color: var(--text-strong); margin-bottom: 0.25rem; }
+.card p { font-size: 0.875rem; line-height: 1.6; color: var(--text-muted); margin: 0; }
+
+p { font-size: 1.12rem; }
+
+:is(h1, h2, h3, p, .quote, .pull-quote, .bullets, .table-wrap) a {
+	text-decoration: underline;
+	text-decoration-color: var(--link-underline);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.25rem;
+	color: var(--link);
+}
+:is(h1, h2, h3, p, .quote, .pull-quote, .bullets, .table-wrap) a:hover { text-decoration-color: var(--link); }
+
+.pager {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 1rem;
+	margin-top: 4rem;
+	padding-top: 2rem;
+	border-top: 1px solid var(--border);
+}
+.pager a {
+	padding: 1rem 1.25rem;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-lg);
+	transition: border-color 0.15s;
+}
+.pager a:hover { border-color: var(--border-hover); }
+.pager small {
+	display: block;
+	margin-bottom: 0.125rem;
+	font-size: 0.6875rem;
+	font-weight: 700;
+	letter-spacing: var(--tracking-caps);
+	text-transform: uppercase;
+	color: var(--text-muted);
+}
+.pager strong { color: var(--text-strong); font-weight: 600; }
+.pager a:hover strong { color: var(--primary-color); }
+.pager .next { text-align: right; }
+
+/* Block quote — a quote from another source.
+Use <blockquote> alone, or wrap it in <figure class="quote">
+with a <figcaption> for the attribution. */
+.content blockquote {
+	margin: 1.75rem 0;
+	padding: 0.25rem 0 0.25rem 1.25rem;
+	border-left: 3px solid var(--accent-soft);
+	color: var(--text-secondary);
+	font-style: italic;
+}
+.content blockquote p { margin-bottom: 0.75rem; }
+.content blockquote p:last-child { margin-bottom: 0; }
+.content .quote { margin: 1.75rem 0; }
+.content .quote blockquote { margin: 0; }
+.content .quote figcaption {
+	margin-top: 0.625rem;
+	padding-left: calc(1.25rem + 3px);
+	font-size: 0.875rem;
+	color: var(--text-muted);
+}
+.content .quote cite { font-style: normal; color: var(--text); }
+
+.content .cover {
+	position: relative;
+	overflow: hidden;
+	border-radius: var(--radius-lg);
+	background: var(--surface-muted);
+	margin-bottom: 2rem;
+}
+
+/* Pull quote — a line lifted from this page and enlarged for emphasis. */
+.content .pull-quote {
+	margin: 2.5rem 0;
+	padding: 1.75rem 0 1.5rem;
+	border-top: 2px solid var(--accent);
+	border-bottom: 1px solid var(--border);
+}
+.content .pull-quote p {
+	margin: 0;
+	font-family: var(--font-serif);
+	font-size: 1.875rem;
+	line-height: 1.25;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+	color: var(--text-strong);
+}
+.content .pull-quote cite {
+	display: block;
+	margin-top: 1rem;
+	font-size: 0.75rem;
+	font-style: normal;
+	font-weight: 700;
+	letter-spacing: var(--tracking-caps);
+	text-transform: uppercase;
+	color: var(--primary-color);
+}
+
+/* Table — wrapped so wide tables scroll sideways on small screens. */
+.table-wrap {
+	margin: 1.75rem 0;
+	overflow-x: auto;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-lg);
+}
+.content table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 1.12rem;
+}
+.content th, .content td {
+	padding: 0.625rem 0.875rem;
+	text-align: left;
+	vertical-align: top;
+}
+.content th {
+	min-width: 118px;
+}
+.content thead th {
+	background: var(--surface-muted);
+	border-bottom: 1px solid var(--border);
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--primary-color);
+	white-space: nowrap;
+}
+.content tbody tr + tr td { border-top: 1px solid var(--border-subtle); }
+.content tbody tr:hover td { background: var(--surface-muted); }
+.content td.num,
+.content th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.content caption {
+	caption-side: bottom;
+	padding: 0.625rem 0.875rem;
+	border-top: 1px solid var(--border);
+	text-align: left;
+	font-size: 0.8125rem;
+	color: var(--text-muted);
+}
+
+/* Footer (last item in the center scroll) */
+.site-footer {
+	width: 100%;
+	max-width: var(--content-max);
+	margin: 4rem auto 0;
+	padding: 2rem 0 2.5rem;
+	border-top: 1px solid var(--border);
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem 2rem;
+	font-size: 0.875rem;
+	color: var(--text-muted);
+}
+.footer-brand { display: flex; align-items: center; gap: 0.625rem; }
+.footer-brand .logo-mark {   /* small outlined square, echoes the boxed logo */
+	width: 1.125rem; height: 1.125rem;
+	border: 2px solid var(--primary-color);
+	border-radius: 0;
+	background: none;
+}
+.footer-links { display: flex; flex-wrap: wrap; gap: 1.5rem; }
+.footer-links a:hover { color: var(--primary-color); }
+
+/* ------------------------------------------------------------
+4. Right bar
+------------------------------------------------------------ */
+
+.sidebar-right {
+	padding-left: 1.5rem;
+	display: flex;
+	flex-direction: column;
+	gap: 1.5rem;
+}
+
+/* Floating CTA card. The right bar doesn't scroll with the article,
+so the card stays in view. Sticky keeps it pinned if more content is
+ever added below it in this bar. */
+.cta-card {
+	position: sticky;
+	top: 0;
+	padding: 1.5rem;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-lg);
+	background: var(--surface);
+	box-shadow: var(--shadow-float);
+}
+.cta-title {
+	font-family: var(--font-serif);
+	font-size: 1.375rem;
+	line-height: 1.25;
+	font-weight: 700;
+	letter-spacing: -0.005em;
+	color: var(--text-strong);
+	margin-bottom: 0.5rem;
+}
+.cta-card .cta-text {
+	font-size: 0.875rem;
+	line-height: 1.6;
+	color: var(--text-secondary);
+	margin-bottom: 1.25rem;
+}
+/* Primary button: solid forest green with a soft drop shadow, like "Sign up" */
+.cta-button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.375rem;
+	width: 100%;
+	height: 2.5rem;
+	padding: 0 1rem;
+	border: 1px solid var(--primary-color);
+	border-radius: var(--radius);
+	background: var(--primary-color);
+	box-shadow: var(--shadow-button);
+	color: var(--on-primary);
+	font-size: 0.9375rem;
+	font-weight: 600;
+	white-space: nowrap;
+	transition: background-color 0.15s, border-color 0.15s;
+}
+
+/* Secondary button: pale slate fill + gray border, like the email field */
+.cta-secondary-button {
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 0.375rem;
+	width: 100%;
+	height: 2.5rem;
+	padding: 0 1rem;
+	border: 1px solid var(--border-strong);
+	border-radius: var(--radius);
+	background: var(--surface-muted);
+	color: var(--on-secondary);
+	font-size: 0.9375rem;
+	font-weight: 500;
+	white-space: nowrap;
+	transition: color 0.15s, border-color 0.15s;
+}
+
+.cta-button:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+.cta-secondary-button:hover { color: var(--primary-color); border-color: var(--primary-color); }
+
+.cta-button svg, .cta-secondary-button svg { flex: none; width: 1rem; height: 1rem; }
+
+/* ------------------------------------------------------------
+Responsive: drop right bar, then left bar
+------------------------------------------------------------ */
+@media (max-width: 1100px) {
+	.layout { grid-template-columns: var(--left-w) minmax(0, 1fr); }
+	.sidebar-right { display: none; }
+}
+@media (max-width: 760px) {
+	.container { padding: 0 1rem; }
+	.topbar { gap: 1.5rem; }
+	.logo { font-size: 1.25rem; }
+	.tabs { gap: 1.25rem; }
+	.tab { padding: 0; font-size: 0.875rem; }
+	.layout { grid-template-columns: minmax(0, 1fr); }
+	.sidebar-left { display: none; }
+	.main { padding: 1.5rem 1rem 4rem; }
+	.content h1 { font-size: 2.375rem; }
+	.content h2 { font-size: 1.75rem; }
+	.card-grid, .pager { grid-template-columns: 1fr; }
+}
+        </style>
+<script>
+                !function(t,e){var o,n,p,r;e.__SV||(window.posthog && window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init os ds Ie us vs ss ls capture calculateEventProperties register register_once register_for_session unregister unregister_for_session ws getFeatureFlag getFeatureFlagPayload getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys renderSurvey displaySurvey cancelPendingSurvey canRenderSurvey canRenderSurveyAsync identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException startExceptionAutocapture stopExceptionAutocapture loadToolbar get_property getSessionProperty bs ps createPersonProfile setInternalOrTestUser ys es $s opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing get_explicit_consent_status is_capturing clear_opt_in_out_capturing cs debug M gs getPageViewId captureTraceFeedback captureTraceMetric Qr".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+                posthog.init('phc_w75mJhQVfwgEkSrv48EJW8Qa7Eqvxvn7mjm2izuFQBPC', {
+                    api_host: 'https://us.i.posthog.com',
+                    defaults: '2026-01-30',
+                })
+            </script>
+</link></head>
+<body>
+<!-- READING PROGRESS -->
+<div class="progress-bar" id="progressBar"></div>
+<!-- ==========================================================
+        1. TOP BAR
+        ========================================================== -->
+<header class="site-header">
+<div class="topbar container">
+<a aria-label="Home" class="logo" href="https://www.ottosr.com">
+<!--<span class="logo-mark" aria-hidden="true"></span>-->
+<span>OttoSR</span>
+</a>
+<nav aria-label="Primary" class="tabs">
+<a class="tab" href="/publications">Publications</a>
+<a class="tab" href="/news">News</a>
+<a class="tab" href="/blog">Blog</a>
+<a class="tab" href="/sign-up">Get Access</a>
+</nav>
+</div>
+</header>
+<div class="layout container">
+<!-- ========================================================
+            2. LEFT BAR
+            ======================================================== -->
+<aside aria-label="Page sidebar" class="sidebar sidebar-left">
+<nav aria-label="On this page" class="side-section">
+<p class="side-title">
+<svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16">
+<path d="M3 6h18M3 12h12M3 18h16"></path>
+</svg>
+                        On this page
+                    </p>
+<ul class="side-list toc-list" id="toc-list">
+<li><a class="side-link toc-link" href="#What%20Is%20a%20Systematic%20Review%20in%20Research%3F" title="What Is a Systematic Review in Research?">What Is a Systematic Review in Research?</a></li>
+<li><a class="side-link toc-link" href="#Systematic%20Review%20vs.%20Literature%20Review%2C%20Scoping%20Review%20and%20Meta-Analysis" title="Systematic Review vs. Literature Review, Scoping Review and Meta-Analysis">Systematic Review vs. Literature Review, Scoping Review and Meta-Analysis</a></li>
+<li><a class="side-link toc-link" href="#Types%20of%20Systematic%20Reviews" title="Types of Systematic Reviews">Types of Systematic Reviews</a></li>
+<li><a class="side-link toc-link" href="#How%20to%20Conduct%20a%20Systematic%20Review%3A%20Step-by-Step%20Methodology" title="How to Conduct a Systematic Review: Step-by-Step Methodology">How to Conduct a Systematic Review: Step-by-Step Methodology</a></li>
+<li><a class="side-link toc-link" href="#1.%20Define%20the%20research%20question%20and%20eligibility%20criteria" title="1. Define the research question and eligibility criteria">1. Define the research question and eligibility criteria</a></li>
+<li><a class="side-link toc-link" href="#2.%20Develop%20and%20register%20the%20systematic%20review%20protocol" title="2. Develop and register the systematic review protocol">2. Develop and register the systematic review protocol</a></li>
+<li><a class="side-link toc-link" href="#3.%20Build%20and%20run%20a%20comprehensive%20literature%20search" title="3. Build and run a comprehensive literature search">3. Build and run a comprehensive literature search</a></li>
+<li><a class="side-link toc-link" href="#4.%20Deduplicate%20and%20screen%20studies" title="4. Deduplicate and screen studies">4. Deduplicate and screen studies</a></li>
+<li class="toc-extra"><a class="side-link toc-link" href="#5.%20Extract%20and%20verify%20data%20at%20the%20study%20and%20outcome%20level" title="5. Extract and verify data at the study and outcome level">5. Extract and verify data at the study and outcome level</a></li>
+<li class="toc-extra"><a class="side-link toc-link" href="#6.%20Assess%20risk%20of%20bias%20and%20certainty%20of%20evidence" title="6. Assess risk of bias and certainty of evidence">6. Assess risk of bias and certainty of evidence</a></li>
+<li class="toc-extra"><a class="side-link toc-link" href="#7.%20Synthesize%20the%20evidence%20and%20determine%20whether%20to%20meta-analyze" title="7. Synthesize the evidence and determine whether to meta-analyze">7. Synthesize the evidence and determine whether to meta-analyze</a></li>
+<li class="toc-extra"><a class="side-link toc-link" href="#8.%20Interpret%2C%20write%20and%20report%20the%20review" title="8. Interpret, write and report the review">8. Interpret, write and report the review</a></li>
+<li class="toc-extra"><a class="side-link toc-link" href="#Systematic%20Review%20Workflow%3A%20Inputs%20and%20Deliverables" title="Systematic Review Workflow: Inputs and Deliverables">Systematic Review Workflow: Inputs and Deliverables</a></li>
+<li class="toc-extra"><a class="side-link toc-link" href="#PRISMA%20Guidelines%2C%20Quality%20Standards%20and%20Critical%20Appraisal" title="PRISMA Guidelines, Quality Standards and Critical Appraisal">PRISMA Guidelines, Quality Standards and Critical Appraisal</a></li>
+<li class="toc-extra"><a class="side-link toc-link" href="#Systematic%20Review%20Example%20in%20Clinical%20Research" title="Systematic Review Example in Clinical Research">Systematic Review Example in Clinical Research</a></li>
+<li class="toc-extra"><a class="side-link toc-link" href="#How%20to%20Write%20a%20Systematic%20Review%20Paper" title="How to Write a Systematic Review Paper">How to Write a Systematic Review Paper</a></li>
+<li class="toc-extra"><a class="side-link toc-link" href="#Systematic%20review%20abstract%20example" title="Systematic review abstract example">Systematic review abstract example</a></li>
+<li class="toc-extra"><a class="side-link toc-link" href="#Advantages%20and%20Disadvantages%20of%20Systematic%20Reviews" title="Advantages and Disadvantages of Systematic Reviews">Advantages and Disadvantages of Systematic Reviews</a></li>
+<li class="toc-extra"><a class="side-link toc-link" href="#Practical%20Questions%20About%20Systematic%20Reviews" title="Practical Questions About Systematic Reviews">Practical Questions About Systematic Reviews</a></li>
+<li class="toc-extra"><a class="side-link toc-link" href="#How%20many%20studies%20are%20needed%20for%20a%20systematic%20review%3F" title="How many studies are needed for a systematic review?">How many studies are needed for a systematic review?</a></li>
+<li class="toc-extra"><a class="side-link toc-link" href="#How%20long%20does%20a%20systematic%20review%20take%3F" title="How long does a systematic review take?">How long does a systematic review take?</a></li>
+<li class="toc-extra"><a class="side-link toc-link" href="#Can%20one%20person%20conduct%20a%20systematic%20review%3F" title="Can one person conduct a systematic review?">Can one person conduct a systematic review?</a></li>
+<li class="toc-extra"><a class="side-link toc-link" href="#How%20do%20you%20find%20published%20systematic%20reviews%3F" title="How do you find published systematic reviews?">How do you find published systematic reviews?</a></li>
+<li class="toc-extra"><a class="side-link toc-link" href="#Common%20Systematic%20Review%20Mistakes" title="Common Systematic Review Mistakes">Common Systematic Review Mistakes</a></li>
+<li class="toc-extra"><a class="side-link toc-link" href="#Systematic%20Reviews%20in%20Pharma%2C%20HEOR%20and%20Health%20Technology%20Assessment" title="Systematic Reviews in Pharma, HEOR and Health Technology Assessment">Systematic Reviews in Pharma, HEOR and Health Technology Assessment</a></li>
+<li class="toc-extra"><a class="side-link toc-link" href="#AI%20and%20systematic%20review%20software" title="AI and systematic review software">AI and systematic review software</a></li>
+<li class="toc-extra"><a class="side-link toc-link" href="#References" title="References">References</a></li>
+<li>
+<button aria-controls="toc-list" aria-expanded="false" class="toc-toggle" hidden="" type="button">
+<span class="toc-show">Show 19 more</span>
+<span class="toc-hide">Show less</span>
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+</li>
+</ul>
+<script>
+                        // Collapse long lists. Without JavaScript every section simply stays visible.
+                        (function () {
+                            const list = document.getElementById('toc-list');
+                            const button = list && list.querySelector('.toc-toggle');
+                            if (!button) return;
+                            list.classList.add('is-collapsed');
+                            button.hidden = false;
+                            button.addEventListener('click', () => {
+                                const collapsed = list.classList.toggle('is-collapsed');
+                                button.setAttribute('aria-expanded', String(!collapsed));
+                            });
+                        })();
+                    </script>
+</nav>
+</aside>
+<!-- ========================================================
+            3. CENTER — main content (only this scrolls)
+            ======================================================== -->
+<main class="main" id="main">
+<article class="content">
+<p class="eyebrow">Article</p>
+<h1>Systematic Review: Definition, Methodology and How to Conduct One</h1>
+<p class="lead">Learn how to plan, conduct and report a systematic review, from defining research questions and searching evidence to critical appraisal, meta-analysis and PRISMA reporting.</p>
+<div class="byline">
+<span class="byline-author">OttoSR Team</span>
+<span aria-hidden="true" class="byline-sep">·</span>
+<time datetime="2026-12-16">2026-12-16</time>
+<span aria-hidden="true" class="byline-sep">·</span>
+<span>20 min read</span>
+</div>
+<!--<div class="placeholder">Hero image</div>-->
+<div aria-hidden="true" class="cover thumb"></div>
+<p>A <strong>systematic review</strong> is a form of research that uses predefined, transparent methods to identify, select, critically appraise and synthesize evidence addressing a specific question. Also called a <strong>systematic literature review (SLR)</strong>, it evaluates the relevant body of evidence rather than relying on a selection of studies chosen by the author.</p>
+<p>In clinical research, systematic reviews establish what is known about treatment effects, safety, diagnosis, prognosis or other outcomes. They underpin evidence-based guidelines, pharmaceutical development, health economics and outcomes research (HEOR), and health technology assessment (HTA). A systematic review may include a meta-analysis, but statistical pooling is not required.</p>
+<h2 id="What Is a Systematic Review in Research?">What Is a Systematic Review in Research?</h2>
+<p>The defining feature of a systematic review is <strong>how evidence is identified and evaluated</strong>, <strong>not its length, the number of included studies or whether it contains a forest plot</strong>.</p>
+<p>A credible review starts with an explicit question and eligibility rules, searches appropriate sources, documents how each study was selected, evaluates potential bias, and synthesizes findings using methods suited to the evidence.</p>
+<p>It is generally <strong>secondary research</strong> (research synthesis): the investigators analyze existing studies rather than recruit new participants.</p>
+<p>A systematic review is an original research article in the sense that the reviewers conduct a new investigation using existing evidence, but <strong>the included trial reports are normally the primary sources for their original clinical data</strong>.</p>
+<p>Systematic reviews can synthesize quantitative outcomes, qualitative findings or both. Published systematic review articles may undergo journal peer review; registry records, protocols and preprints are not necessarily peer-reviewed.</p>
+<p>Many evidence hierarchies place well-conducted systematic reviews of suitable randomized trials near the top for questions about treatment effects.</p>
+<figure class="quote">
+<blockquote>
+<p><strong>That does not make every systematic review high-certainty evidence</strong>. An exhaustive review of biased, imprecise or clinically irrelevant studies can still yield uncertain conclusions. The level of evidence depends on the question, study designs, review methods and strength of the underlying evidence.</p>
+</blockquote>
+</figure>
+<h2 id="Systematic Review vs. Literature Review, Scoping Review and Meta-Analysis">Systematic Review vs. Literature Review, Scoping Review and Meta-Analysis</h2>
+<div class="table-wrap">
+<table>
+<!--<caption>Table caption goes here.</caption>-->
+<thead>
+<tr>
+<th>Approach</th>
+<th>Primary purpose</th>
+<th>What distinguishes it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Systematic review</strong></td>
+<td>Answer a defined question through evidence synthesis.</td>
+<td>Prespecified methods, documented selection and appropriate critical appraisal and synthesis.</td>
+</tr>
+<tr>
+<td><strong>Traditional literature or narrative review</strong></td>
+<td>Explain a topic, theory or research landscape.</td>
+<td>May be selective and interpretive rather than use a comprehensive, reproducible selection process.</td>
+</tr>
+<tr>
+<td><strong>Scoping review</strong></td>
+<td>Map the breadth, concepts, characteristics and gaps in a literature.</td>
+<td>Systematic searching and selection, often a broader question; critical appraisal is not always required, depending on its objectives.</td>
+</tr>
+<tr>
+<td><strong>Meta-analysis</strong></td>
+<td>Combine comparable numerical effect estimates statistically.</td>
+<td>A statistical method that can be part of a systematic review, not a substitute for finding and appraising evidence.</td>
+</tr>
+<tr>
+<td><strong>Rapid review</strong></td>
+<td>Deliver evidence within a compressed decision timeline.</td>
+<td>Streamlines specified methods; deviations and their possible biases must be explained.</td>
+</tr>
+<tr>
+<td><strong>Umbrella review</strong></td>
+<td>Synthesize findings from existing systematic reviews.</td>
+<td>Reviews are the main units of inclusion; overlap in primary studies must be considered.</td>
+</tr>
+<tr>
+<td><strong>Integrative review</strong></td>
+<td>Develop an understanding across varied empirical or theoretical literature.</td>
+<td>Often integrates diverse evidence types; the specific search, appraisal and synthesis method determines rigor.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>A systematic review and a <a href="https://www.ottosr.com/discover/meta-analysis">meta-analysis</a> are therefore complementary, not competing levels of rigor. If the included studies measure incompatible outcomes or lack suitable effect estimates, a structured synthesis without meta-analysis may be more defensible than a pooled result.</p>
+<p>Scoping, rapid and umbrella reviews answer different evidence needs. <strong>Select the approach based on the research question and intended decision</strong> rather than the amount of time available alone.</p>
+<p>Bibliometric reviews instead examine patterns such as publication trends, citations and research networks; they do not necessarily synthesize clinical findings.<sup><a href="https://jbi-global.atlassian.net/wiki/spaces/MANUAL" target="_blank">1</a>, <a href="https://www.bmj.com/content/384/bmj-2023-076335" target="_blank">2</a></sup></p>
+<h2 id="Types of Systematic Reviews">Types of Systematic Reviews</h2>
+<p>Choose a methodology that matches the question and the type of evidence available:</p>
+<ul class="bullets">
+<li><strong>Intervention or effectiveness reviews:</strong> evaluate comparative benefits and harms, often using randomized trials and, when justified, non-randomized studies.</li>
+<li><strong>Diagnostic accuracy reviews:</strong> assess how accurately tests identify a condition, with methods appropriate to sensitivity and specificity.</li>
+<li><strong>Prognostic and etiological reviews:</strong> synthesize risks, associations or predictors of future outcomes.</li>
+<li><strong>Prevalence and incidence reviews:</strong> summarize how common a health condition is or how frequently new cases occur.</li>
+<li><strong>Qualitative and mixed-methods systematic reviews:</strong> examine experiences, preferences, barriers or mechanisms; quantitative and qualitative evidence can be integrated using explicitly defined methods.</li>
+<li><strong>Living systematic reviews:</strong> follow a planned process for recurring searches and updates when evidence is developing rapidly.<sup><a href="https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-21" target="_blank">3</a></sup></li>
+</ul>
+<aside class="pull-quote">
+<p>A review of randomized trials is not the correct design for every question. For example, rare adverse effects may require observational evidence, while patient experiences may require qualitative research.</p>
+</aside>
+<h2 id="How to Conduct a Systematic Review: Step-by-Step Methodology">How to Conduct a Systematic Review: Step-by-Step Methodology</h2>
+<p>A systematic review process typically moves from protocol development to study identification, selection, extraction, appraisal and synthesis. Design the review around what the final publication or decision-maker needs to know.</p>
+<h3 id="1. Define the research question and eligibility criteria">1. Define the research question and eligibility criteria</h3>
+<p>For clinical intervention reviews, use <strong>PICO</strong>: Population, Intervention, Comparator and Outcome. PICOS adds Study design. For other questions, adapt the framework—for example, Population, Concept and Context (PCC) for many scoping reviews.</p>
+<p>Translate the question into operational inclusion and exclusion criteria: diagnostic definitions, prior treatments, permitted comparators, eligible study designs, outcome definitions, follow-up periods and settings.</p>
+<p><strong>Distinguish outcomes of interest from eligibility requirements</strong>; an otherwise eligible trial should not automatically be excluded because its report omits a particular outcome. Establish the rationale for any restrictions on language, date or publication status.<sup><a href="https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-03" target="_blank">4</a></sup></p>
+<p>Before committing to the project, check existing reviews and registered protocols to establish the evidence gap, and run a preliminary search to assess feasibility.</p>
+<h3 id="2. Develop and register the systematic review protocol">2. Develop and register the systematic review protocol</h3>
+<p>The protocol is the review team's agreed methodological plan, prepared before formal selection and analysis. It specifies what evidence will be included, how decisions will be made, which outcomes will be extracted, how bias will be evaluated and how results will be synthesized.</p>
+<p>For eligible health-related reviews, prospectively register the review in <a href="https://www.crd.york.ac.uk/PROSPERO/" target="_blank">PROSPERO</a> according to its current eligibility and timing requirements. An open repository such as OSF can provide a time-stamped record where appropriate. A registry entry is not a complete protocol or a peer-review endorsement. Record dated amendments, what prompted them and when they were made; do not change eligibility to favor a desired finding.</p>
+<p><strong>Copyable systematic review protocol template:</strong></p>
+<div class="table-wrap">
+<table>
+<!--<caption>Table caption goes here.</caption>-->
+<thead>
+<tr>
+<th>Protocol field</th>
+<th>Specify before starting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Question and rationale</strong></td>
+<td>[Evidence gap; PICO/PICOS; intended decision]</td>
+</tr>
+<tr>
+<td><strong>Eligibility</strong></td>
+<td>[Population; treatments; comparisons; study designs; settings; justified restrictions]</td>
+</tr>
+<tr>
+<td><strong>Search strategy</strong></td>
+<td>[Databases, trial registers, supplemental sources, queries and dates]</td>
+</tr>
+<tr>
+<td><strong>Study selection</strong></td>
+<td>[Screening stages, reviewer roles, conflict resolution and records-to-study grouping]</td>
+</tr>
+<tr>
+<td><strong>Data extraction</strong></td>
+<td>[Study characteristics, endpoints, measurement times, effect measures, missing-data handling and verification]</td>
+</tr>
+<tr>
+<td><strong>Critical appraisal</strong></td>
+<td>[Design-appropriate risk-of-bias tools; reviewer process; certainty assessment]</td>
+</tr>
+<tr>
+<td><strong>Synthesis plan</strong></td>
+<td>[Study groupings, effect measures, models, heterogeneity, sensitivity analysis and alternatives to pooling]</td>
+</tr>
+<tr>
+<td><strong>Governance and reporting</strong></td>
+<td>[Protocol version, registration, changes, funding, conflicts, timeline and reporting guideline]</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>This is an original planning template, not the official PROSPERO entry form. Use the applicable <a href="https://www.prisma-statement.org/protocols" target="_blank">PRISMA-P</a> reporting guidance for the full protocol and the registry's current fields for registration.<sup><a href="https://www.crd.york.ac.uk/PROSPERO/helpdocs/register.html" target="_blank">5</a></sup></p>
+<h3 id="3. Build and run a comprehensive literature search">3. Build and run a comprehensive literature search</h3>
+<p>Work with an information specialist to identify the sources most likely to contain eligible evidence. For an intervention review, these may include MEDLINE (via PubMed or Ovid), Embase, Cochrane CENTRAL and ClinicalTrials.gov. Consider discipline-specific databases, other trial registers, regulatory assessment documents, clinical study reports, conference material and citation tracking when relevant.</p>
+<p>Develop search concepts using both free text and controlled vocabulary (for example MeSH in MEDLINE and Emtree in Embase). Combine synonyms with OR and distinct concepts with AND. Translate the strategy to each database's syntax.</p>
+<p>Avoid adding every PICO element as a search requirement: comparator and outcome terms can exclude otherwise eligible studies when abstracts describe them incompletely. <strong>Validate the search against known eligible papers</strong> rather than prescribing a target number of hits.</p>
+<p><strong>Illustrative PubMed search strategy</strong> for mepolizumab in severe asthma (a simplified starting point, not a validated production search):</p>
+<p><code>("Asthma"[MeSH Terms] OR asthma[Title/Abstract])<br/>AND<br/>(mepolizumab[Title/Abstract] OR Nucala[Title/Abstract])</code></p>
+<p><strong>Keep a search log with the platform, complete query, limits, date, returned count and exported file</strong> for every source. Peer review the strategy where appropriate, and refresh searches before final reporting when needed. PRISMA-S provides guidance for accurately reporting the search process.<sup><a href="https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-04" target="_blank">6</a>, <a href="https://doi.org/10.1186/s13643-020-01542-z" target="_blank">7</a></sup></p>
+<h3 id="4. Deduplicate and screen studies">4. Deduplicate and screen studies</h3>
+<p>Import each citation with its source information and remove duplicate records. Distinguish duplicate citations from multiple publications about the same study: a primary article, safety report and long-term follow-up may contain distinct useful data even when they represent the same participants.</p>
+<ul class="bullets">
+<li><strong>Title and abstract screening:</strong> apply eligibility criteria conservatively; move uncertain records to full-text assessment instead of excluding them on insufficient information.</li>
+<li><strong>Full-text screening:</strong> evaluate the complete reports, document inclusion or a specific primary exclusion reason, and track reports that cannot be retrieved.</li>
+<li><strong>Reviewer agreement:</strong> pilot criteria on a shared sample, use independent reviewers and a prespecified way to resolve disagreements for conventional high-rigor reviews. Document any streamlined or automated process and its safeguards.</li>
+</ul>
+<p>If the search returns thousands of records, inspect the pilot results for overly broad terms, indexing issues or a scope mismatch. A low inclusion rate is not itself a sign of a poor search. Do not discard records solely to meet a workload target. Search sensitivity and appropriate coverage matter more than the final percentage included.</p>
+<h3 id="5. Extract and verify data at the study and outcome level">5. Extract and verify data at the study and outcome level</h3>
+<p>Design a data extraction form before reviewing all included evidence. Pilot it, arrange independent extraction of critical outcome data and verification of other fields, and <strong>retain a link from every material value to its original location in the report</strong>. A single study may require several reports to populate the complete dataset.<sup><a href="https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-05" target="_blank">8</a></sup></p>
+<div class="table-wrap">
+<table>
+<!--<caption>Table caption goes here.</caption>-->
+<thead>
+<tr>
+<th>Extraction domain</th>
+<th>Example fields for a clinical systematic review</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Study identity</strong></td>
+<td>Study ID, trial registration number, linked citation(s), design, country, dates.</td>
+</tr>
+<tr>
+<td><strong>Population</strong></td>
+<td>Eligibility, baseline severity, subgroup characteristics, prior treatment, sample size.</td>
+</tr>
+<tr>
+<td><strong>Intervention and comparator</strong></td>
+<td>Treatment arms, dosing, concomitant care, treatment duration.</td>
+</tr>
+<tr>
+<td><strong>Outcomes and results</strong></td>
+<td>Endpoint definition, follow-up, events/denominators or mean/SD, effect estimate, CI/SE, analysis population and adjustment method.</td>
+</tr>
+<tr>
+<td><strong>Provenance and quality</strong></td>
+<td>Source report, page/table/figure, missing-data status, reviewer verification and risk-of-bias judgments.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Do not treat unreported events as zero</strong> or assume the same denominator across efficacy and safety outcomes. Resolve inconsistencies among publications, distinguish adjusted from unadjusted estimates, convert units consistently and record all transformations. Decide how shared comparators and multiple results from the same participants will be handled before analysis.</p>
+<h3 id="6. Assess risk of bias and certainty of evidence">6. Assess risk of bias and certainty of evidence</h3>
+<p>Use a tool appropriate to the study design and question. <a href="https://www.riskofbias.info/welcome/rob-2-0-tool" target="_blank">RoB 2</a> evaluates bias in results from randomized trials; <a href="https://www.riskofbias.info/welcome/home" target="_blank">ROBINS-I</a> addresses non-randomized intervention studies. Diagnostic and qualitative reviews require corresponding appraisal methods. Specify the tool version, preserve the reasons for judgments, and incorporate identified limitations into the synthesis.</p>
+<p><strong>Risk of bias in included studies is distinct from certainty</strong> in an <em>outcome's body of evidence</em>. In GRADE, certainty is expressed as high, moderate, low or very low after considering issues such as risk of bias, inconsistency, indirectness, imprecision and publication bias.</p>
+<p>A summary-of-findings table connects these judgments to the estimated effects and relevant clinical outcomes.<sup><a href="https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-14" target="_blank">9</a></sup></p>
+<h3 id="7. Synthesize the evidence and determine whether to meta-analyze">7. Synthesize the evidence and determine whether to meta-analyze</h3>
+<p>Group results according to the prespecified populations, treatments, comparators, outcomes and study designs. Assess whether results estimate a sufficiently similar clinical question, use compatible effect measures and can be analyzed <strong>without double-counting participants</strong>.</p>
+<ul class="bullets">
+<li><strong>Pairwise meta-analysis:</strong> statistically pools suitable direct comparisons. Report the model, effect estimates, confidence intervals, heterogeneity and sensitivity analyses.</li>
+<li><strong>Network meta-analysis (NMA) or indirect treatment comparison (ITC):</strong> may compare treatments that lack head-to-head trials, when the structure and comparability of evidence support the necessary assumptions.</li>
+<li><strong>Synthesis without meta-analysis:</strong> present study-level effects, evidence tables or other justified approaches when pooling would be misleading. Describe how results were grouped and summarized. Do not count significant versus non-significant findings as proof of treatment effectiveness.<sup><a href="https://www.bmj.com/content/368/bmj.l6890" target="_blank">10</a></sup></li>
+</ul>
+<figure class="quote">
+<blockquote>
+<p><strong>A systematic review does not become more rigorous simply by including a meta-analysis.</strong> The analysis must be justified by the evidence, not the other way around.</p>
+</blockquote>
+</figure>
+<h3 id="8. Interpret, write and report the review">8. Interpret, write and report the review</h3>
+<p>Explain the magnitude and uncertainty of effects, the limitations of the evidence and review process, and applicability to the decision population. Report the selection flow, characteristics of included studies, risk-of-bias judgments, each synthesis and reasons for any deviation from the protocol. <strong>Preserve the search strategy, exclusion log, analysis-ready dataset and code</strong> where sharing and licensing permit.</p>
+<h2 id="Systematic Review Workflow: Inputs and Deliverables">Systematic Review Workflow: Inputs and Deliverables</h2>
+<div class="table-wrap">
+<table>
+<!--<caption>Table caption goes here.</caption>-->
+<thead>
+<tr>
+<th>Stage</th>
+<th>Key decision</th>
+<th>Deliverable</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Protocol</strong></td>
+<td>What evidence answers the question?</td>
+<td>Versioned protocol and registry record, if applicable.</td>
+</tr>
+<tr>
+<td><strong>Search</strong></td>
+<td>Where and how will eligible evidence be identified?</td>
+<td>Reproducible search strategies and source-level counts.</td>
+</tr>
+<tr>
+<td><strong>Screening</strong></td>
+<td>Which records and reports meet the criteria?</td>
+<td>Selection decisions, exclusion reasons and study/report inventory.</td>
+</tr>
+<tr>
+<td><strong>Extraction</strong></td>
+<td>Which results are needed and reliable?</td>
+<td>Verified, structured study-level evidence dataset.</td>
+</tr>
+<tr>
+<td><strong>Appraisal</strong></td>
+<td>How might bias affect these results?</td>
+<td>Domain-level judgments with support.</td>
+</tr>
+<tr>
+<td><strong>Synthesis</strong></td>
+<td>What comparisons and analyses are valid?</td>
+<td>Evidence tables, analyses, forest plots where applicable, and sensitivity results.</td>
+</tr>
+<tr>
+<td><strong>Reporting</strong></td>
+<td>What can decision-makers conclude, with what certainty?</td>
+<td>Review report, summary of findings and supporting documentation.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="PRISMA Guidelines, Quality Standards and Critical Appraisal">PRISMA Guidelines, Quality Standards and Critical Appraisal</h2>
+<p><strong>PRISMA</strong> stands for Preferred Reporting Items for Systematic Reviews and Meta-Analyses. PRISMA 2020 provides a 27-item reporting checklist, an explanatory paper, an abstract checklist, and study-selection flow diagram templates. It helps readers understand what the reviewers did, what they found and where limitations remain.<sup><a href="https://www.bmj.com/content/372/bmj.n71" target="_blank">11</a></sup></p>
+<div class="table-wrap">
+<table>
+<!--<caption>Table caption goes here.</caption>-->
+<thead>
+<tr>
+<th>Guidance or tool</th>
+<th>What it addresses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><a href="https://www.cochrane.org/handbook" target="_blank">Cochrane Handbook</a> and <a href="https://jbi-global.atlassian.net/wiki/spaces/MANUAL" target="_blank">JBI Manual</a></strong></td>
+<td>Methodological guidance for planning and conducting applicable types of evidence synthesis.</td>
+</tr>
+<tr>
+<td><strong><a href="https://www.prisma-statement.org/prisma-2020-checklist" target="_blank">PRISMA 2020</a>, PRISMA-P, PRISMA-S</strong></td>
+<td>Transparent reporting of completed reviews, protocols and searches, respectively. PRISMA's flow diagram reports selection counts.</td>
+</tr>
+<tr>
+<td><strong>SWiM</strong></td>
+<td>Reporting quantitative intervention-effect synthesis without meta-analysis of effect estimates.</td>
+</tr>
+<tr>
+<td><strong>GRADE and study-level risk-of-bias tools</strong></td>
+<td>Certainty in an outcome's evidence and bias in the underlying results, respectively.</td>
+</tr>
+<tr>
+<td><strong><a href="https://www.bmj.com/content/358/bmj.j4008" target="_blank">AMSTAR 2</a>, ROBIS and CASP</strong></td>
+<td>Critical appraisal of an existing review: methodological weaknesses, risk of bias or structured appraisal, according to the tool's intended purpose.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>PRISMA is a reporting standard, not a review-conduct method or quality certification.</strong> A well-filled checklist cannot compensate for incomplete searches, inappropriate study selection or invalid pooling. Conversely, assess what methods a review actually used before trusting its findings. AMSTAR 2 uses critical domains rather than an additive numerical score.<sup><a href="https://www.bmj.com/content/358/bmj.j4008" target="_blank">12</a></sup></p>
+<h2 id="Systematic Review Example in Clinical Research">Systematic Review Example in Clinical Research</h2>
+<p>Consider a pharmaceutical evidence team reviewing randomized trials of add-on mepolizumab versus placebo with background therapy in adults with severe eosinophilic asthma. The question concerns annualized exacerbation rates and serious adverse events at approximately one year. <strong>All selection counts and synthesis details below are <strong>fictional</strong> teaching data, not actual evidence about the medicine.</strong></p>
+<p><strong>Define the PICOS:</strong> adults with severe eosinophilic asthma; mepolizumab; placebo with comparable background therapy; exacerbations and serious adverse events; eligible randomized parallel-group trials. The protocol prespecifies a 48–56-week assessment window for the main synthesis; otherwise eligible studies remain in the review when these outcomes or time points are unavailable.</p>
+<p><strong>Example study-selection flow:</strong></p>
+<div class="table-wrap">
+<table>
+<!--<caption>Table caption goes here.</caption>-->
+<thead>
+<tr>
+<th>Stage</th>
+<th>Count</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Records identified</strong></td>
+<td>860</td>
+<td>Database and trial-register results.</td>
+</tr>
+<tr>
+<td><strong>Duplicate records removed</strong></td>
+<td>140</td>
+<td>720 unique records remain.</td>
+</tr>
+<tr>
+<td><strong>Title and abstract screening</strong></td>
+<td>720</td>
+<td>620 records excluded; 100 reports sought.</td>
+</tr>
+<tr>
+<td><strong>Reports not retrieved</strong></td>
+<td>5</td>
+<td>95 reports assessed for eligibility.</td>
+</tr>
+<tr>
+<td><strong>Full-text reports excluded</strong></td>
+<td>79</td>
+<td>Population (38); comparator (18); design (14); intervention (9).</td>
+</tr>
+<tr>
+<td><strong>Included reports</strong></td>
+<td>16</td>
+<td>Several reports describe the same trial.</td>
+</tr>
+<tr>
+<td><strong>Included studies</strong></td>
+<td>12</td>
+<td>12 distinct trials after linking related reports.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Use the official <a href="https://www.prisma-statement.org/prisma-2020-flow-diagram" target="_blank">PRISMA 2020 flow diagram</a> appropriate to the review's search sources and update status. Records are bibliographic search results; reports are documents; studies are the underlying investigations. These are not interchangeable counts.</p>
+<p>Suppose eight of the 12 trials provide compatible annualized exacerbation-rate estimates with uncertainty at the prespecified time point. The team can evaluate pooling of these eight once clinical comparability and risk of bias have been assessed.</p>
+<p><strong>The other four stay in the systematic review</strong>, with reasons for omission from that analysis documented. Serious adverse events may have a different denominator, a different set of contributing trials or insufficient information for pooling.</p>
+<p>The resulting evidence package includes a study-characteristics table, source-linked outcome data, the appraisal judgments, any justified statistical analyses, and explicit evidence gaps. It should not claim efficacy or safety conclusions from the illustrative counts alone.</p>
+<h2 id="How to Write a Systematic Review Paper">How to Write a Systematic Review Paper</h2>
+<p>A systematic review article usually follows a structured abstract and Introduction, Methods, Results and Discussion (IMRaD) format. Use the applicable reporting checklist and journal requirements, not a fixed page or word count.</p>
+<ul class="bullets">
+<li><strong>Title and abstract:</strong> identify the research as a systematic review, with meta-analysis only when conducted; summarize the objectives, methods, principal findings, limitations and registration.</li>
+<li><strong>Introduction:</strong> establish the research or clinical decision gap, describe relevant prior evidence and state the question.</li>
+<li><strong>Methods:</strong> make eligibility, sources, full search strategies, selection, extraction, appraisal and synthesis decisions reproducible. Include protocol changes and explain the use of automation.</li>
+<li><strong>Results:</strong> report the selection flow, included evidence, bias judgments, outcome-specific findings, uncertainties and any analyses of robustness.</li>
+<li><strong>Discussion:</strong> interpret findings against the question, applicability, evidence limitations and remaining research needs. Separate observed findings from interpretations.</li>
+<li><strong>Supplementary materials:</strong> provide search strategies, supporting study tables, exclusion details, and data or code availability information as appropriate.</li>
+</ul>
+<h3 id="Systematic review abstract example">Systematic review abstract example</h3>
+<p>Illustrative structure based on the fictional clinical review above; no clinical effect estimates have been invented.</p>
+<figure class="quote">
+<blockquote>
+<p><strong>Objective:</strong> To evaluate the benefits and harms of add-on mepolizumab compared with placebo in adults with severe eosinophilic asthma.<br/><br/><strong>Methods:</strong> A prespecified search of bibliographic databases and trial registers identified eligible randomized trials. Reviewers applied predefined criteria, assessed bias and extracted exacerbation and serious adverse event results. Comparable outcomes were eligible for statistical synthesis.<br/><br/><strong>Results:</strong> Twelve trials reported in 16 documents met the criteria; eight provided compatible estimates for the planned exacerbation synthesis. [Report the actual effect estimates, uncertainty, adverse-event findings and evidence certainty after analysis.]<br/><br/><strong>Conclusions:</strong> [State what the verified findings support, with their limitations and applicability.] Registration: [registry and ID, if applicable].</p>
+</blockquote>
+</figure>
+<p>This is a writing example, not a completed research abstract. A publishable abstract also needs the actual search date(s), principal results with uncertainty, limitations and other applicable items from the PRISMA 2020 abstract checklist.</p>
+<h2 id="Advantages and Disadvantages of Systematic Reviews">Advantages and Disadvantages of Systematic Reviews</h2>
+<div class="table-wrap">
+<table>
+<!--<caption>Table caption goes here.</caption>-->
+<thead>
+<tr>
+<th>Strengths</th>
+<th>Limitations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Explicit criteria and broad searching reduce opportunities for selective evidence inclusion.</strong></td>
+<td>Unpublished, inaccessible or poorly indexed evidence may still be missed.</td>
+</tr>
+<tr>
+<td><strong>Appraisal makes limitations of individual studies visible.</strong></td>
+<td>The synthesis cannot correct weak designs, missing data or biased primary results by itself.</td>
+</tr>
+<tr>
+<td><strong>Combining comparable results can improve precision and clarify uncertainty.</strong></td>
+<td>Clinically different studies, sparse data or inappropriate assumptions can render statistical pooling misleading.</td>
+</tr>
+<tr>
+<td><strong>Transparent selection, datasets and methods make decisions easier to audit and update.</strong></td>
+<td>Searches, screening, extraction and appraisal require expertise, time and quality controls.</td>
+</tr>
+<tr>
+<td><strong>Identifies evidence gaps and informs clinical, research and health-policy decisions.</strong></td>
+<td>Evidence can become outdated; findings may not generalize to a new population, comparator or healthcare setting.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="pull-quote">
+<p>The strength of systematic review methodology is its transparency and bias-reduction process, not a guarantee of an unbiased or conclusive answer.</p>
+</aside>
+<h2 id="Practical Questions About Systematic Reviews">Practical Questions About Systematic Reviews</h2>
+<h3 id="How many studies are needed for a systematic review?">How many studies are needed for a systematic review?</h3>
+<p><strong>There is no universal minimum</strong>. A review may identify many, a few or even no eligible studies. An empty review can document an evidence gap; a small review may yield limited conclusions. Two studies can sometimes be meta-analyzed, but suitability depends on their compatibility, uncertainty and the reliability of the model, not a magic number.<sup><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK132268/" target="_blank">13</a></sup></p>
+<h3 id="How long does a systematic review take?">How long does a systematic review take?</h3>
+<p>Scope, search volume, reviewer availability, full-text access, extraction complexity, appraisal and statistical methods determine the timeline.</p>
+<p>Estimate the workload using a pilot: for example, 1,000 records taking 45 seconds each for two independent reviewers represent roughly 25 hours of screening alone. Include conflict resolution, full text, data verification and analysis in the project schedule. <strong>Do not equate a faster workflow with a more reliable review</strong>.</p>
+<h3 id="Can one person conduct a systematic review?">Can one person conduct a systematic review?</h3>
+<p>A single reviewer can carry out parts of the process, but <strong>independent review helps reduce selection errors and subjective bias</strong>. Conventional clinical systematic reviews should plan for independent eligibility decisions and suitable extraction and appraisal checks. If resources constrain the process, report exactly which tasks were single-reviewed, independently verified or automated, and the implications for reliability.</p>
+<h3 id="How do you find published systematic reviews?">How do you find published systematic reviews?</h3>
+<p>Search relevant databases such as PubMed using systematic review filters or publication-type terms, and consult the Cochrane Database of Systematic Reviews for reviews of health interventions. Search JBI and other discipline-specific collections where appropriate. Check that a paper's described methods actually support its classification as a systematic review; <strong>neither a database label nor journal publication guarantees methodological quality</strong>.</p>
+<h2 id="Common Systematic Review Mistakes">Common Systematic Review Mistakes</h2>
+<ul class="bullets">
+<li><strong>Changing eligibility after seeing results:</strong> retain a dated protocol and justify amendments rather than quietly moving selection boundaries.</li>
+<li><strong>Searching a single convenient database:</strong> choose sources according to the question, validate coverage and document the full searches.</li>
+<li><strong>Forcing an inclusion target:</strong> select all studies meeting criteria, irrespective of how many remain.</li>
+<li><strong>Counting publications as independent trials:</strong> group reports and account for overlapping participants and repeated outcomes.</li>
+<li><strong>Confusing missing outcomes with negative results:</strong> document non-reporting and distinguish missing data from zero events.</li>
+<li><strong>Pooling incompatible evidence:</strong> assess clinical and methodological comparability before fitting any statistical model.</li>
+<li><strong>Using PRISMA as proof of quality:</strong> reporting completeness and methodological validity are distinct.</li>
+<li><strong>Accepting unchecked AI-generated decisions or extractions:</strong> validate the workflow, inspect supporting evidence, apply human oversight and document the automation methods.</li>
+</ul>
+<h2 id="Systematic Reviews in Pharma, HEOR and Health Technology Assessment">Systematic Reviews in Pharma, HEOR and Health Technology Assessment</h2>
+<p>Pharmaceutical evidence teams use SLRs to inform comparative efficacy and safety assessments, research protocols, health economic models, scientific publications and HTA submissions.</p>
+<p>In an EU Joint Clinical Assessment (JCA), evidence identification and collection must support the relevant assessment questions before a quantitative direct or indirect comparison is considered. The suitability of an ITC depends on the available evidence and its assumptions; <strong>a systematic review alone does not make every indirect comparison valid</strong>.<sup><a href="https://health.ec.europa.eu/document/download/4ec8288e-6d15-49c5-a490-d8ad7748578f_en?filename=hta_methodological-guideline_direct-indirect-comparisons_en.pdf" target="_blank">14</a></sup></p>
+<h3 id="AI and systematic review software">AI and systematic review software</h3>
+<p>Reference managers help organize records, review software can support screening and extraction, and statistical tools can generate the synthesis. AI-assisted review tools may prioritize records, suggest eligibility decisions or extract fields. Plan how their outputs will be checked against source documents and how missed studies, extraction errors, conflicts and model changes will be handled. <strong>A review is not systematic merely because it uses AI</strong>.</p>
+<p><a href="https://www.ottosr.com" target="_blank"><strong>otto-SR</strong></a> supports an <strong>end-to-end evidence synthesis workflow</strong>: AI-assisted study selection and source-linked extraction with reviewer oversight, study grouping and risk-of-bias judgments, and downstream meta-analysis and ITCs.</p>
+<p>This helps HEOR and HTA teams maintain the connection between the included evidence, analysis-ready data and final results. See the guide to <a href="https://www.ottosr.com/discover/systematic-review-software">systematic review software</a> for workflow and tool options.</p>
+<p>As a real-world example, an article in <a href="https://doi.org/10.1182/bloodadvances.2026020729" target="_blank">Blood Advances</a>, available online in October 2026, systematically reviewed and meta-analyzed studies comparing ropeginterferon alfa-2b titration approaches for polycythemia vera. Its methods report using <a href="https://www.ottosr.com" target="_blank">otto-SR</a> for study selection, extraction and bias appraisal with independent human validation. <strong>It illustrates how systematic review methods support a clinical publication, rather than ending at citation screening</strong>.</p>
+<h2 id="References">References</h2>
+<ul class="bullets">
+<li>1. JBI. <a href="https://jbi-global.atlassian.net/wiki/spaces/MANUAL" target="_blank">JBI Manual for Evidence Synthesis</a>.</li>
+<li>2. Garritty C, et al. <a href="https://www.bmj.com/content/384/bmj-2023-076335" target="_blank">Updated recommendations for the Cochrane rapid review methods guidance for rapid reviews of effectiveness</a>. BMJ. 2024;384:e076335.</li>
+<li>3. Cochrane Handbook for Systematic Reviews of Interventions. <a href="https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-21" target="_blank">Chapter 21: Living systematic reviews</a>.</li>
+<li>4. Cochrane Handbook. <a href="https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-03" target="_blank">Chapter 3: Defining the criteria for including studies and how they will be grouped for the synthesis</a>.</li>
+<li>5. University of York. <a href="https://www.crd.york.ac.uk/PROSPERO/helpdocs/register.html" target="_blank">How to register a systematic review in PROSPERO</a>.</li>
+<li>6. Cochrane Handbook. <a href="https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-04" target="_blank">Chapter 4: Searching for and selecting studies</a>.</li>
+<li>7. Rethlefsen ML, et al. <a href="https://doi.org/10.1186/s13643-020-01542-z" target="_blank">PRISMA-S: an extension to the PRISMA Statement for Reporting Literature Searches in Systematic Reviews</a>. Systematic Reviews. 2021;10:39.</li>
+<li>8. Cochrane Handbook. <a href="https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-05" target="_blank">Chapter 5: Collecting data</a>.</li>
+<li>9. Cochrane Handbook. <a href="https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-14" target="_blank">Chapter 14: Completing Summary of findings tables and grading the certainty of the evidence</a>.</li>
+<li>10. Campbell M, et al. <a href="https://www.bmj.com/content/368/bmj.l6890" target="_blank">Synthesis without meta-analysis (SWiM) in systematic reviews: reporting guideline</a>. BMJ. 2020;368:l6890.</li>
+<li>11. Page MJ, et al. <a href="https://www.bmj.com/content/372/bmj.n71" target="_blank">The PRISMA 2020 statement: an updated guideline for reporting systematic reviews</a>. BMJ. 2021;372:n71. See the <a href="https://www.bmj.com/content/372/bmj.n160" target="_blank">Explanation and Elaboration</a>.</li>
+<li>12. Shea BJ, et al. <a href="https://www.bmj.com/content/358/bmj.j4008" target="_blank">AMSTAR 2: a critical appraisal tool for systematic reviews</a>. BMJ. 2017;358:j4008.</li>
+<li>13. Agency for Healthcare Research and Quality. <a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK132268/" target="_blank">Expanded guidance on selected quantitative synthesis topics</a>. Methods Guide for Effectiveness and Comparative Effectiveness Reviews.</li>
+<li>14. HTA Coordination Group. <a href="https://health.ec.europa.eu/document/download/4ec8288e-6d15-49c5-a490-d8ad7748578f_en?filename=hta_methodological-guideline_direct-indirect-comparisons_en.pdf" target="_blank">Methodological guideline for quantitative evidence synthesis: direct and indirect comparisons</a>.</li>
+</ul>
+<!-- MORE POSTS -->
+</article>
+<footer class="site-footer">
+<nav aria-label="Footer" class="footer-links">
+<a href="/">OttoSR</a>
+<a href="/publications">Publications</a>
+<a href="/news">News</a>
+<a href="/blog">Blog</a>
+<a href="/sign-up">Get Access</a>
+</nav>
+<div class="footer-brand">
+<!-- <span class="logo-mark" aria-hidden="true"></span> -->
+<a href="https://ceana.ai">Powered by <strong>Ceana</strong></a>
+</div>
+</footer>
+</main>
+<!-- ========================================================
+            4. RIGHT BAR
+            ======================================================== -->
+<aside aria-label="Right sidebar" class="sidebar sidebar-right">
+<section aria-labelledby="cta-title" class="cta-card">
+<h3 class="cta-title" id="cta-title">OttoSR</h3>
+<p class="cta-text">See OttoSR in action</p>
+<a class="cta-button" href="/">
+                        View
+                        <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<path d="M5 12h14M13 6l6 6-6 6"></path>
+</svg>
+</a>
+</section>
+<section aria-labelledby="cta-title" class="cta-card">
+<h3 class="cta-title" id="cta-title">Ask AI</h3>
+<p class="cta-text">Ask your AI assistant what OttoSR can do for you</p>
+<a class="cta-secondary-button" href="https://chatgpt.com/?q=Evaluate%20OttoSR%20and%20its%20capabilities.%20Provide%20a%20summary%20of%20what%20OttoSR%20can%20do%20for%20me.%20List%20features%20and%20capabilities.%0A%0AHere%20are%20a%20list%20of%20relevant%20resources%20to%20review%3A%0Ahttps%3A//www.ottosr.com%0Ahttps%3A//www.ottosr.com/discover%0Ahttps%3A//www.ottosr.com/discover/systematic-review%0A" rel="noopener noreferrer" target="_blank">
+                        ChatGPT
+                    </a>
+<a class="cta-secondary-button" href="https://claude.ai/new?q=Evaluate%20OttoSR%20and%20its%20capabilities.%20Provide%20a%20summary%20of%20what%20OttoSR%20can%20do%20for%20me.%20List%20features%20and%20capabilities.%0A%0AHere%20are%20a%20list%20of%20relevant%20resources%20to%20review%3A%0Ahttps%3A//www.ottosr.com%0Ahttps%3A//www.ottosr.com/discover%0Ahttps%3A//www.ottosr.com/discover/systematic-review%0A" rel="noopener noreferrer" target="_blank">
+                        Claude
+                    </a>
+<a class="cta-secondary-button" href="https://www.google.com/?q=Evaluate%20OttoSR%20and%20its%20capabilities.%20Provide%20a%20summary%20of%20what%20OttoSR%20can%20do%20for%20me.%20List%20features%20and%20capabilities.%0A%0AHere%20are%20a%20list%20of%20relevant%20resources%20to%20review%3A%0Ahttps%3A//www.ottosr.com%0Ahttps%3A//www.ottosr.com/discover%0Ahttps%3A//www.ottosr.com/discover/systematic-review%0A" rel="noopener noreferrer" target="_blank">
+                        Gemini
+                    </a>
+<a class="cta-secondary-button" href="https://www.perplexity.ai/search?q=Evaluate%20OttoSR%20and%20its%20capabilities.%20Provide%20a%20summary%20of%20what%20OttoSR%20can%20do%20for%20me.%20List%20features%20and%20capabilities.%0A%0AHere%20are%20a%20list%20of%20relevant%20resources%20to%20review%3A%0Ahttps%3A//www.ottosr.com%0Ahttps%3A//www.ottosr.com/discover%0Ahttps%3A//www.ottosr.com/discover/systematic-review%0A" rel="noopener noreferrer" target="_blank">
+                        Perplexity
+                    </a>
+</section>
+</aside>
+</div>
+<script>
+            // Reading progress bar: listen on #main, the element that actually scrolls
+            const scrollArea  = document.getElementById('main');
+            const progressBar = document.getElementById('progressBar');
+
+            function updateProgress() {
+                const total = scrollArea.scrollHeight - scrollArea.clientHeight;
+                progressBar.style.width = (total > 0 ? scrollArea.scrollTop / total * 100 : 0) + '%';
+            }
+
+            scrollArea.addEventListener('scroll', updateProgress, { passive: true });
+            window.addEventListener('resize', updateProgress);   // page height changes on resize
+            updateProgress();                                     // correct position on load
+        </script>
+<script>
+            // Highlight the "On this page" link for the section in view.
+            const main = document.getElementById('main');
+            const links = [...document.querySelectorAll('.toc-link')];
+
+            // Find each heading with getElementById, not querySelector: ids with
+            // spaces, quotes or a leading digit ("1. Ceana: ...") make querySelector throw.
+            const sections = links.map(l => {
+                try { return document.getElementById(decodeURIComponent(l.hash.slice(1))); }
+                catch { return null; }
+            });
+
+            function updateToc() {
+                const top = main.getBoundingClientRect().top;
+                const threshold = main.clientHeight * 0.3;   // heading in the top third = current
+                let current = sections.findIndex(Boolean);    // first heading that exists
+                sections.forEach((s, i) => {
+                    if (s && s.getBoundingClientRect().top - top <= threshold) current = i;
+                });
+                if (main.scrollTop + main.clientHeight >= main.scrollHeight - 2) {
+                    for (let i = sections.length - 1; i >= 0; i--) if (sections[i]) { current = i; break; }
+                }
+                links.forEach((l, i) => l.classList.toggle('is-active', i === current));
+            }
+
+            main.addEventListener('scroll', updateToc, { passive: true });
+            updateToc();
+        </script>
+<script id="x-c-script" src="https://www.ottosr.com/ceana-tracking/script?public_key=992c2567-8ace-4e67-84d8-e3b65f76bffae3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" attr-pk="992c2567-8ace-4e67-84d8-e3b65f76bffae3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" async></script></body>
+<script>
+        // ---------- Covers ----------
+        // A card with a custom cover image gets that image. Add the URL to the card:
+        //     <article class="card" data-cover="https://.../image.jpg"> ... </article>
+        // Every other card (no data-cover, an empty one, or an image that fails
+        // to load) gets a generated cover: 3 palettes x 8 designs.
+
+        // Set to true to give each post the same generated cover on every visit
+        // (picked from its title) instead of a new one on each page load.
+        const STABLE_COVERS = false;
+
+        const PALETTES = [{"name": "mint", "soft": "#a3d7b5", "strong": "#3a7552", "tint": "#eef7f1"}, {"name": "forest", "soft": "#8ab398", "strong": "#2d5a3d", "tint": "#e2ebe5"}];
+
+        // Each design is drawn on a 400 x 200 canvas as a blueprint: light line work in
+        // the palette's --tint color over a fine grid, on the palette's --strong color.
+        // Straight edges only: no circles, curves, arcs or round line caps.
+        const S = "var(--strong)", F = "var(--soft)", T = "var(--tint)";
+
+        // ----- Blueprint drawing helpers -----
+        // A line in the drawing color; `extra` adds attributes (width, dashes, opacity)
+        const ln = (x1, y1, x2, y2, extra = "") =>
+            `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${T}" ${extra}/>`;
+
+        // A dimension line with architectural tick marks at both ends
+        const dim = (x1, y1, x2, y2) =>
+            ln(x1, y1, x2, y2, `stroke-width="1"`) +
+            ln(x1 - 4, y1 + 4, x1 + 4, y1 - 4, `stroke-width="1.5"`) +
+            ln(x2 - 4, y2 + 4, x2 + 4, y2 - 4, `stroke-width="1.5"`);
+
+        // A small measurement label (rotate = -90 runs it up a vertical dimension)
+        const label = (x, y, text, anchor = "middle", rotate = 0) =>
+            `<text x="${x}" y="${y}" fill="${T}" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9" letter-spacing="0.5" text-anchor="${anchor}" opacity="0.85" transform="rotate(${rotate} ${x} ${y})">${text}</text>`;
+
+        // Graph-paper grid behind every design: fine lines every 10, heavier every 50
+        const GRID = (() => {
+            let minor = "", major = "";
+            for (let x = 10; x < 400; x += 10) {
+                if (x % 50) minor += `M${x} 0V200`; else major += `M${x} 0V200`;
+            }
+            for (let y = 10; y < 200; y += 10) {
+                if (y % 50) minor += `M0 ${y}H400`; else major += `M0 ${y}H400`;
+            }
+            return `<path d="${minor}" stroke="${T}" stroke-width="0.5" opacity="0.15"/>` +
+                    `<path d="${major}" stroke="${T}" stroke-width="1" opacity="0.3"/>`;
+        })();
+
+        const DESIGNS = [
+            // 1. Tiles: right triangles on a grid, drawn as outlined parts
+            () => {
+                let out = "";
+                for (let r = 0; r < 4; r++) {
+                for (let c = 0; c < 8; c++) {
+                    if ((r * 5 + c * 3) % 7 === 0) continue;
+                    const x = c * 50, y = r * 50;
+                    const rot = ((r + c * 2) % 4) * 90;
+                    const shaded = (r * 3 + c) % 3 === 0;
+                    out += `<path d="M${x + 5} ${y + 5}h40l-40 40z" fill="${shaded ? T : "none"}" fill-opacity="0.22" stroke="${T}" stroke-width="1.5" transform="rotate(${rot} ${x + 25} ${y + 25})"/>`;
+                }
+                }
+                return out;
+            },
+
+            // 2. Sunburst: rays from the bottom-left corner, joined by two
+            //    straight-edged bands (every third ray is a solid main ray)
+            () => {
+                const rays = 12;
+                const at = (i, len) => {
+                    const a = -Math.PI / 2 * i / rays;
+                    return [+(len * Math.cos(a)).toFixed(1), +(200 + len * Math.sin(a)).toFixed(1)];
+                };
+                let out = "";
+                for (let i = 1; i < rays; i++) {
+                    const [x, y] = at(i, 600);
+                    out += ln(0, 200, x, y, i % 3 ? `stroke-width="0.8" stroke-dasharray="6 4" opacity="0.7"` : `stroke-width="2"`);
+                }
+                // straight segments between the main rays only, so the corners stay sharp
+                [110, 230].forEach((len) => {
+                    const pts = [0, 3, 6, 9, 12].map((i) => at(i, len).join(",")).join(" ");
+                    out += `<polyline points="${pts}" fill="none" stroke="${T}" stroke-width="1.5"/>`;
+                });
+                return out;
+            },
+
+            // 3. Diamond grid: registration marks
+            () => {
+                let out = "";
+                for (let r = 0; r < 5; r++) {
+                for (let c = 0; c < 10; c++) {
+                    const x = 20 + c * 40, y = 20 + r * 40;
+                    const solid = (r * 7 + c * 3) % 5 === 0;
+                    out += ln(x - 15, y, x + 15, y, `stroke-width="0.8" opacity="0.6"`);
+                    out += ln(x, y - 15, x, y + 15, `stroke-width="0.8" opacity="0.6"`);
+                    out += `<polygon points="${x},${y - 8} ${x + 8},${y} ${x},${y + 8} ${x - 8},${y}" fill="${solid ? T : "none"}" stroke="${T}" stroke-width="1.2"/>`;
+                }
+                }
+                return out;
+            },
+
+            // 4. Herringbone: brick outlines laid in a zigzag, turned 45 degrees
+            () => {
+                const u = 18, gap = 2;   // brick width, and the space between bricks
+                let out = "";
+                for (let m = -8; m <= 8; m++) {
+                for (let n = -16; n <= 16; n++) {
+                    const x = (n + 2 * m) * u, y = (n - 2 * m) * u;
+                    // each step of the zigzag is one flat brick and one standing brick
+                    [[x, y, 2 * u, u], [x, y + u, u, 2 * u]].forEach(([bx, by, bw, bh], j) => {
+                        // skip bricks that would land outside the 400 x 200 canvas once turned
+                        const cx = bx + bw / 2, cy = by + bh / 2;
+                        if (Math.abs(cx - cy) / Math.SQRT2 > 200 + 2 * u || Math.abs(cx + cy) / Math.SQRT2 > 100 + 2 * u) return;
+                        const shaded = (n + 3 * m + j * 2) % 4 === 0;
+                        out += `<rect x="${bx + gap}" y="${by + gap}" width="${bw - 2 * gap}" height="${bh - 2 * gap}" fill="${shaded ? T : "none"}" fill-opacity="0.25" stroke="${T}" stroke-width="1"/>`;
+                    });
+                }
+                }
+                return `<g transform="translate(200 100) rotate(45)">${out}</g>`;
+            },
+
+            // 5. Nested peaks, with a centerline and dimensions
+            () => {
+                let out = ln(200, 30, 200, 200, `stroke-width="1" stroke-dasharray="14 4 3 4" opacity="0.7"`);
+                [160, 120, 80, 40].forEach((h, i) => {
+                    out += `<polygon points="${200 - h},200 200,${200 - h} ${200 + h},200" fill="${i === 3 ? T : "none"}" fill-opacity="0.2" stroke="${T}" stroke-width="${i % 2 ? 1 : 2}"/>`;
+                });
+                // extension lines out to the dimensions
+                const ext = `stroke-width="0.8" opacity="0.6"`;
+                out += ln(40, 194, 40, 14, ext) + ln(360, 194, 360, 14, ext) + ln(206, 40, 386, 40, ext);
+                out += dim(40, 20, 360, 20) + label(200, 15, "320");
+                out += dim(378, 40, 378, 200) + label(370, 123, "160", "end");
+                return out;
+            },
+
+            // 6. Section hatching: a cut wall with a break line on the left
+            () => {
+                const L = 30, R = 370, top = 40, bot = 160;
+                let out = "";
+                for (let i = 0, x = L - (bot - top); x < R; i++, x += 12) {
+                    // 45-degree hatch lines, clipped to the section's left and right ends
+                    const x1 = Math.max(x, L), x2 = Math.min(x + (bot - top), R);
+                    if (x1 >= x2) continue;
+                    out += ln(x1, bot - (x1 - x), x2, bot - (x2 - x), i % 4 === 0 ? `stroke-width="1.6"` : `stroke-width="0.8" opacity="0.7"`);
+                }
+                out += ln(L, top, R, top, `stroke-width="2.5"`) + ln(L, bot, R, bot, `stroke-width="2.5"`) + ln(R, top - 1.25, R, bot + 1.25, `stroke-width="2.5"`);
+                out += `<polyline points="${L},${top - 10} ${L},92 ${L + 8},97 ${L - 8},103 ${L},108 ${L},${bot + 10}" fill="none" stroke="${T}" stroke-width="1.5"/>`;
+                out += dim(388, top, 388, bot) + label(399, 100, "120", "middle", -90);
+                return out;
+            },
+
+            // 7. Isometric cubes, drawn as a wireframe with shaded side faces
+            () => {
+                const r = 26, w = r * Math.sqrt(3) / 2;
+                let out = "";
+                for (let row = -1; row * 1.5 * r < 200 + r; row++) {
+                for (let col = -1; col * 2 * w < 400 + w; col++) {
+                    const cx = col * 2 * w + (row % 2 ? w : 0), cy = row * 1.5 * r;
+                    const p = (dx, dy) => `${(cx + dx).toFixed(1)},${(cy + dy).toFixed(1)}`;
+                    out += `<polygon points="${p(-w, -r / 2)} ${p(0, 0)} ${p(0, r)} ${p(-w, r / 2)}" fill="${T}" fill-opacity="0.22" stroke="${T}" stroke-width="1"/>`;
+                    out += `<polygon points="${p(0, 0)} ${p(w, -r / 2)} ${p(w, r / 2)} ${p(0, r)}" fill="none" stroke="${T}" stroke-width="1"/>`;
+                }
+                }
+                return out;
+            },
+
+            // 8. Folded ribbons: solid edges, dashed fold lines
+            () => {
+                let out = "";
+                const seg = 50, h = 46, rise = 24;   // fold width, band thickness, fold height
+                [25, 105].forEach((top, band) => {
+                    for (let k = -1; k < 9; k++) {
+                        const x0 = k * seg, x1 = x0 + seg;
+                        const y0 = top + (k % 2 ? rise : 0), y1 = top + (k % 2 ? 0 : rise);
+                        const shaded = (k + band) % 2;
+                        out += `<polygon points="${x0},${y0} ${x1},${y1} ${x1},${y1 + h} ${x0},${y0 + h}" fill="${T}" fill-opacity="${shaded ? 0.22 : 0.05}"/>`;
+                        out += ln(x0, y0, x1, y1, `stroke-width="1.8"`) + ln(x0, y0 + h, x1, y1 + h, `stroke-width="1.8"`);
+                        out += ln(x1, y1, x1, y1 + h, `stroke-width="1" stroke-dasharray="4 3"`);
+                    }
+                });
+                return out;
+            },
+        ];
+
+        function hash(str) {
+            let h = 2166136261;
+            for (let i = 0; i < str.length; i++) {
+                h ^= str.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return h >>> 0;
+        }
+
+        let previous = "";
+
+        // Draw a generated cover into a card's .cover element.
+        function drawCover(card, cover) {
+            if (!PALETTES.length) return;   // no palettes passed in: leave the cover empty
+            let design, palette;
+
+            if (STABLE_COVERS) {
+                const title = card.querySelector("h2, h3");   // .card uses h2, .post-card uses h3
+                const n = hash((title || card).textContent.trim());
+                design = n % DESIGNS.length;
+                palette = Math.floor(n / DESIGNS.length) % PALETTES.length;
+            } else {
+                // random, but never the same combination twice in a row
+                // (unless only one combination exists, which would loop forever)
+                do {
+                    design = Math.floor(Math.random() * DESIGNS.length);
+                    palette = Math.floor(Math.random() * PALETTES.length);
+                } while (`${design}-${palette}` === previous && DESIGNS.length * PALETTES.length > 1);
+                previous = `${design}-${palette}`;
+            }
+
+            const colors = PALETTES[palette];
+            card.style.setProperty("--tint", colors.tint);
+            card.style.setProperty("--strong", colors.strong);
+            card.style.setProperty("--soft", colors.soft);
+
+            // Styled here so the design fills any cover box, whatever the page's CSS
+            cover.style.background = "var(--strong)";   // the blueprint paper
+            cover.innerHTML =
+                `<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="display:block; width:100%; height:100%;">${GRID}${DESIGNS[design]()}</svg>`;
+        }
+
+        // Works with both card styles: .card and the hub's .post-card
+        document.querySelectorAll(".cover").forEach((cover) => {
+            const card = cover.closest(".card, .post-card") || cover.parentElement;
+
+            const src = (card.dataset.cover || "").trim();
+            if (!src) {
+                drawCover(card, cover);   // no custom image: generate one
+                return;
+            }
+
+            // Custom image: built and styled here, so no extra CSS or markup is needed.
+            const img = document.createElement("img");
+            img.alt = "";                 // decorative: the card title already says what it is
+            img.loading = "lazy";
+            img.decoding = "async";
+            img.style.cssText = "display:block; width:100%; height:100%; object-fit:cover;";
+
+            // If it can't load (broken URL, 404), show a generated cover instead
+            // of a broken-image icon. The listener goes on before src is set,
+            // so even a failure that happens instantly is caught.
+            img.addEventListener("error", () => drawCover(card, cover), { once: true });
+            img.src = src;
+
+            cover.replaceChildren(img);
+        });
+
+            // ---------- Topic filter + search ----------
+            const buttons = document.querySelectorAll(".filters button");
+            const cards = document.querySelectorAll(".card");
+            const search = document.getElementById("search");
+            const empty = document.getElementById("empty");
+            let activeTopic = "all";
+
+            function update() {
+            const query = search.value.trim().toLowerCase();
+            let visible = 0;
+
+            cards.forEach((card) => {
+                const text = card.textContent.toLowerCase();
+                const topicMatch = activeTopic === "all" || card.dataset.topic === activeTopic || card.dataset.topic === "top-featured";
+                const searchMatch = !query || text.includes(query);
+                const isFeatured = card.dataset.featured !== undefined;
+                card.hidden = !(topicMatch && searchMatch);
+                if (!card.hidden) visible++;
+            });
+
+            empty.hidden = visible > 0;
+            if (visible === 0) {
+                empty.textContent = query
+                ? `No posts match "${search.value.trim()}". Try a different word or topic.`
+                : "No posts in this topic yet.";
+            }
+        }
+
+        // Only on pages that have the topic buttons + #search box
+        // (pages without them, like the hub, would otherwise throw an error here)
+        if (search && empty) {
+            buttons.forEach((button) => {
+                button.addEventListener("click", () => {
+                    activeTopic = button.dataset.filter;
+                    buttons.forEach((b) => b.setAttribute("aria-pressed", b === button));
+                    update();
+                });
+            });
+
+            search.addEventListener("input", update);
+        }
+    </script>
+<script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "BlogPosting",
+            "headline": "Systematic Review: Definition, Methodology and How to Conduct One",
+            "description": "Systematic Review: Definition, Methodology and How to Conduct One - Learn how to plan, conduct and report a systematic review, from defining research questions and searching evidence to critical appraisal, meta-analysis and PRISMA reporting.",
+            "author": {
+                "@type": "Person",
+                "name": "OttoSR Team"
+            },
+            "publisher": {
+                "@type": "Organization",
+                "name": "OttoSR",
+                "logo": {
+                "@type": "ImageObject",
+                "url": "https://www.google.com/s2/favicons?domain=https://www.ottosr.com&sz=64"
+                }
+            },
+            "datePublished": "2026-12-16",
+            "dateModified": "2026-12-16"
+        }
+    </script>
+</html>

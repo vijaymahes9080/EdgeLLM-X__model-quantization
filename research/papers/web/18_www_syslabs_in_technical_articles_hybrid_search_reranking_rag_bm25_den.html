@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+            
+    <title>Hybrid Search &amp; Reranking for RAG: BM25 + Dense + RRF</title>
+
+    <meta name="description" content="Build production RAG retrieval: fuse BM25 and dense search with RRF, rerank with cross-encoders, avoid common mistakes. Code for PostgreSQL and Elasticsearch.">
+    <meta name="robots" content="index, follow">
+    <meta name="author" content="SysLabs | Xenlabs Services LLP">
+    <link rel="canonical" href="https://www.syslabs.in/technical-articles/hybrid-search-reranking-rag-bm25-dense-retrieval-cross-encoders">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.syslabs.in/technical-articles/hybrid-search-reranking-rag-bm25-dense-retrieval-cross-encoders">
+    <meta property="og:title" content="Hybrid Search &amp; Reranking for RAG: BM25 + Dense + RRF">
+    <meta property="og:description" content="Build production RAG retrieval: fuse BM25 and dense search with RRF, rerank with cross-encoders, avoid common mistakes. Code for PostgreSQL and Elasticsearch.">
+    <meta property="og:image" content="https://www.syslabs.in/uploads/featured/20261211042337_9f78be14.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:site_name" content="SysLabs">
+    <meta property="og:locale" content="en_IN">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@syslabs__in">
+    <meta name="twitter:title" content="Hybrid Search &amp; Reranking for RAG: BM25 + Dense + RRF">
+    <meta name="twitter:description" content="Build production RAG retrieval: fuse BM25 and dense search with RRF, rerank with cross-encoders, avoid common mistakes. Code for PostgreSQL and Elasticsearch.">
+    <meta name="twitter:image" content="https://www.syslabs.in/uploads/featured/20261211042337_9f78be14.png">
+    
+    
+            <!-- Favicon -->
+            <link rel="icon" href="https://www.syslabs.in/favicon.ico?v=3" sizes="48x48"><link rel="icon" type="image/svg+xml" sizes="any" href="https://www.syslabs.in/favicon.svg?v=3"><link rel="icon" type="image/png" sizes="192x192" href="https://www.syslabs.in/assets/img/icon-192.png?v=3"><link rel="apple-touch-icon" href="https://www.syslabs.in/assets/img/apple-touch-icon.png?v=3">
+
+
+            <!-- SUSE is self-hosted (assets/fonts), declared in enterprise.css -->
+            <link rel="preload" as="font" type="font/woff2" crossorigin href="https://www.syslabs.in/assets/fonts/suse-latin.woff2">
+
+            <!-- Third-party origins used on every page (GTM, WhatsApp CTA, Calendly) -->
+            <link rel="dns-prefetch" href="https://wa.me">
+
+            <link rel="preload" as="font" type="font/woff2" crossorigin href="https://www.syslabs.in/assets/fonts/icons.woff2?11636"><link href="https://www.syslabs.in/assets/css/site.min.css?v=1798488527" rel="stylesheet">
+
+            <!-- Organization / LocalBusiness / WebSite structured data (site-wide).
+                 Skipped on pages (like the homepage) that already declare a
+                 richer, page-specific version of this same schema, to avoid
+                 duplicate/conflicting Organization entities for crawlers. -->
+            
+            <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@graph": [
+                    {
+                        "@type": ["Organization", "LocalBusiness"],
+                        "@id": "https://www.syslabs.in/#organization",
+                        "name": "SysLabs",
+                        "legalName": "Xenlabs Services LLP",
+                        "url": "https://www.syslabs.in",
+                        "logo": "https://www.syslabs.in/assets/img/logo.png",
+                        "image": "https://www.syslabs.in/assets/img/og-image.jpg",
+                        "telephone": "+91-6303782560",
+                        "email": "contact@syslabs.in",
+                        "foundingDate": "2023",
+                        "description": "Hospital systems, CRM and HR software and custom platforms, designed and built in Hyderabad for companies in India and abroad.",
+                        "areaServed": ["India","United Kingdom","United States","United Arab Emirates","Australia","Singapore","Canada","Germany","Netherlands","Ireland"],
+                        "contactPoint": { "@type": "ContactPoint", "contactType": "sales", "telephone": "+91-6303782560", "email": "contact@syslabs.in", "availableLanguage": ["English", "Hindi", "Telugu"] },
+                        "priceRange": "₹15,000 and up",
+                        "geo": { "@type": "GeoCoordinates", "latitude": 17.4117, "longitude": 78.5430 },
+                        "openingHoursSpecification": { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], "opens": "09:00", "closes": "19:00" },
+                        "address": {
+                            "@type": "PostalAddress",
+                            "streetAddress": "Flat No. 301, 2C, Captain Veera Raja Reddy Marg, Vasant Vihar, Uppal",
+                            "addressLocality": "Hyderabad",
+                            "addressRegion": "Telangana",
+                            "postalCode": "500007",
+                            "addressCountry": "IN"
+                        },
+                        "sameAs": [
+                            "https://x.com/syslabs__in",
+                            "https://www.linkedin.com/company/syslabs-consulting/",
+                            "https://www.instagram.com/syslabs.in/",
+                            "https://www.facebook.com/people/Syslabs/61557371096057/"
+                        ]
+                    },
+                    {
+                        "@type": "WebSite",
+                        "@id": "https://www.syslabs.in/#website",
+                        "url": "https://www.syslabs.in",
+                        "name": "SysLabs",
+                        "publisher": { "@id": "https://www.syslabs.in/#organization" }
+                    }
+                ]
+            }
+            </script>
+            
+            
+        <!-- Google Tag Manager (consent-gated — see cookieConsentBanner()) -->
+        <script type="0df7c5cd7dcc69bf3928fcec-text/javascript">
+        window.dataLayer = window.dataLayer || [];
+        window.__syslabsLoadGTM = function () {
+            if (window.__syslabsGtmLoaded) return;
+            window.__syslabsGtmLoaded = true;
+            /* The LinkedIn advertising tag sits in the same container. It stays blocked unless the visitor chose "Allow all". */
+            if (true) window.dataLayer.push({'gtm.blocklist': ['bzi']});
+            /* Microsoft Clarity: same consent as GTM */
+            (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","xslkmd8np8");
+            (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+            new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+            j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+            'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+            })(window,document,'script','dataLayer','GTM-P6XXCLPX');
+        };
+        (function () {
+            var m = document.cookie.match(/(?:^|; )sl_cookie_consent=([^;]*)/);
+            if (m && /^(accepted|all)$/.test(decodeURIComponent(m[1]))) { window.__syslabsLoadGTM(); }
+        })();
+        </script>
+        <!-- End Google Tag Manager -->     
+</head>
+
+<body>
+    
+        <div id="slCookieConsent" role="dialog" aria-live="polite" aria-label="Cookie consent"
+             style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#0f3460;color:#fff;padding:16px 20px;box-shadow:0 -2px 12px rgba(0,0,0,.25);">
+            <div class="container d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+                <p class="mb-0 small" style="max-width:640px;">
+                    May we use cookies? Google Analytics counts visits, and Microsoft Clarity records clicks and scrolling, so we can improve the site. These companies may process this outside India. The site works the same if you decline.
+                    <a href="https://www.syslabs.in/privacy-policy#cookies" style="color:#9ec5ff;text-decoration:underline;">Read more</a>. You can change this any time under Cookie settings at the bottom of the page.
+                </p>
+                <div class="d-flex gap-2 flex-shrink-0">
+                    <button type="button" id="slCookieDecline" class="btn btn-light btn-sm">Decline</button>
+                    <button type="button" id="slCookieAccept" class="btn btn-light btn-sm">Accept</button>
+                </div>
+            </div>
+        </div>
+        <script type="0df7c5cd7dcc69bf3928fcec-text/javascript">
+        (function () {
+            "use strict";
+            function getCookie(name) {
+                var m = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
+                return m ? decodeURIComponent(m[1]) : null;
+            }
+            function setCookie(name, value, days) {
+                var d = new Date();
+                d.setTime(d.getTime() + days * 24 * 60 * 60 * 1000);
+                document.cookie = name + "=" + encodeURIComponent(value) + "; expires=" + d.toUTCString() + "; path=/; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
+            }
+
+            var banner = document.getElementById("slCookieConsent");
+            if (!banner) return;
+            var existing = getCookie("sl_cookie_consent");
+
+            function showBanner() { banner.style.display = "block"; }
+            function hideBanner() { banner.style.display = "none"; }
+
+            if (!existing) {
+                showBanner();
+            }
+            if (existing === "declined") clearTrackers();   // the tools can write once more while the last page closes
+
+            document.getElementById("slCookieAccept").addEventListener("click", function () {
+                choose("accepted");
+            });
+            if (document.getElementById("slCookieAll")) document.getElementById("slCookieAll").addEventListener("click", function () {
+                choose("all");
+            });
+            function choose(v) {
+                var was = getCookie("sl_cookie_consent");
+                setCookie("sl_cookie_consent", v, 365);
+                hideBanner();
+                // The tools read the choice when they start, so a changed choice needs a fresh page.
+                if (window.__syslabsGtmLoaded && was !== v) { clearTrackers(); location.reload(); }
+                else if (window.__syslabsLoadGTM) window.__syslabsLoadGTM();
+            }
+            document.getElementById("slCookieDecline").addEventListener("click", function () {
+                setCookie("sl_cookie_consent", "declined", 365);
+                hideBanner();
+                // Taking consent back also removes what these tools stored, and stops them on this page.
+                if (clearTrackers() || window.__syslabsGtmLoaded) location.reload();
+            });
+            function clearTrackers() {
+                var host = location.hostname.split("."), gone = false;
+                document.cookie.split(";").forEach(function (c) {
+                    var n = c.split("=")[0].trim();
+                    if (!/^(_ga|_gid|_gat|_gcl|_clck|_clsk|_dc_gtm|li_|_li|ln_or)/.test(n)) return;
+                    gone = true;
+                    for (var i = 0; i < host.length; i++) document.cookie = n + "=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=." + host.slice(i).join(".");
+                    document.cookie = n + "=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
+                });
+                return gone;
+            }
+
+            // Footer "Cookie Settings" link re-opens the banner so a visitor
+            // can change their mind later without clearing cookies manually.
+            document.addEventListener("click", function (e) {
+                var t = e.target.closest && e.target.closest("#slCookieSettingsLink");
+                if (t) { e.preventDefault(); showBanner(); }
+            });
+        })();
+        </script>
+        <a href="#main" class="skip-link">Skip to main content</a>
+        
+        <header class="site-head nx">
+            <div class="container nx-bar">
+                <a class="site-logo" href="https://www.syslabs.in/" aria-label="SysLabs home"><img src="https://www.syslabs.in/assets/img/logo.png" height="36" width="36" alt="">SysLabs</a>
+                <button type="button" class="nx-burger" aria-expanded="false" aria-controls="nx" aria-label="Menu"><span></span></button>
+                <nav id="nx" aria-label="Main"><ul class="nx-top"><li><button type="button" class="nx-t" aria-expanded="false" aria-controls="nx-products">Products<i class="bi bi-chevron-down" aria-hidden="true"></i></button><div class="nx-p" id="nx-products"><div class="container"><div class="nx-g nx-gp"><div><div class="nx-prods"><a class="nx-prod" href="https://www.syslabs.in/industry/healthcare/hospital-information-system"><img src="https://www.syslabs.in/assets/img/product/ashraya.webp?v=4" width="1680" height="1050" loading="lazy" alt=""><b>Ashraya</b><span>Hospital information system. Wards, labs, pharmacy, billing and claims.</span></a><a class="nx-prod" href="https://www.syslabs.in/products/crm-hr-suite"><img src="https://www.syslabs.in/assets/img/product/crm.webp?v=4" width="1680" height="1050" loading="lazy" alt=""><b>CRM and HR suite</b><span>Sales, projects, invoices, attendance and payroll.</span></a></div><div class="nx-tl"><div><b>Finance</b><ul><li><a href="https://www.syslabs.in/products/accounting">Accounting</a></li><li><a href="https://www.syslabs.in/products/subscription-billing">Subscription billing</a></li><li><a href="https://www.syslabs.in/products/purchasing">Purchasing</a></li></ul></div><div><b>HR and people</b><ul><li><a href="https://www.syslabs.in/products/hr-management">HR management</a></li><li><a href="https://www.syslabs.in/products/payroll">Payroll</a></li><li><a href="https://www.syslabs.in/products/attendance-and-leave">Attendance and leave</a></li><li><a href="https://www.syslabs.in/products/shift-planning">Shift planning</a></li><li><a href="https://www.syslabs.in/products/hiring">Hiring</a></li><li><a href="https://www.syslabs.in/products/performance-and-goals">Performance and goals</a></li><li><a href="https://www.syslabs.in/products/training">Training</a></li></ul></div><div><b>Sales</b><ul><li><a href="https://www.syslabs.in/products/quotes-and-pricing">Quotes and pricing</a></li><li><a href="https://www.syslabs.in/products/contract-management">Contract management</a></li><li><a href="https://www.syslabs.in/products/e-signatures">E-signatures</a></li></ul></div><div><b>Stock and selling</b><ul><li><a href="https://www.syslabs.in/products/inventory">Inventory</a></li><li><a href="https://www.syslabs.in/products/point-of-sale">Point of sale</a></li><li><a href="https://www.syslabs.in/products/online-store">Online store</a></li></ul></div></div></div><div class="nx-side"><b>Priced for your company</b><p>Tell us your users, modules and data. You get one written price.</p><a class="btn btn-primary" href="https://www.syslabs.in/products">Compare products</a><ul><li><a href="https://www.syslabs.in/pricing">Packages and support prices</a></li><li><a href="https://www.syslabs.in/dpdp-check">Free DPDP check</a></li></ul></div></div></div></div></li><li><button type="button" class="nx-t" aria-expanded="false" aria-controls="nx-services">Services<i class="bi bi-chevron-down" aria-hidden="true"></i></button><div class="nx-p" id="nx-services"><div class="container"><div class="nx-g nx-gs"><ul class="nx-tabs"><li><a href="https://www.syslabs.in/service/it-strategy-consulting" data-pane="nx-s-it-strategy-consulting" class="on"><i class="bi bi-compass" aria-hidden="true"></i>IT strategy and consulting</a></li><li><a href="https://www.syslabs.in/service/custom-software-dev" data-pane="nx-s-custom-software-dev"><i class="bi bi-code-square" aria-hidden="true"></i>Custom software development</a></li><li><a href="https://www.syslabs.in/service/cloud-infrastructure" data-pane="nx-s-cloud-infrastructure"><i class="bi bi-cloud" aria-hidden="true"></i>Cloud and infrastructure</a></li><li><a href="https://www.syslabs.in/service/erp-crm-hrms" data-pane="nx-s-erp-crm-hrms"><i class="bi bi-diagram-3" aria-hidden="true"></i>ERP, CRM and HRMS</a></li><li><a href="https://www.syslabs.in/service/business-process-automation" data-pane="nx-s-business-process-automation"><i class="bi bi-gear-wide-connected" aria-hidden="true"></i>Business process automation</a></li><li><a href="https://www.syslabs.in/service/data-analytics-bi" data-pane="nx-s-data-analytics-bi"><i class="bi bi-bar-chart-line" aria-hidden="true"></i>Data analytics and BI</a></li><li><a href="https://www.syslabs.in/service/emerging-tech" data-pane="nx-s-emerging-tech"><i class="bi bi-cpu" aria-hidden="true"></i>AI and emerging tech</a></li></ul><div class="nx-panes"><div class="nx-pane" id="nx-s-it-strategy-consulting"><p>A clear plan for what to buy, what to build and what to leave alone, with budgets you can defend. <a href="https://www.syslabs.in/service/it-strategy-consulting">See all</a></p><ul><li><a href="https://www.syslabs.in/service/it-roadmap-planning"><b>IT roadmap planning</b><span>A 6 to 12 month technology plan in phases, each with a budget range and a fallback if money gets tight.</span></a></li><li><a href="https://www.syslabs.in/service/technology-vendor-evaluation"><b>Technology vendor evaluation</b><span>We compare vendors on cost, integration, compliance and exit terms, then give you a scored shortlist.</span></a></li><li><a href="https://www.syslabs.in/service/compliance-risk-consulting"><b>Compliance and risk consulting</b><span>Find your gaps against DPDP, GDPR, HIPAA or PCI and get a ranked list of what to fix first.</span></a></li><li><a href="https://www.syslabs.in/service/business-process-optimization"><b>Business process optimization</b><span>We map how a department really works, remove the steps nobody needs and automate the rest.</span></a></li><li><a href="https://www.syslabs.in/service/digital-transformation-consulting"><b>Digital transformation consulting</b><span>Move off paper and spreadsheets in small phases, with a visible result in the first 4 to 8 weeks.</span></a></li></ul></div><div class="nx-pane" id="nx-s-custom-software-dev" hidden><p>Web, mobile and SaaS software shaped around how your business works. Fixed price, and you own the code. <a href="https://www.syslabs.in/service/custom-software-dev">See all</a></p><ul><li><a href="https://www.syslabs.in/service/web-application-development"><b>Web application development</b><span>Fast, maintainable web applications, from customer portals to full rebuilds of an ageing system.</span></a></li><li><a href="https://www.syslabs.in/service/mobile-app-development"><b>Mobile app development</b><span>One codebase for iOS and Android that stays usable when the connection drops.</span></a></li><li><a href="https://www.syslabs.in/service/saas-product-development-full"><b>SaaS product development</b><span>Multi-tenant SaaS with billing, access control and room to grow, built properly the first time.</span></a></li><li><a href="https://www.syslabs.in/service/custom-erp-development"><b>Custom ERP development</b><span>An ERP built around your process, with Tally and bank integration and no per-seat licence.</span></a></li><li><a href="https://www.syslabs.in/service/api-development-integration"><b>API development and integration</b><span>Connect the systems you already use so data is entered once and errors are caught early.</span></a></li></ul></div><div class="nx-pane" id="nx-s-cloud-infrastructure" hidden><p>Servers, deployments, backups and monitoring looked after on AWS, Azure or Google Cloud. <a href="https://www.syslabs.in/service/cloud-infrastructure">See all</a></p><ul><li><a href="https://www.syslabs.in/service/cloud-migration"><b>Cloud migration</b><span>Move to AWS, Azure or Google Cloud in planned stages, tested before anything goes live.</span></a></li><li><a href="https://www.syslabs.in/service/devops-cicd-pipelines"><b>DevOps and CI/CD</b><span>Every code change tested and released automatically, so shipping stops being an event.</span></a></li><li><a href="https://www.syslabs.in/service/server-management"><b>Server management</b><span>Patching, monitoring and log reviews for your cloud and on-premise servers.</span></a></li><li><a href="https://www.syslabs.in/service/backup-disaster-recovery"><b>Backup and disaster recovery</b><span>Backups that are isolated, monitored and proven by regular restore drills.</span></a></li><li><a href="https://www.syslabs.in/service/security-identity-management"><b>Security and identity management</b><span>The right people get access, leavers lose it promptly, and every login is on record.</span></a></li></ul></div><div class="nx-pane" id="nx-s-erp-crm-hrms" hidden><p>The systems that run your sales, people and accounts, set up on your own domain and working together. <a href="https://www.syslabs.in/service/erp-crm-hrms">See all</a></p><ul><li><a href="https://www.syslabs.in/service/erp-implementation"><b>ERP implementation</b><span>ERP chosen for your business, configured to your workflow and actually used after go-live.</span></a></li><li><a href="https://www.syslabs.in/service/crm-solutions"><b>CRM solutions</b><span>A CRM set up around how you really sell, with WhatsApp follow-ups and your old data brought in clean.</span></a></li><li><a href="https://www.syslabs.in/service/hrms-implementation"><b>HRMS implementation</b><span>Attendance, shifts, leave and payslips in one system your staff can use from a phone.</span></a></li><li><a href="https://www.syslabs.in/service/finance-payroll-automation"><b>Finance and payroll automation</b><span>PF, ESI and TDS calculated automatically and passed straight into your accounts.</span></a></li></ul></div><div class="nx-pane" id="nx-s-business-process-automation" hidden><p>Hand the repetitive work to software and give your team its time back. <a href="https://www.syslabs.in/service/business-process-automation">See all</a></p><ul><li><a href="https://www.syslabs.in/service/workflow-automation-rpa"><b>Workflow automation and RPA</b><span>Software robots that handle repetitive data entry, even in systems with no API.</span></a></li><li><a href="https://www.syslabs.in/service/sales-crm-automation"><b>Sales and CRM automation</b><span>Leads assigned, followed up and flagged automatically before they go cold.</span></a></li><li><a href="https://www.syslabs.in/service/hr-payroll-automation"><b>HR and payroll automation</b><span>Leave, onboarding and payroll run on clear automatic steps across every location.</span></a></li><li><a href="https://www.syslabs.in/service/procurement-inventory-automation"><b>Procurement and inventory automation</b><span>Reorders and purchase orders raised automatically before stock runs out.</span></a></li></ul></div><div class="nx-pane" id="nx-s-data-analytics-bi" hidden><p>Live numbers from all your systems in one place, ready when you need to decide. <a href="https://www.syslabs.in/service/data-analytics-bi">See all</a></p><ul><li><a href="https://www.syslabs.in/service/data-visualization-dashboards"><b>Data visualization dashboards</b><span>Dashboards showing the 5 to 8 numbers each team needs, connected to live data.</span></a></li><li><a href="https://www.syslabs.in/service/predictive-analytics"><b>Predictive analytics</b><span>Forecasts for demand, churn and risk from your own history, with the limits stated plainly.</span></a></li><li><a href="https://www.syslabs.in/service/business-intelligence-reports"><b>Business intelligence reports</b><span>The reports your managers ask for, built once and delivered on schedule.</span></a></li><li><a href="https://www.syslabs.in/service/kpi-tracking-systems"><b>KPI tracking systems</b><span>The few metrics that matter at your stage, pulled in automatically and reviewed every week.</span></a></li></ul></div><div class="nx-pane" id="nx-s-emerging-tech" hidden><p>AI, IoT and blockchain where they solve a real problem, and an honest no where they do not. <a href="https://www.syslabs.in/service/emerging-tech">See all</a></p><ul><li><a href="https://www.syslabs.in/service/ai-chatbots-assistants"><b>AI chatbots and assistants</b><span>Answer routine customer questions instantly and hand the hard ones to your team.</span></a></li><li><a href="https://www.syslabs.in/service/machine-learning-models"><b>Machine learning models</b><span>Models tested on your historical data before launch and watched for accuracy afterwards.</span></a></li><li><a href="https://www.syslabs.in/service/blockchain-solutions"><b>Blockchain solutions</b><span>Shared, tamper-evident records for cases where several parties need to trust the same data.</span></a></li><li><a href="https://www.syslabs.in/service/iot-solutions"><b>IoT solutions</b><span>Sensors that warn you about equipment, temperature and energy problems before they cost you.</span></a></li><li><a href="https://www.syslabs.in/service/cybersecurity-consulting"><b>Cybersecurity consulting</b><span>A ranked list of your real security risks, and practical help fixing the important ones.</span></a></li></ul></div></div></div></div></div></li><li><button type="button" class="nx-t" aria-expanded="false" aria-controls="nx-industries">Industries<i class="bi bi-chevron-down" aria-hidden="true"></i></button><div class="nx-p" id="nx-industries"><div class="container"><ul class="nx-ind"><li><a href="https://www.syslabs.in/industry/healthcare"><img src="https://www.syslabs.in/assets/img/photo/healthcare-700.webp?v=1" width="700" height="525" loading="lazy" alt=""><b>Healthcare</b><span>Ashraya hospital information system, Telemedicine suite</span></a></li><li><a href="https://www.syslabs.in/industry/ecommerce"><img src="https://www.syslabs.in/assets/img/photo/ecommerce-700.webp?v=1" width="700" height="525" loading="lazy" alt=""><b>E-commerce</b><span>Headless commerce, Marketing automation and CDP</span></a></li><li><a href="https://www.syslabs.in/industry/edtech"><img src="https://www.syslabs.in/assets/img/photo/edtech-700.webp?v=1" width="700" height="525" loading="lazy" alt=""><b>EdTech</b><span>Admissions CRM, Assessment and proctoring</span></a></li><li><a href="https://www.syslabs.in/industry/fintech"><img src="https://www.syslabs.in/assets/img/photo/fintech-700.webp?v=1" width="700" height="525" loading="lazy" alt=""><b>FinTech</b><span>Fraud and risk analytics, Loan origination system</span></a></li><li><a href="https://www.syslabs.in/industry/hospitality"><img src="https://www.syslabs.in/assets/img/photo/hospitality-700.webp?v=1" width="700" height="525" loading="lazy" alt=""><b>Hospitality</b><span>Hotel booking engine and website, Restaurant POS and inventory</span></a></li><li><a href="https://www.syslabs.in/industry/real-estate"><img src="https://www.syslabs.in/assets/img/photo/real-estate-700.webp?v=1" width="700" height="525" loading="lazy" alt=""><b>Real estate</b><span>Broker and channel partner portal, Facility and community management</span></a></li><li><a href="https://www.syslabs.in/industry/travel"><img src="https://www.syslabs.in/assets/img/photo/travel-700.webp?v=1" width="700" height="525" loading="lazy" alt=""><b>Travel</b><span>DMC operations platform, Guide and partner marketplace</span></a></li></ul></div></div></li><li><a class="nx-t" href="https://www.syslabs.in/pricing">Pricing</a></li><li><button type="button" class="nx-t is-here" aria-expanded="false" aria-controls="nx-more">Resources<i class="bi bi-chevron-down" aria-hidden="true"></i></button><div class="nx-p" id="nx-more"><div class="container"><div class="nx-g nx-gm"><div><h3>Read</h3><ul><li><a href="https://www.syslabs.in/blog"><b>Blog</b><span>Practical guides for company owners.</span></a></li><li><a href="https://www.syslabs.in/technical-articles"><b>Technical articles</b><span>How we build and run systems.</span></a></li><li><a href="https://www.syslabs.in/ai-insights"><b>AI insights</b><span>Where AI helps, and where it does not.</span></a></li><li><a href="https://www.syslabs.in/resources"><b>Resources</b><span>Checklists and templates to download.</span></a></li></ul></div><div><h3>Company</h3><ul><li><a href="https://www.syslabs.in/about-us"><b>About SysLabs</b><span>Who we are and how we work.</span></a></li><li><a href="https://www.syslabs.in/projects"><b>Our work</b><span>Systems we built and use.</span></a></li><li><a href="https://www.syslabs.in/careers"><b>Careers</b><span>Open jobs and internships.</span></a></li><li><a href="https://www.syslabs.in/contact-us"><b>Contact</b><span>Phone, email and office.</span></a></li></ul></div><div class="nx-side"><b>Outside India?</b><p>Dedicated engineers and projects with prices in US dollars.</p><a class="btn btn-primary" href="https://www.syslabs.in/international-clients">See prices in dollars</a></div></div></div></div></li></ul><div class="nx-end"><a class="btn btn-primary" href="https://www.syslabs.in/book/meeting">Talk to an engineer</a><a class="nx-ph" href="tel:+916303782560">+91 63037 82560</a></div></nav>
+            </div>
+        </header>
+                <main id="main">
+                    
+        <header class="sp-hero ah ah-i"><div class="container">
+            <div><nav aria-label="Breadcrumb"><ol class="sp-crumb"><li><a href="https://www.syslabs.in/">Home</a></li><li aria-current="page">Technical Articles</li></ol></nav>
+                <h1>Hybrid Search and Reranking for RAG: BM25, Dense Retrieval, RRF and Cross-Encoders</h1>
+                <p class="ah-b"><span>Ajay Reddy Chinthala, Forward Deploy Engineer and Senior Consultant</span><span>11 December 2026</span><span id="articleReadTime">13 min read</span></p></div>
+            <figure class="article-hero-image"><img src="https://www.syslabs.in/assets/img/cover/engineering-4.webp" alt="" width="960" height="600" decoding="async" fetchpriority="high"></figure>
+        </div></header>
+        <div class="article-detail article-detail-pipeline" data-word-count="2536" data-read-time="13">
+            <div class="article-progress" aria-hidden="true"><div class="article-progress-bar" id="articleProgressBar"></div></div>
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-lg-3"><div class="article-toc-rail"><nav class="article-toc" aria-label="On this page"><button type="button" class="article-toc-toggle" aria-expanded="false"><span>On this page</span><i class="bx bx-chevron-down"></i></button><div class="article-toc-inner"><p class="article-toc-title">On this page</p><ul class="article-toc-list"><li class="article-toc-item article-toc-level-2"><a href="#tl-dr" data-toc-target="tl-dr">TL;DR</a></li><li class="article-toc-item article-toc-level-2"><a href="#why-single-method-retrieval-breaks-in-production" data-toc-target="why-single-method-retrieval-breaks-in-production">Why single-method retrieval breaks in production</a></li><li class="article-toc-item article-toc-level-2"><a href="#the-target-architecture" data-toc-target="the-target-architecture">The target architecture</a></li><li class="article-toc-item article-toc-level-2"><a href="#stage-1-lexical-plus-dense-retrieval" data-toc-target="stage-1-lexical-plus-dense-retrieval">Stage 1: lexical plus dense retrieval</a><ul class="article-toc-list"><li class="article-toc-item article-toc-level-3"><a href="#lexical-retrieval" data-toc-target="lexical-retrieval">Lexical retrieval</a></li><li class="article-toc-item article-toc-level-3"><a href="#dense-retrieval" data-toc-target="dense-retrieval">Dense retrieval</a></li></ul></li><li class="article-toc-item article-toc-level-2"><a href="#stage-2-fusing-the-two-lists-with-rrf" data-toc-target="stage-2-fusing-the-two-lists-with-rrf">Stage 2: fusing the two lists with RRF</a><ul class="article-toc-list"><li class="article-toc-item article-toc-level-3"><a href="#hybrid-retrieval-in-a-single-postgresql-query" data-toc-target="hybrid-retrieval-in-a-single-postgresql-query">Hybrid retrieval in a single PostgreSQL query</a></li><li class="article-toc-item article-toc-level-3"><a href="#the-same-idea-in-elasticsearch" data-toc-target="the-same-idea-in-elasticsearch">The same idea in Elasticsearch</a></li><li class="article-toc-item article-toc-level-3"><a href="#do-you-need-weights" data-toc-target="do-you-need-weights">Do you need weights?</a></li></ul></li><li class="article-toc-item article-toc-level-2"><a href="#stage-3-reranking-with-a-cross-encoder" data-toc-target="stage-3-reranking-with-a-cross-encoder">Stage 3: reranking with a cross-encoder</a><ul class="article-toc-list"><li class="article-toc-item article-toc-level-3"><a href="#choosing-the-candidate-budget" data-toc-target="choosing-the-candidate-budget">Choosing the candidate budget</a></li></ul></li><li class="article-toc-item article-toc-level-2"><a href="#trade-offs-at-a-glance" data-toc-target="trade-offs-at-a-glance">Trade-offs at a glance</a></li><li class="article-toc-item article-toc-level-2"><a href="#evaluate-before-you-tune" data-toc-target="evaluate-before-you-tune">Evaluate before you tune</a></li><li class="article-toc-item article-toc-level-2"><a href="#common-mistakes" data-toc-target="common-mistakes">Common mistakes</a></li><li class="article-toc-item article-toc-level-2"><a href="#production-checklist" data-toc-target="production-checklist">Production checklist</a></li><li class="article-toc-item article-toc-level-2"><a href="#operating-it-latency-cost-and-failure-modes" data-toc-target="operating-it-latency-cost-and-failure-modes">Operating it: latency, cost and failure modes</a></li><li class="article-toc-item article-toc-level-2"><a href="#how-syslabs-approaches-this" data-toc-target="how-syslabs-approaches-this">How Syslabs approaches this</a></li><li class="article-toc-item article-toc-level-2"><a href="#conclusion" data-toc-target="conclusion">Conclusion</a></li><li class="article-toc-item article-toc-level-2"><a href="#references" data-toc-target="references">References</a></li><li class="article-toc-item article-toc-level-2"><a href="#frequently-asked-questions" data-toc-target="frequently-asked-questions">Frequently Asked Questions</a></li></ul></div></nav>
+</div></div>
+                    <div class="col-lg-8">
+                        <div class="article-tags"><span class="content-tag">RAG</span><span class="content-tag">hybrid search</span><span class="content-tag">BM25</span><span class="content-tag">reranking</span><span class="content-tag">cross-encoder</span><span class="content-tag">pgvector</span><span class="content-tag">reciprocal rank fusion</span><span class="content-tag">AI engineering</span></div>
+                        <div class="article-body"><h2 id="tl-dr">TL;DR</h2>
+<p>A RAG system is only as good as the passages it hands to the language model. Dense (embedding) retrieval finds meaning but can miss exact identifiers, error codes and rare terms. BM25-style lexical search finds exact terms but misses paraphrases. Combine them in a first-stage &quot;hybrid&quot; retrieval step, fuse the two ranked lists with Reciprocal Rank Fusion (RRF), then re-score a small candidate set with a cross-encoder before anything reaches the prompt. That three-stage shape (retrieve wide, fuse, rerank narrow) is the most dependable upgrade most production RAG systems can make, and it can be built on Postgres, Elasticsearch or OpenSearch-style engines without new infrastructure. This guide covers the architecture, working code, the trade-offs and the mistakes we see most often.</p>
+<h2 id="why-single-method-retrieval-breaks-in-production">Why single-method retrieval breaks in production</h2>
+<p>Most RAG prototypes start the same way: chunk documents, embed the chunks, store the vectors, and fetch the top-k nearest neighbours for each question. It demos well. Then real users arrive with queries like <code class="inline-code">ERR_4012 on settlement batch</code>, a policy clause number, a SKU, a drug name or a customer ID, and the system starts returning plausible but wrong passages.</p>
+<p>The reason is structural rather than a tuning problem:</p>
+<ul>
+<li><strong>Dense retrieval</strong> compresses a passage into one vector. That is excellent for paraphrase and synonym matching (&quot;refund window&quot; versus &quot;returns period&quot;), but rare tokens and exact identifiers carry little weight in the embedding.</li>
+<li><strong>Lexical retrieval</strong> (BM25 and relatives) scores literal term overlap. It handles identifiers and rare words well, and it cannot match a question to a passage that uses different vocabulary.</li>
+</ul>
+<p>The BEIR benchmark, a zero-shot evaluation across 18 public datasets, is the standard public reference here. Its authors describe BM25 as &quot;a robust baseline&quot;, report that re-ranking and late-interaction models achieve the best zero-shot performance on average at high computational cost, and note that dense and sparse retrieval models are more efficient but often underperform other approaches (<a href="https://arxiv.org/abs/2104.08663" target="_blank" rel="noopener noreferrer">Thakur et al., BEIR</a>). Read that as design guidance: keep the lexical baseline, add dense retrieval for recall on paraphrases, and spend your expensive compute only on the final shortlist.</p>
+<p>There is a second reason to be strict about what reaches the prompt. Research on long-context models found that performance degrades noticeably when the relevant information sits in the middle of a long input and tends to be best at the beginning or end (<a href="https://arxiv.org/abs/2307.03172" target="_blank" rel="noopener noreferrer">Liu et al., Lost in the Middle</a>). Stuffing 30 loosely relevant chunks into the context is not a safe substitute for ranking well.</p>
+<h2 id="the-target-architecture">The target architecture</h2>
+<div class="code-block" data-lang="mermaid"><div class="code-block-bar"><span class="code-block-lang">mermaid</span><button type="button" class="code-copy-btn" onclick="if (!window.__cfRLUnblockHandlers) return false; siCopyCode(this)" data-cf-modified-0df7c5cd7dcc69bf3928fcec-=""><i class="bx bx-copy"></i> Copy</button></div><pre><code class="language-mermaid">flowchart LR
+  Q[User question] --&gt; N[Query normalisation]
+  N --&gt; L[Lexical retrieval&lt;br/&gt;BM25 / full-text&lt;br/&gt;top 50]
+  N --&gt; D[Dense retrieval&lt;br/&gt;ANN vector search&lt;br/&gt;top 50]
+  L --&gt; F[Fusion&lt;br/&gt;Reciprocal Rank Fusion]
+  D --&gt; F
+  F --&gt; R[Cross-encoder rerank&lt;br/&gt;top 20-50 candidates]
+  R --&gt; C[Context builder&lt;br/&gt;top 3-8 chunks]
+  C --&gt; G[LLM generation&lt;br/&gt;with citations]</code></pre></div>
+<p>Four design principles sit behind it:</p>
+<ol>
+<li><strong>Stage one optimises recall.</strong> Retrieve more candidates than you need from each method. A missed document here cannot be recovered later.</li>
+<li><strong>Fusion should not depend on score scales.</strong> BM25 scores and cosine distances are not comparable numbers. Rank-based fusion sidesteps normalisation entirely.</li>
+<li><strong>Stage three optimises precision.</strong> A cross-encoder reads the query and each candidate together, which is expensive, so it only sees a short list.</li>
+<li><strong>The context builder is part of the retrieval system.</strong> Deduplicate neighbouring chunks, respect a token budget and keep source metadata for citations.</li>
+</ol>
+
+        <aside class="ar-offer" data-offer="mid" aria-label="Related SysLabs service">
+            <p class="ar-offer-t">AI and emerging tech</p>
+            <p>AI, IoT and blockchain where they solve a real problem, and an honest no where they do not.</p>
+            <p class="ar-offer-a"><a class="btn btn-primary" href="https://www.syslabs.in/service/emerging-tech">See what you get</a><a class="btn btn-outline-primary" href="https://wa.me/916303782560?text=Hi%20SysLabs%2C%20I%20read%20your%20article%20%22Hybrid%20Search%20and%20Reranking%20for%20RAG%3A%20BM25%2C%20Dense%20Retrieval%2C%20RRF%20and%20Cross-Encoders%22%20and%20have%20a%20question." target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a></p>
+        </aside><h2 id="stage-1-lexical-plus-dense-retrieval">Stage 1: lexical plus dense retrieval</h2>
+<h3 id="lexical-retrieval">Lexical retrieval</h3>
+<p>If you run Elasticsearch or OpenSearch-style engines, <code class="inline-code">match</code> queries over an analysed text field give you BM25 scoring out of the box. If you already run PostgreSQL, built-in full-text search is a legitimate lexical stage. The PostgreSQL documentation describes <code class="inline-code">ts_rank</code> (frequency-based) and <code class="inline-code">ts_rank_cd</code> (cover density, which also considers how close matching terms are to each other). It also documents a normalisation bit mask and <code class="inline-code">websearch_to_tsquery</code>, which accepts web-search style input (quoted phrases, <code class="inline-code">OR</code>, and <code class="inline-code">-</code> for exclusion) and never raises syntax errors on raw user input (<a href="https://www.postgresql.org/docs/current/textsearch-controls.html" target="_blank" rel="noopener noreferrer">PostgreSQL: Controlling Text Search</a>).</p>
+<p>Two caveats from that same page matter for design. Ranking requires consulting the <code class="inline-code">tsvector</code> of each matching document, which can be I/O bound, and the ranking functions use no global corpus statistics, so the scores are not a true BM25. For a RAG first stage that is acceptable, because you only use the rank order, and you cap the candidate list with a <code class="inline-code">LIMIT</code>.</p>
+<h3 id="dense-retrieval">Dense retrieval</h3>
+<p>For vectors, the pgvector extension adds a <code class="inline-code">vector</code> type, distance operators (<code class="inline-code">&lt;-&gt;</code> L2, <code class="inline-code">&lt;#&gt;</code> negative inner product, <code class="inline-code">&lt;=&gt;</code> cosine distance) and HNSW or IVFFlat indexes. Its README documents the HNSW index syntax, for example <code class="inline-code">CREATE INDEX ON items USING hnsw (embedding vector_cosine_ops);</code>, and the <code class="inline-code">hnsw.ef_search</code> setting (default 40), which trades speed for recall (<a href="https://github.com/pgvector/pgvector" target="_blank" rel="noopener noreferrer">pgvector README</a>).</p>
+<p>One detail deserves attention if you filter by tenant, document type or date. The README explains that with approximate indexes the filter is applied after the index scan, so a restrictive filter can return fewer rows than you asked for. It documents iterative index scans (<code class="inline-code">hnsw.iterative_scan</code> with <code class="inline-code">strict_order</code> or <code class="inline-code">relaxed_order</code>) as one remedy, alongside partial indexes and partitioning. In a multi-tenant RAG product this is not an edge case; it is the default situation, and it is the first thing to test.</p>
+<h2 id="stage-2-fusing-the-two-lists-with-rrf">Stage 2: fusing the two lists with RRF</h2>
+<p>Reciprocal Rank Fusion gives each document a score of <code class="inline-code">1 / (k + rank)</code> from every ranked list it appears in, and sums those scores. The Elasticsearch reference documents this directly, with a <code class="inline-code">rank_constant</code> that defaults to 60 and a <code class="inline-code">rank_window_size</code> that controls how many top results each query contributes (<a href="https://www.elastic.co/guide/en/elasticsearch/reference/current/rrf.html" target="_blank" rel="noopener noreferrer">Elasticsearch: Reciprocal rank fusion</a>). A document that both methods rank near the top wins, and a document that only one method finds still survives.</p>
+<p>Here is a plain-Python implementation. We ran it against a small fixture to confirm that a document ranked first and second across the two lists beats one ranked third and first:</p>
+<div class="code-block" data-lang="python"><div class="code-block-bar"><span class="code-block-lang">python</span><button type="button" class="code-copy-btn" onclick="if (!window.__cfRLUnblockHandlers) return false; siCopyCode(this)" data-cf-modified-0df7c5cd7dcc69bf3928fcec-=""><i class="bx bx-copy"></i> Copy</button></div><pre><code class="language-python">from collections import defaultdict
+
+def rrf(rankings, k=60, top_n=20):
+    &quot;&quot;&quot;rankings: list of ranked lists of doc ids (best first).&quot;&quot;&quot;
+    scores = defaultdict(float)
+    for ranking in rankings:
+        for rank, doc_id in enumerate(ranking, start=1):
+            scores[doc_id] += 1.0 / (k + rank)
+    return sorted(scores.items(), key=lambda kv: kv[1], reverse=True)[:top_n]
+
+bm25  = [&quot;a&quot;, &quot;b&quot;, &quot;c&quot;, &quot;d&quot;]
+dense = [&quot;c&quot;, &quot;a&quot;, &quot;e&quot;, &quot;b&quot;]
+print(rrf([bm25, dense], k=60, top_n=5))
+# &quot;a&quot; scores 1/61 + 1/62 and ranks first; &quot;c&quot; is second; &quot;b&quot; third</code></pre></div>
+<h3 id="hybrid-retrieval-in-a-single-postgresql-query">Hybrid retrieval in a single PostgreSQL query</h3>
+<p>The same fusion can run inside the database. This sketch assumes a <code class="inline-code">chunks</code> table with a <code class="inline-code">tsv tsvector</code> column (with a GIN index) and an <code class="inline-code">embedding vector</code> column (with an HNSW index). Parameter <code class="inline-code">$1</code> is the raw user query text and <code class="inline-code">$2</code> is the query embedding:</p>
+<div class="code-block" data-lang="sql"><div class="code-block-bar"><span class="code-block-lang">sql</span><button type="button" class="code-copy-btn" onclick="if (!window.__cfRLUnblockHandlers) return false; siCopyCode(this)" data-cf-modified-0df7c5cd7dcc69bf3928fcec-=""><i class="bx bx-copy"></i> Copy</button></div><pre><code class="language-sql">WITH lexical AS (
+  SELECT id,
+         row_number() OVER (ORDER BY ts_rank_cd(tsv, q) DESC) AS r
+  FROM chunks, websearch_to_tsquery(&#039;english&#039;, $1) AS q
+  WHERE tsv @@ q
+  ORDER BY ts_rank_cd(tsv, q) DESC
+  LIMIT 50
+),
+semantic AS (
+  SELECT id,
+         row_number() OVER (ORDER BY embedding &lt;=&gt; $2::vector) AS r
+  FROM chunks
+  ORDER BY embedding &lt;=&gt; $2::vector
+  LIMIT 50
+)
+SELECT id, SUM(1.0 / (60 + r)) AS score
+FROM (SELECT id, r FROM lexical UNION ALL SELECT id, r FROM semantic) s
+GROUP BY id
+ORDER BY score DESC
+LIMIT 30;</code></pre></div>
+<p>Treat this as a starting template and run <code class="inline-code">EXPLAIN</code> against your own data before adopting it. The <code class="inline-code">LIMIT</code> inside each CTE is what keeps the ranking cost bounded, in line with the PostgreSQL caution about ranking expense.</p>
+<h3 id="the-same-idea-in-elasticsearch">The same idea in Elasticsearch</h3>
+<p>The Elasticsearch RRF retriever accepts a lexical retriever and a kNN retriever as children. The shape below mirrors the structure in the reference documentation, with field names that you would replace with your own mapping:</p>
+<div class="code-block" data-lang="json"><div class="code-block-bar"><span class="code-block-lang">json</span><button type="button" class="code-copy-btn" onclick="if (!window.__cfRLUnblockHandlers) return false; siCopyCode(this)" data-cf-modified-0df7c5cd7dcc69bf3928fcec-=""><i class="bx bx-copy"></i> Copy</button></div><pre><code class="language-json">{
+  &quot;retriever&quot;: {
+    &quot;rrf&quot;: {
+      &quot;retrievers&quot;: [
+        { &quot;standard&quot;: { &quot;query&quot;: { &quot;match&quot;: { &quot;text&quot;: &quot;settlement batch ERR_4012&quot; } } } },
+        { &quot;knn&quot;: { &quot;field&quot;: &quot;vector&quot;, &quot;query_vector&quot;: [0.12, -0.03], &quot;k&quot;: 50, &quot;num_candidates&quot;: 100 } }
+      ],
+      &quot;rank_window_size&quot;: 50,
+      &quot;rank_constant&quot;: 60
+    }
+  }
+}</code></pre></div>
+<p>Replace the toy <code class="inline-code">query_vector</code> with a real embedding of the same dimensionality as the field mapping. Feature availability and licence tier for retrievers differ between Elasticsearch versions and deployment types, so check the documentation for the version you run.</p>
+<h3 id="do-you-need-weights">Do you need weights?</h3>
+<p>Plain RRF treats both lists equally. Some teams find that lexical results should dominate for identifier-heavy corpora and dense results for conversational ones. If you add per-list weights, evaluate them on labelled queries rather than by intuition (see the evaluation section below). Weighted fusion is an engineering judgement call, not a published default, and an unmeasured weight is just another unexplained constant.</p>
+<h2 id="stage-3-reranking-with-a-cross-encoder">Stage 3: reranking with a cross-encoder</h2>
+<p>A bi-encoder embeds the query and each document separately, which is why it scales to millions of chunks. A cross-encoder passes the query and a candidate through the transformer together and outputs a single relevance score. The Sentence Transformers documentation describes the trade-off plainly: cross-encoders generally perform better than bi-encoders but are slower because they compute a score per pair, so they are typically used to re-rank the top-k results of a first-stage retriever (<a href="https://github.com/UKPLab/sentence-transformers" target="_blank" rel="noopener noreferrer">Sentence Transformers: Cross-Encoder usage</a>).</p>
+<p>The usage below follows the library&#039;s documented example. It loads the MS MARCO MiniLM cross-encoder named in that documentation and ranks passages for a query:</p>
+<div class="code-block" data-lang="python"><div class="code-block-bar"><span class="code-block-lang">python</span><button type="button" class="code-copy-btn" onclick="if (!window.__cfRLUnblockHandlers) return false; siCopyCode(this)" data-cf-modified-0df7c5cd7dcc69bf3928fcec-=""><i class="bx bx-copy"></i> Copy</button></div><pre><code class="language-python">from sentence_transformers import CrossEncoder
+
+model = CrossEncoder(&quot;cross-encoder/ms-marco-MiniLM-L6-v2&quot;)
+
+query = &quot;How many people live in Berlin?&quot;
+passages = [
+    &quot;Berlin had a population of 3,520,031 registered inhabitants.&quot;,
+    &quot;Berlin is well known for its museums.&quot;,
+]
+
+ranks = model.rank(query, passages)
+for r in ranks:
+    print(f&quot;{r[&#039;score&#039;]:.2f}\t{passages[r[&#039;corpus_id&#039;]]}&quot;)</code></pre></div>
+<p>Two details from the documentation are worth remembering. MS MARCO models return raw logits rather than values between 0 and 1, and applying a sigmoid activation changes the scale but not the ranking. So never hard-code a probability-style threshold against raw logits. Also, that checkpoint is trained on web-search style data; a domain with legal, clinical or financial language may need a different reranker or fine-tuning, and that is something to measure, not assume.</p>
+<h3 id="choosing-the-candidate-budget">Choosing the candidate budget</h3>
+<p>The reranker&#039;s latency grows with the number of candidates and their length. The Sentence Transformers retrieve-and-rerank guide uses a retrieval step that returns around 100 candidates, then re-ranks those. Start in that region, measure p95 latency on your hardware, and shrink the candidate list if it hurts. Chunk length matters as much as candidate count, so cap it.</p>
+<h2 id="trade-offs-at-a-glance">Trade-offs at a glance</h2>
+<div class="table-responsive"><table class="article-table"><thead><tr><th>Approach</th><th>Strength</th><th>Weakness</th><th>When it fits</th></tr></thead><tbody><tr><td>Dense only</td><td>Paraphrase and synonym recall</td><td>Misses rare tokens and identifiers</td><td>Conversational, vocabulary-rich content</td></tr><tr><td>Lexical only</td><td>Exact terms, IDs, codes; cheap</td><td>No semantic matching</td><td>Structured or code-heavy corpora</td></tr><tr><td>Hybrid + RRF</td><td>Higher recall, no score normalisation</td><td>Two indexes to operate</td><td>Default for production RAG</td></tr><tr><td>Hybrid + RRF + cross-encoder</td><td>Best precision at the top of the list</td><td>Added latency and compute</td><td>Answer quality matters more than milliseconds</td></tr><tr><td>Reranker as a hosted API</td><td>No model serving to run</td><td>Data leaves your boundary; per-call cost</td><td>Prototypes, or data you may send out</td></tr><tr><td>Self-hosted reranker</td><td>Data stays in your environment</td><td>You operate GPUs/CPUs and updates</td><td>Regulated or sovereign-data deployments</td></tr></tbody></table></div>
+<p>For buyers in the UK, the EU and Canada, the last two rows are often decided by data-protection review rather than benchmark scores. Check where candidate passages are processed before choosing a hosted reranker.</p>
+<h2 id="evaluate-before-you-tune">Evaluate before you tune</h2>
+<p>Do not tune fusion constants or candidate sizes by feel. Build a small labelled set first.</p>
+<ol>
+<li>Collect 50 to 200 real queries from logs or support tickets, including the ugly ones with IDs and typos.</li>
+<li>For each, mark which chunks actually answer it. This is slow and worth it.</li>
+<li>Measure recall@k for the first stage and a ranking metric such as nDCG@k or MRR for the final list.</li>
+<li>Change one thing at a time: the lexical analyser, the chunk size, <code class="inline-code">k</code> in RRF, the candidate window, the reranker.</li>
+<li>Re-run this set on every embedding model or index change.</li>
+</ol>
+<p>BEIR is useful as an external sanity check, but your own corpus is the test that counts, because the BEIR authors themselves note considerable room for improvement in how dense and sparse models generalise across domains.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ul>
+<li><strong>Fusing raw scores.</strong> Adding a BM25 score to a cosine similarity produces numbers with no shared meaning. Fuse ranks, not scores.</li>
+<li><strong>A small first-stage window.</strong> If each retriever returns only 5 results, fusion and reranking have nothing to work with. Retrieve wide and trim later.</li>
+<li><strong>Reranking the whole corpus.</strong> A cross-encoder is a final-stage tool. Scoring everything defeats its purpose and your latency budget.</li>
+<li><strong>Ignoring filters in approximate search.</strong> A tenant or date filter applied after an ANN scan can silently return too few results. Test with the most restrictive filter you support.</li>
+<li><strong>Treating reranker scores as probabilities.</strong> Raw logits are only comparable for ordering within a model.</li>
+<li><strong>One chunking strategy for every document type.</strong> Contracts, API docs and tickets need different chunk boundaries. Keep headings and identifiers in the chunk text so the lexical side has something to match.</li>
+<li><strong>No evaluation set.</strong> Without one, every change is an opinion.</li>
+<li><strong>Dumping all retrieved chunks into the prompt.</strong> Position matters in long contexts, so put the strongest passages where they will be used and cut the rest.</li>
+</ul>
+<h2 id="production-checklist">Production checklist</h2>
+<ul>
+<li>[ ] Lexical and dense indexes are both populated from the same chunk table, with the same IDs</li>
+<li>[ ] First-stage retrievers return at least 30 to 50 candidates each</li>
+<li>[ ] Fusion uses ranks (RRF), and <code class="inline-code">k</code> is recorded in configuration</li>
+<li>[ ] Metadata filters are tested at their most restrictive settings</li>
+<li>[ ] A cross-encoder reranks a bounded candidate list, with a latency budget</li>
+<li>[ ] A labelled query set with recall and ranking metrics runs in CI</li>
+<li>[ ] Each answer carries source chunk IDs so users can verify claims</li>
+<li>[ ] Logs record the query, the candidates per stage and the final context for debugging</li>
+<li>[ ] Data-residency and access-control rules cover every stage, including the reranker</li>
+<li>[ ] A fallback exists if the reranker is down (serve the fused order)</li>
+</ul>
+<h2 id="operating-it-latency-cost-and-failure-modes">Operating it: latency, cost and failure modes</h2>
+<p><a href="https://www.syslabs.in/technical-articles/fine-tuning-vs-rag-vs-prompting-a-decision-framework-for-production-llm-systems" class="article-inline-link">Hybrid retrieval</a> adds one more query path, and reranking adds a model call. Run the two retrievers in parallel, since they are independent, and set timeouts per stage. If the reranker times out, return the fused ranking rather than failing the whole request; the answer will be somewhat worse, but it will still arrive. Cache embeddings for repeated queries, and log candidate lists per stage so you can see whether a bad answer was a recall failure (the right chunk never appeared), a ranking failure (it appeared too low) or a generation failure (it was in the context and the model ignored it). Each of those has a different fix, and without stage-level logs you will chase the wrong one.</p>
+<p>Access control deserves its own sentence. Apply permission filters inside both retrievers, not after reranking, so restricted text is never scored, logged or sent to a hosted model.</p>
+<h2 id="how-syslabs-approaches-this">How SysLabs approaches this</h2>
+<p>Our approach to retrieval work is to begin with the evaluation set and the data boundary, not the model. We prefer to start from the database you already run, add the lexical and vector indexes, wire in fusion and a reranker behind a feature flag, and measure each stage separately. If you need help scoping a retrieval layer, our <a href="https://www.syslabs.in/service/ai-chatbots-assistants">AI chatbots and assistants</a> and <a href="https://www.syslabs.in/service/machine-learning-models">machine learning models</a> services are the natural starting point, and the surrounding services (APIs, data and cloud) are covered below. SysLabs does not claim a particular accuracy gain from this pattern; the right answer depends on your corpus, which is why we measure it first.</p>
+<h2 id="conclusion">Conclusion</h2>
+<p>Better RAG answers usually come from better retrieval, not a bigger model. Retrieve broadly with both lexical and dense search, fuse by rank, rerank a short list with a cross-encoder, and measure every change on queries from your own users. The components are documented, the code is short, and the biggest risk is skipping evaluation.</p>
+<p>If you want an experienced team to review or build your retrieval layer, <a href="https://www.syslabs.in/book/meeting">book a meeting with SysLabs</a>.</p>
+<h2 id="references">References</h2>
+<ul>
+<li>Thakur et al., BEIR benchmark: https://arxiv.org/abs/2104.08663</li>
+<li>Liu et al., Lost in the Middle: https://arxiv.org/abs/2307.03172</li>
+<li>Elasticsearch reference, Reciprocal rank fusion: https://www.elastic.co/guide/en/elasticsearch/reference/current/rrf.html</li>
+<li>PostgreSQL documentation, Controlling Text Search: https://www.postgresql.org/docs/current/textsearch-controls.html</li>
+<li>pgvector README: https://github.com/pgvector/pgvector</li>
+<li>Sentence Transformers documentation and examples: https://github.com/UKPLab/sentence-transformers</li>
+</ul>
+</div>
+                        
+                        <section class="article-faq" aria-labelledby="frequently-asked-questions"><h2 id="frequently-asked-questions">Frequently Asked Questions</h2>
+<details class="article-faq-item"><summary class="article-faq-question">What is hybrid search in RAG?</summary><div class="article-faq-answer"><p>Hybrid search runs a lexical retriever (such as BM25 or full-text search) and a dense vector retriever for the same query, then merges the two ranked lists so exact-term matches and meaning-based matches both contribute.</p>
+</div></details>
+<details class="article-faq-item"><summary class="article-faq-question">Why use Reciprocal Rank Fusion instead of adding scores?</summary><div class="article-faq-answer"><p>Lexical scores and vector distances are on unrelated scales. RRF uses only each document&#039;s rank in each list, so no normalisation is needed. The Elasticsearch documentation lists 60 as the default <code class="inline-code">rank_constant</code>.</p>
+</div></details>
+<details class="article-faq-item"><summary class="article-faq-question">Is a cross-encoder reranker always worth it?</summary><div class="article-faq-answer"><p>Not always. It adds latency and compute, so test it against your labelled queries. It tends to pay off when the first-stage shortlist contains the answer but ranks it too low.</p>
+</div></details>
+<details class="article-faq-item"><summary class="article-faq-question">Can I do all of this in PostgreSQL?</summary><div class="article-faq-answer"><p>Yes for many workloads. Full-text search handles the lexical side, pgvector handles dense retrieval, and fusion can be written in SQL. Check filtered-search behaviour and index sizing for your data volume.</p>
+</div></details>
+<details class="article-faq-item"><summary class="article-faq-question">How many candidates should the reranker see?</summary><div class="article-faq-answer"><p>The Sentence Transformers guide uses roughly 100 first-stage candidates as its example. Treat that as a starting point and tune against your latency target.</p>
+</div></details>
+</section>
+
+                        <p class="text-secondary small mt-4">Last updated 12 December 2026</p>
+                    </div>
+                </div>
+            </div>
+            
+        <div class="article-share-sticky" aria-label="Share this article">
+            <a href="https://twitter.com/intent/tweet?text=Hybrid%20Search%20and%20Reranking%20for%20RAG%3A%20BM25%2C%20Dense%20Retrieval%2C%20RRF%20and%20Cross-Encoders&url=https%3A%2F%2Fwww.syslabs.in%2Ftechnical-articles%2Fhybrid-search-reranking-rag-bm25-dense-retrieval-cross-encoders" target="_blank" rel="noopener noreferrer" title="Share on X"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.2 2h3.4l-7.4 8.5L23 22h-6.8l-5.3-7-6.1 7H1.4l7.9-9.1L1 2h7l4.8 6.4L18.2 2Zm-1.2 18h1.9L7.1 3.9H5.1L17 20Z"/></svg></a>
+            <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fwww.syslabs.in%2Ftechnical-articles%2Fhybrid-search-reranking-rag-bm25-dense-retrieval-cross-encoders" target="_blank" rel="noopener noreferrer" title="Share on LinkedIn"><i class="bi bi-linkedin"></i></a>
+            <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwww.syslabs.in%2Ftechnical-articles%2Fhybrid-search-reranking-rag-bm25-dense-retrieval-cross-encoders" target="_blank" rel="noopener noreferrer" title="Share on Facebook"><i class="bi bi-facebook"></i></a>
+            <button type="button" class="article-share-copy" data-copy-url="https://www.syslabs.in/technical-articles/hybrid-search-reranking-rag-bm25-dense-retrieval-cross-encoders" title="Copy link"><i class="bx bx-link"></i></button>
+        </div><button type="button" id="articleBackToTop" class="article-back-to-top" aria-label="Back to top"><i class="bx bx-up-arrow-alt"></i></button>
+        </div><section class="article-cta"><div class="container">
+        <aside class="ar-offer" data-offer="end" aria-label="Related SysLabs service">
+            <p class="ar-offer-t">AI and emerging tech</p>
+            <p>AI, IoT and blockchain where they solve a real problem, and an honest no where they do not.</p>
+            <p class="ar-offer-a"><a class="btn btn-primary" href="https://www.syslabs.in/service/emerging-tech">See what you get</a><a class="btn btn-outline-primary" href="https://wa.me/916303782560?text=Hi%20SysLabs%2C%20I%20read%20your%20article%20%22Hybrid%20Search%20and%20Reranking%20for%20RAG%3A%20BM25%2C%20Dense%20Retrieval%2C%20RRF%20and%20Cross-Encoders%22%20and%20have%20a%20question." target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a></p>
+        </aside></div></section>
+            <section class="cs cs-r">
+                <div class="container">
+                    <h2>Read next</h2>
+                    <div class="cg cg-3"><article class="cd" data-g="engineering"><img src="https://www.syslabs.in/assets/img/cover/engineering-6.webp" alt="" width="960" height="600" loading="lazy" decoding="async"><div><span class="cd-g">Engineering and AI</span><h3><a href="https://www.syslabs.in/technical-articles/adaptive-rag-how-to-route-queries-between-simple-retrieval-and-agentic-pipelines">Adaptive RAG: How to Route Queries Between Simple Retrieval and Agentic Pipelines</a></h3><p>Most teams build retrieval-augmented generation (RAG) the same way: embed the corpus, retrieve top-k chunks by cosine similarity, stuff them into a prompt, generate.</p><small>16 September 2026<span>9 min read</span></small></div></article><article class="cd" data-g="engineering"><img src="https://www.syslabs.in/assets/img/cover/engineering-1.webp" alt="" width="960" height="600" loading="lazy" decoding="async"><div><span class="cd-g">Engineering and AI</span><h3><a href="https://www.syslabs.in/technical-articles/pgvector-vs-qdrant-vs-pinecone-a-production-decision-framework-for-vector-databases">pgvector vs Qdrant vs Pinecone: A Production Decision Framework for Vector Databases</a></h3><p>For most teams under roughly 10 million vectors, pgvector is the right starting point because it adds vector search to infrastructure you already run and operate, with full ACID guarantees…</p><small>19 September 2026<span>9 min read</span></small></div></article><article class="cd" data-g="engineering"><img src="https://www.syslabs.in/assets/img/cover/engineering-2.webp" alt="" width="960" height="600" loading="lazy" decoding="async"><div><span class="cd-g">Engineering and AI</span><h3><a href="https://www.syslabs.in/technical-articles/graphrag-in-practice-when-knowledge-graphs-beat-vector-search">GraphRAG in Practice: When Knowledge Graphs Beat Vector Search</a></h3><p>Vector search retrieval-augmented generation answers &quot;what text resembles this query&quot;, one similarity computation per chunk, independent of every other chunk.</p><small>24 September 2026<span>9 min read</span></small></div></article></div>
+                </div>
+            </section><script src="https://www.syslabs.in/assets/js/article-reader.js" defer type="0df7c5cd7dcc69bf3928fcec-text/javascript"></script>                            <script type="application/ld+json">{"@context":"https:\/\/schema.org","@type":"Article","headline":"Hybrid Search & Reranking for RAG: BM25 + Dense + RRF","description":"Build production RAG retrieval: fuse BM25 and dense search with RRF, rerank with cross-encoders, avoid common mistakes. Code for PostgreSQL and Elasticsearch.","datePublished":"2026-12-11","dateModified":"2026-12-12","wordCount":2536,"inLanguage":"en","author":{"@type":"Person","name":"Ajay Reddy Chinthala","jobTitle":"Forward Deploy Engineer and Senior Consultant","url":"https:\/\/www.syslabs.in\/about-us","worksFor":{"@id":"https:\/\/www.syslabs.in\/#organization"}},"publisher":{"@id":"https:\/\/www.syslabs.in\/#organization"},"mainEntityOfPage":{"@type":"WebPage","@id":"https:\/\/www.syslabs.in\/technical-articles\/hybrid-search-reranking-rag-bm25-dense-retrieval-cross-encoders"},"image":"https:\/\/www.syslabs.in\/uploads\/featured\/20261211042337_9f78be14.png"}</script>
+<script type="application/ld+json">{"@context":"https:\/\/schema.org","@type":"WebPage","@id":"https:\/\/www.syslabs.in\/technical-articles\/hybrid-search-reranking-rag-bm25-dense-retrieval-cross-encoders","url":"https:\/\/www.syslabs.in\/technical-articles\/hybrid-search-reranking-rag-bm25-dense-retrieval-cross-encoders","name":"Hybrid Search & Reranking for RAG: BM25 + Dense + RRF","description":"Build production RAG retrieval: fuse BM25 and dense search with RRF, rerank with cross-encoders, avoid common mistakes. Code for PostgreSQL and Elasticsearch.","inLanguage":"en","isPartOf":{"@id":"https:\/\/www.syslabs.in\/#website"}}</script>
+<script type="application/ld+json">{"@context":"https:\/\/schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https:\/\/www.syslabs.in\/"},{"@type":"ListItem","position":2,"name":"Technical Articles","item":"https:\/\/www.syslabs.in\/technical-articles"},{"@type":"ListItem","position":3,"name":"Hybrid Search and Reranking for RAG: BM25, Dense Retrieval, RRF and Cross-Encoders","item":"https:\/\/www.syslabs.in\/technical-articles\/hybrid-search-reranking-rag-bm25-dense-retrieval-cross-encoders"}]}</script>
+<script type="application/ld+json">{"@context":"https:\/\/schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is hybrid search in RAG?","acceptedAnswer":{"@type":"Answer","text":"Hybrid search runs a lexical retriever (such as BM25 or full-text search) and a dense vector retriever for the same query, then merges the two ranked lists so exact-term matches and meaning-based matches both contribute."}},{"@type":"Question","name":"Why use Reciprocal Rank Fusion instead of adding scores?","acceptedAnswer":{"@type":"Answer","text":"Lexical scores and vector distances are on unrelated scales. RRF uses only each document&#039;s rank in each list, so no normalisation is needed. The Elasticsearch documentation lists 60 as the default rank_constant."}},{"@type":"Question","name":"Is a cross-encoder reranker always worth it?","acceptedAnswer":{"@type":"Answer","text":"Not always. It adds latency and compute, so test it against your labelled queries. It tends to pay off when the first-stage shortlist contains the answer but ranks it too low."}},{"@type":"Question","name":"Can I do all of this in PostgreSQL?","acceptedAnswer":{"@type":"Answer","text":"Yes for many workloads. Full-text search handles the lexical side, pgvector handles dense retrieval, and fusion can be written in SQL. Check filtered-search behaviour and index sizing for your data volume."}},{"@type":"Question","name":"How many candidates should the reranker see?","acceptedAnswer":{"@type":"Answer","text":"The Sentence Transformers guide uses roughly 100 first-stage candidates as its example. Treat that as a starting point and tune against your latency target."}}]}</script>
+                        </main>
+    
+        <a href="https://wa.me/916303782560?text=Hi%20SysLabs%2C%20I%27d%20like%20to%20know%20more%20about%20your%20services."
+           class="whatsapp-float js-wa" target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp (opens with a pre-filled message)"><i class="bi bi-whatsapp" aria-hidden="true"></i></a>
+        <div id="stickyMobileCta" role="complementary" aria-label="Quick contact">
+            <a href="https://www.syslabs.in/book/meeting" class="btn btn-primary">Book a call</a>
+            <a href="https://wa.me/916303782560?text=Hi%20SysLabs%2C%20I%27d%20like%20to%20know%20more%20about%20your%20services." class="btn btn-outline-primary js-wa" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        </div>
+        <footer id="footer" class="fx" role="contentinfo"><div class="container">
+            <div class="fx-cta"><h2>Have something to build?</h2><p>A free 30-minute call. You leave with a clear next step.</p><div><a href="https://www.syslabs.in/book/meeting" class="btn btn-light btn-lg">Book a call</a><a href="https://www.syslabs.in/products" class="btn btn-lg fx-gh">See our products</a></div></div>
+            <div class="fx-top">
+                <div class="fx-who"><a class="fx-logo" href="https://www.syslabs.in/"><img src="https://www.syslabs.in/assets/img/logo.png" width="40" height="40" alt="">SysLabs</a>
+                    <p>Hospital systems, business software and custom platforms, designed and run from Hyderabad.</p>
+                    <div class="fx-so"><a href="https://www.linkedin.com/company/syslabs-consulting/" rel="nofollow noopener noreferrer" target="_blank" aria-label="SysLabs on LinkedIn"><i class="bi bi-linkedin" aria-hidden="true"></i></a><a href="https://x.com/syslabs__in" rel="nofollow noopener noreferrer" target="_blank" aria-label="SysLabs on X"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.2 2h3.4l-7.4 8.5L23 22h-6.8l-5.3-7-6.1 7H1.4l7.9-9.1L1 2h7l4.8 6.4L18.2 2Zm-1.2 18h1.9L7.1 3.9H5.1L17 20Z"/></svg></a><a href="https://www.instagram.com/syslabs.in/" rel="nofollow noopener noreferrer" target="_blank" aria-label="SysLabs on Instagram"><i class="bi bi-instagram" aria-hidden="true"></i></a><a href="https://www.facebook.com/people/Syslabs/61557371096057/" rel="nofollow noopener noreferrer" target="_blank" aria-label="SysLabs on Facebook"><i class="bi bi-facebook" aria-hidden="true"></i></a></div></div>
+                <div class="fx-ct"><p><a href="tel:+916303782560">+91 63037 82560</a></p><p><a href="mailto:contact@syslabs.in">contact@syslabs.in</a></p>
+                    <p class="fx-hr"><span class="on">Office open now</span>Monday to Saturday, 9 AM to 7 PM IST</p>
+                    <address>Flat 301, 2C, Captain Veera Raja Reddy Marg, Vasant Vihar, Uppal, Hyderabad 500007 <a href="https://www.google.com/maps/search/?api=1&amp;query=Captain+Veera+Raja+Reddy+Marg+Vasant+Vihar+Uppal+Hyderabad+500007" target="_blank" rel="noopener noreferrer">Directions</a></address></div>
+                <form action="https://www.syslabs.in/forms/newsletter" method="post" aria-label="Newsletter signup" class="php-email-form fx-nl">
+                    <label for="newsletter-email">One email a month on what we build and learn</label>
+                    <div class="fx-row"><input type="email" id="newsletter-email" name="email" placeholder="Your work email" autocomplete="email" required><input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="submit" class="btn btn-primary">Subscribe</button></div>
+                    <style>.pv{display:flex;gap:10px;align-items:flex-start;padding:0}html body .pv .form-check-input,html body .pv input[type=checkbox]{float:none;margin:.2em 0 0;flex:0 0 auto;width:1.15em;height:1.15em;padding:0}html body .pv label{font-weight:400;font-size:1rem;line-height:1.45;margin:0;display:block}.pv-s{font-size:.95rem;margin:0 0 10px}.pv-n{margin:6px 0 18px;font-size:.95rem;line-height:1.5}.pv-n summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:4px 0;display:list-item}.pv-n dl{margin:10px 0}.pv-n dt{font-weight:600;margin-top:8px}.pv-n dd{margin:0}.pv-n p{margin:0;font-size:inherit}.fx .pv label,.fx .pv-n,.fx .pv-n :is(dt,dd,p,summary){color:#dbe6fb}.fx .pv-n a{color:#fff;text-decoration:underline}</style><div class="mb-1 pv"><input type="checkbox" class="form-check-input" name="consent" value="1" id="pv1" required aria-required="true"><label class="form-check-label" for="pv1">Email me the SysLabs newsletter, about once a month. I can unsubscribe at any time.</label></div><details class="pv-n"><summary>What we do with your details</summary><dl><dt>What we collect</dt><dd>Your email, the page you signed up on, and your approximate city and country.</dd><dt>Why</dt><dd>To send you the newsletter. Nothing else.</dd><dt>Who receives it</dt><dd>Hostinger (hosting and email, website server in the United States), Cloudflare (network).</dd><dt>How long we keep it</dt><dd>Until you unsubscribe, then up to 30 days.</dd><dt>Your choices</dt><dd>You can <a href="https://www.syslabs.in/privacy-requests?type=withdraw" target="_blank" rel="noopener">withdraw your consent</a>, or <a href="https://www.syslabs.in/privacy-requests" target="_blank" rel="noopener">see, correct or delete your data</a>, at any time.</dd><dt>Questions or complaints</dt><dd>Ajay Reddy Chinthala, Grievance Officer, <a href="/cdn-cgi/l/email-protection#bfdcd0d1cbdedccbffccc6ccd3deddcc91d6d1"><span class="__cf_email__" data-cfemail="bad9d5d4cedbd9cefac9c3c9d6dbd8c994d3d4">[email&#160;protected]</span></a>. If our answer does not settle it, you can complain to the Data Protection Board of India.</dd></dl><p>Read the full <a href="https://www.syslabs.in/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>. <a href="https://www.syslabs.in/privacy-notice" target="_blank" rel="noopener">हिन्दी, తెలుగు and 8 more languages</a>. For any other language in the Eighth Schedule to the Constitution of India, ask us.</p></details>
+                    <div aria-live="polite" aria-atomic="true"><div class="loading">Subscribing</div><div class="error-message" role="alert"></div><div class="sent-message" role="status">You are subscribed. Thank you.</div></div>
+                </form>
+            </div>
+            <div class="fx-cols"><details class="fx-c" open><summary>Products</summary><ul><li><a href="https://www.syslabs.in/industry/healthcare/hospital-information-system">Ashraya</a></li><li><a href="https://www.syslabs.in/products/crm-hr-suite">CRM and HR suite</a></li><li><a href="https://www.syslabs.in/products#finance">Finance tools</a></li><li><a href="https://www.syslabs.in/products#hr-and-people">HR and people tools</a></li><li><a href="https://www.syslabs.in/products#sales">Sales tools</a></li><li><a href="https://www.syslabs.in/products#stock-and-selling">Stock and selling tools</a></li><li><a href="https://www.syslabs.in/products">All products</a></li><li><a href="https://www.syslabs.in/client-portal">Client sign in</a></li></ul></details><details class="fx-c" open><summary>Services</summary><ul><li><a href="https://www.syslabs.in/service/it-strategy-consulting">IT strategy and consulting</a></li><li><a href="https://www.syslabs.in/service/custom-software-dev">Custom software development</a></li><li><a href="https://www.syslabs.in/service/cloud-infrastructure">Cloud and infrastructure</a></li><li><a href="https://www.syslabs.in/service/erp-crm-hrms">ERP, CRM and HRMS</a></li><li><a href="https://www.syslabs.in/service/business-process-automation">Business process automation</a></li><li><a href="https://www.syslabs.in/service/data-analytics-bi">Data analytics and BI</a></li><li><a href="https://www.syslabs.in/service/emerging-tech">AI and emerging tech</a></li></ul></details><details class="fx-c" open><summary>Industries</summary><ul><li><a href="https://www.syslabs.in/industry/healthcare">Healthcare</a></li><li><a href="https://www.syslabs.in/industry/ecommerce">E-commerce</a></li><li><a href="https://www.syslabs.in/industry/edtech">EdTech</a></li><li><a href="https://www.syslabs.in/industry/fintech">FinTech</a></li><li><a href="https://www.syslabs.in/industry/hospitality">Hospitality</a></li><li><a href="https://www.syslabs.in/industry/real-estate">Real estate</a></li><li><a href="https://www.syslabs.in/industry/travel">Travel</a></li></ul></details><details class="fx-c" open><summary>Company</summary><ul><li><a href="https://www.syslabs.in/about-us">About</a></li><li><a href="https://www.syslabs.in/projects">Our work</a></li><li><a href="https://www.syslabs.in/careers">Careers</a></li><li><a href="https://www.syslabs.in/internship">Internships</a></li><li><a href="https://www.syslabs.in/custom-software-development-hyderabad">Software company in Hyderabad</a></li><li><a href="https://www.syslabs.in/contact-us">Contact</a></li></ul></details><details class="fx-c" open><summary>Resources</summary><ul><li><a href="https://www.syslabs.in/pricing">Pricing</a></li><li><a href="https://www.syslabs.in/international-clients">Overseas clients</a></li><li><a href="https://www.syslabs.in/dpdp-check">Free DPDP check</a></li><li><a href="https://www.syslabs.in/blog">Blog</a></li><li><a href="https://www.syslabs.in/technical-articles">Technical articles</a></li><li><a href="https://www.syslabs.in/ai-insights">AI insights</a></li><li><a href="https://www.syslabs.in/resources">Downloads</a></li></ul></details></div>
+            <nav class="fx-mk" aria-label="Countries"><b>For companies in</b><a href="https://www.syslabs.in/software-development/united-kingdom">United Kingdom</a><a href="https://www.syslabs.in/software-development/united-states">United States</a><a href="https://www.syslabs.in/software-development/united-arab-emirates">United Arab Emirates</a><a href="https://www.syslabs.in/software-development/australia">Australia</a><a href="https://www.syslabs.in/software-development/singapore">Singapore</a><a href="https://www.syslabs.in/software-development/canada">Canada</a><a href="https://www.syslabs.in/software-development/europe">Europe</a></nav>
+            <div class="fx-end"><span>&copy; 2026 Xenlabs Services LLP, LLPIN ACB-1450. Registered office: 5-45 Narsingapoor, Veenavanka, Karimnagar 505502.</span>
+                <nav aria-label="Legal"><a href="https://www.syslabs.in/privacy-policy">Privacy</a><a href="https://www.syslabs.in/terms-of-service">Terms</a><a href="https://www.syslabs.in/privacy-requests">Your data</a><a href="#" id="slCookieSettingsLink">Cookie settings</a></nav></div>
+        </div></footer>
+        
+        <dialog id="xf" aria-labelledby="xf-t"><button type="button" class="xf-x" aria-label="Close">&times;</button>
+            <h2 id="xf-t">Before you go, want a price?</h2><p>Tell us what you need. An engineer replies within one business day.</p>
+            <form action="https://www.syslabs.in/forms/contact" method="post" class="php-email-form" aria-label="Quick enquiry">
+                <label>Your name<input name="name" autocomplete="name" required></label>
+                <label>Work email<input type="email" name="email" autocomplete="email" required></label>
+                <label>Phone or WhatsApp, if you like<input type="tel" name="phone" autocomplete="tel"></label>
+                <label>What do you need?<select id="xf-n"><option>Ashraya</option><option>CRM and HR suite</option><option>Accounting</option><option>HR management</option><option>Payroll</option><option>Attendance and leave</option><option>Shift planning</option><option>Hiring</option><option>Performance and goals</option><option>Training</option><option>Quotes and pricing</option><option>Contract management</option><option>E-signatures</option><option>Subscription billing</option><option>Purchasing</option><option>Inventory</option><option>Point of sale</option><option>Online store</option><option>IT strategy and consulting</option><option>Custom software development</option><option>Cloud and infrastructure</option><option>ERP, CRM and HRMS</option><option>Business process automation</option><option>Data analytics and BI</option><option>AI and emerging tech</option><option>Something else</option></select></label>
+                <input type="hidden" name="subject" value="Enquiry before leaving"><input type="hidden" name="message" value="Sent from the form shown before leaving."><input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+                <div class="mb-1 pv"><input type="checkbox" class="form-check-input" name="consent" value="1" id="pv2" required aria-required="true"><label class="form-check-label" for="pv2">I agree that SysLabs may use the details in this form to reply to me and follow up on this enquiry.</label></div><details class="pv-n"><summary>What we do with your details</summary><dl><dt>What we collect</dt><dd>Your name, email, phone (if you give it), your message, the website or advert that brought you here, and your approximate city and country.</dd><dt>Why</dt><dd>To reply to you, prepare a price or proposal, and follow up on this enquiry. We do not add you to the newsletter.</dd><dt>Who receives it</dt><dd>Hostinger (hosting and email, website server in the United States), Cloudflare (network).</dd><dt>How long we keep it</dt><dd>24 months after our last contact, or until you ask us to delete it.</dd><dt>Your choices</dt><dd>You can <a href="https://www.syslabs.in/privacy-requests?type=withdraw" target="_blank" rel="noopener">withdraw your consent</a>, or <a href="https://www.syslabs.in/privacy-requests" target="_blank" rel="noopener">see, correct or delete your data</a>, at any time.</dd><dt>Questions or complaints</dt><dd>Ajay Reddy Chinthala, Grievance Officer, <a href="/cdn-cgi/l/email-protection#b6d5d9d8c2d7d5c2f6c5cfc5dad7d4c598dfd8"><span class="__cf_email__" data-cfemail="ea8985849e8b899eaa999399868b8899c48384">[email&#160;protected]</span></a>. If our answer does not settle it, you can complain to the Data Protection Board of India.</dd></dl><p>Read the full <a href="https://www.syslabs.in/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>. <a href="https://www.syslabs.in/privacy-notice" target="_blank" rel="noopener">हिन्दी, తెలుగు and 8 more languages</a>. For any other language in the Eighth Schedule to the Constitution of India, ask us.</p></details>
+                <div aria-live="polite"><div class="loading">Sending</div><div class="error-message" role="alert"></div><div class="sent-message" role="status">Thank you. We will write to you within one business day.</div></div>
+                <div class="xf-go"><button type="submit" class="btn btn-primary btn-lg">Get a price</button><a class="js-wa" href="https://wa.me/916303782560?text=Hi%20SysLabs%2C%20I%20would%20like%20a%20price." target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a></div>
+            </form></dialog>    
+            <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="https://www.syslabs.in/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" defer type="0df7c5cd7dcc69bf3928fcec-text/javascript"></script>
+            <script src="https://www.syslabs.in/assets/vendor/php-email-form/validate.js?v=1798488527" defer type="0df7c5cd7dcc69bf3928fcec-text/javascript"></script>
+            <script src="https://www.syslabs.in/assets/js/main.js?v=1798488527" defer type="0df7c5cd7dcc69bf3928fcec-text/javascript"></script>
+            <!-- First-party, cookieless, aggregate page-view counter (see cms/analytics.php). Independent of GA4/GTM/Clarity and the cookie banner. -->
+            <script src="https://www.syslabs.in/assets/js/webmcp.js?v=1798488527" defer type="0df7c5cd7dcc69bf3928fcec-text/javascript"></script>
+            <script src="https://www.syslabs.in/assets/js/sl-track.js?v=1798488527" data-ep="https://www.syslabs.in/cms/api/collect.php" defer type="0df7c5cd7dcc69bf3928fcec-text/javascript"></script>
+            <!-- GTM noscript pixel intentionally omitted — see gtm_head() consent gating --><script src="/cdn-cgi/scripts/7d0fa10a/cloudflare-static/rocket-loader.min.js" data-cf-settings="0df7c5cd7dcc69bf3928fcec-|49" defer></script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5071cf313e344f308986f97f7b1eb068","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+
+</html>
