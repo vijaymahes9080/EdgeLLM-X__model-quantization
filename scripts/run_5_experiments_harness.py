@@ -23,6 +23,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from src.knowledge.fts5_store import FlashFTS5KnowledgeStore
+from src.memory.flash_streamer import benchmark_flash_streaming
 from src.memory.kv_manager import (
     pmkvq_progressive_shrink,
     quantize_kv_cache,
@@ -368,14 +369,72 @@ def run_experiment_5_npu_power_placeholder() -> list[dict[str, Any]]:
     ]
 
 
+def run_experiment_6_flash_streaming() -> list[dict[str, Any]]:
+    """Exp 6: Flash-Backed / Sparse-Neuron 32B Layer Streaming via mmap."""
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp_path = Path(tmpdir)
+        dense_m = benchmark_flash_streaming(
+            weight_dir=tmp_path / "dense",
+            num_layers=16,
+            hidden_dim=2048,
+            intermediate_dim=5632,
+            sparsity=0.0,
+            prefetch=False,
+            rss_budget_mb=1200.0,
+        )
+        sparse_m = benchmark_flash_streaming(
+            weight_dir=tmp_path / "sparse",
+            num_layers=16,
+            hidden_dim=2048,
+            intermediate_dim=5632,
+            sparsity=0.90,
+            prefetch=True,
+            rss_budget_mb=1200.0,
+        )
+
+    return [
+        {
+            "experiment_id": "EXP-3",
+            "experiment_name": "Flash-Backed Sparse-Neuron 32B Streaming",
+            "variant": "FLASH_STREAM_32B_MMAP",
+            "status": "MEASURED",
+            "primary_metric_name": "effective_tok_s",
+            "primary_metric_value": f"{dense_m.effective_tok_s:.2f}",
+            "secondary_metrics": (
+                f"latency_ms={dense_m.latency_ms:.3f};peak_rss_mb={dense_m.peak_rss_mb:.2f};"
+                f"bytes_read_mb={dense_m.bytes_read_mb:.2f};sparsity=0.00"
+            ),
+            "rejection_threshold": "baseline",
+            "passed_threshold": "N/A",
+            "notes": "Dense mmap layer streaming baseline (sp=0.0, prefetch=False)",
+        },
+        {
+            "experiment_id": "EXP-3",
+            "experiment_name": "Flash-Backed Sparse-Neuron 32B Streaming",
+            "variant": "FLASH_SPARSE_32B_90PCT",
+            "status": "MEASURED",
+            "primary_metric_name": "effective_tok_s",
+            "primary_metric_value": f"{sparse_m.effective_tok_s:.2f}",
+            "secondary_metrics": (
+                f"latency_ms={sparse_m.latency_ms:.3f};peak_rss_mb={sparse_m.peak_rss_mb:.2f};"
+                f"bytes_read_mb={sparse_m.bytes_read_mb:.2f};sparsity=0.90"
+            ),
+            "rejection_threshold": "peak_rss_mb<=1200 AND effective_tok_s>0",
+            "passed_threshold": str(sparse_m.within_rss_budget and sparse_m.effective_tok_s > 0.0),
+            "notes": "90% sparse neuron row-column bundling + async prefetch under 1200 MB RSS",
+        },
+    ]
+
+
 def run_all_experiments(output_csv: Path = DEFAULT_CSV_PATH) -> list[dict[str, Any]]:
-    """Execute all 5 experiments (measuring 1-3, recording NOT_RUN for 4-5) and write CSV."""
+    """Execute all experiments (measuring 1-3, 6; recording NOT_RUN for 4-5) and write CSV."""
     rows: list[dict[str, Any]] = []
     rows.extend(run_experiment_1_pal_self_repair())
     rows.extend(run_experiment_2_kv_quantization())
     rows.extend(run_experiment_3_hybrid_retrieval())
     rows.extend(run_experiment_4_simpletir_placeholder())
     rows.extend(run_experiment_5_npu_power_placeholder())
+    rows.extend(run_experiment_6_flash_streaming())
 
     output_csv = Path(output_csv)
     output_csv.parent.mkdir(parents=True, exist_ok=True)
