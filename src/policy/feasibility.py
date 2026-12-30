@@ -41,10 +41,41 @@ class FeasibilityResult:
     warnings: List[str] = field(default_factory=list)
     blocking_reasons: List[str] = field(default_factory=list)
     recommended_mode: PolicyMode = PolicyMode.MODE_D
+    max_safe_ctx: int = 0
 
 
 class PhysicalFeasibilityEngine:
     """Evaluates whether a model + policy mode fits within physical hardware constraints."""
+
+    K4V2_EFFECTIVE_BITS: float = 3.50  # (4 + 32/64 + 2 + 32/64) / 2 = 3.50 bits/elem at G=64
+
+    def compute_max_safe_ctx(
+        self,
+        hardware: HardwareEnvelope,
+        model: ModelSpec,
+        mode: PolicyMode | str = PolicyMode.MODE_H,
+        weight_bits: Optional[float] = None,
+        kv_bits: Optional[float] = None,
+        kv_scheme: Optional[str] = "K4V2",
+    ) -> int:
+        """Compute maximum safe context length fitting within the hardware budget."""
+        policy = PolicyEngine.get_policy(mode)
+        eff_weight_bits = weight_bits if weight_bits is not None else policy.default_weight_bits
+        if kv_scheme and kv_scheme.upper() == "K4V2":
+            eff_kv_bits = self.K4V2_EFFECTIVE_BITS
+        else:
+            eff_kv_bits = kv_bits if kv_bits is not None else float(policy.kv_cache_bits)
+
+        weight_memory_mb = (model.param_count_b * 1e9 * (eff_weight_bits / 8.0)) / (1024.0 * 1024.0)
+        activation_overhead_mb = max(128.0, weight_memory_mb * 0.12)
+        effective_budget_mb = (
+            hardware.vram_mb if (hardware.has_gpu and hardware.vram_mb > 0) else hardware.available_ram_mb
+        )
+        remaining_mb = max(0.0, effective_budget_mb - weight_memory_mb - activation_overhead_mb)
+        bytes_per_token = 2.0 * model.num_layers * model.kv_heads * model.head_dim * (eff_kv_bits / 8.0)
+        if bytes_per_token <= 0:
+            return 0
+        return int((remaining_mb * 1024.0 * 1024.0) / bytes_per_token)
 
     def evaluate(
         self,
@@ -52,11 +83,15 @@ class PhysicalFeasibilityEngine:
         model: ModelSpec,
         mode: PolicyMode | str = PolicyMode.MODE_D,
         weight_bits: Optional[float] = None,
-        kv_bits: Optional[int] = None,
+        kv_bits: Optional[float] = None,
+        kv_scheme: Optional[str] = None,
     ) -> FeasibilityResult:
         policy = PolicyEngine.get_policy(mode)
         eff_weight_bits = weight_bits if weight_bits is not None else policy.default_weight_bits
-        eff_kv_bits = kv_bits if kv_bits is not None else policy.kv_cache_bits
+        if kv_scheme and kv_scheme.upper() == "K4V2":
+            eff_kv_bits = self.K4V2_EFFECTIVE_BITS
+        else:
+            eff_kv_bits = kv_bits if kv_bits is not None else policy.kv_cache_bits
 
         if eff_weight_bits <= 0 or eff_kv_bits <= 0:
             raise ValueError("weight_bits and kv_bits must be positive.")
@@ -132,6 +167,15 @@ class PhysicalFeasibilityEngine:
             else:
                 recommended = PolicyMode.MODE_H
 
+        max_safe_ctx = self.compute_max_safe_ctx(
+            hardware=hardware,
+            model=model,
+            mode=policy.mode,
+            weight_bits=eff_weight_bits,
+            kv_bits=eff_kv_bits,
+            kv_scheme=kv_scheme,
+        )
+
         return FeasibilityResult(
             feasible=feasible,
             mode=policy.mode,
@@ -146,4 +190,5 @@ class PhysicalFeasibilityEngine:
             warnings=warnings,
             blocking_reasons=blocking_reasons,
             recommended_mode=recommended,
+            max_safe_ctx=max_safe_ctx,
         )
