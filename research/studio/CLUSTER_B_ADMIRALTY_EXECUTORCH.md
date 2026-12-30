@@ -16,4 +16,4 @@
 
 ## 3. ExecuTorch Backend Delegation
 - **AOT Pipeline**: `torch.export.export()` (Export IR, `<300` Core ATen ops) $\rightarrow$ `PTQ/QAT` $\rightarrow$ `to_edge_transform_and_lower(partitioner=[XnnpackPartitioner() | CoreMLPartitioner() | QnnPartitioner()])` $\rightarrow$ `.to_executorch()` (`.pte` FlatBuffer, `~50 KB` C++ runtime).
-- **Caveats**: `XNNPACK` duplicates tied embeddings; `Vulkan` group size `32` can thrash GPU cache on Pixel 9 Pro XL; `QNN` requires static `W4A16`.
+- **Caveats**: `XNNPACK` duplicates tied embeddings (`llama.cpp` is 1.1–2.3× faster on S25 single-query SDPA due to Core ATen `RMSNorm`/`RoPE` decomposition); `Vulkan` group size `32` can thrash GPU cache on Pixel 9 Pro XL; `QNN` requires static `W4A16` with 16-bit embeddings / 8-bit LM-head; `Arm Ethos-U85 / VGF` lowers Gated DeltaNet to TOSA.
