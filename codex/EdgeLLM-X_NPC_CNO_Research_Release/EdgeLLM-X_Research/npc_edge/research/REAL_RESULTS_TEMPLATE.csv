@@ -1,0 +1,1 @@
+run_id,checkpoint_sha256,seed,model,method,precision,graph,model_bytes,peak_system_ram_bytes,peak_process_rss_bytes,logical_reads_bytes,physical_reads_bytes,cold_ttft_ms,warm_ttft_ms,generated_tokens_per_sec,logit_error,perplexity,reasoning_accuracy,factual_accuracy,joules_per_token,ci_low,ci_high,status

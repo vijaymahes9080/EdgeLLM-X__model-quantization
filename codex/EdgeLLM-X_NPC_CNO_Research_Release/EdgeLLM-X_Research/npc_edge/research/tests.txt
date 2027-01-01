@@ -1,0 +1,18 @@
+test_bad_nan (test_npc.NPC.test_bad_nan) ... ok
+test_bad_perm (test_npc.NPC.test_bad_perm) ... ok
+test_bad_shape (test_npc.NPC.test_bad_shape) ... ok
+test_butterfly (test_npc.NPC.test_butterfly) ... ok
+test_calibration (test_npc.NPC.test_calibration) ... ok
+test_corrupt_payload (test_npc.NPC.test_corrupt_payload) ... ok
+test_dense_negative (test_npc.NPC.test_dense_negative) ... ok
+test_kron_rectangular (test_npc.NPC.test_kron_rectangular) ... ok
+test_lowrank (test_npc.NPC.test_lowrank) ... ok
+test_monarch (test_npc.NPC.test_monarch) ... ok
+test_pad_slice (test_npc.NPC.test_pad_slice) ... ok
+test_roundtrip (test_npc.NPC.test_roundtrip) ... ok
+test_search (test_npc.NPC.test_search) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.193s
+
+OK

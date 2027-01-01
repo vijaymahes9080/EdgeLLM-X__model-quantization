@@ -1,0 +1,20 @@
+usage: run_real_model.py [-h] --checkpoint CHECKPOINT --calibration
+                         CALIBRATION --selection SELECTION --test TEST
+                         --output OUTPUT [--layer LAYER]
+                         [--role {q_proj,k_proj,v_proj,o_proj,up_proj,gate_proj,down_proj}]
+                         --budget BUDGET [--seed SEED] [--max-dim MAX_DIM]
+
+Opt-in local offline single-projection conversion. Never downloads weights.
+
+options:
+  -h, --help            show this help message and exit
+  --checkpoint CHECKPOINT
+  --calibration CALIBRATION
+  --selection SELECTION
+  --test TEST
+  --output OUTPUT
+  --layer LAYER
+  --role {q_proj,k_proj,v_proj,o_proj,up_proj,gate_proj,down_proj}
+  --budget BUDGET
+  --seed SEED
+  --max-dim MAX_DIM

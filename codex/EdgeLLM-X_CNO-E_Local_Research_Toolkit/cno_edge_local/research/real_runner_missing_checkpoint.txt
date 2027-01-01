@@ -1,0 +1,9 @@
+usage: run_real_model.py [-h] --checkpoint CHECKPOINT --calibration
+                         CALIBRATION --heldout HELDOUT --output OUTPUT
+                         [--layers LAYERS]
+                         [--role {q_proj,k_proj,v_proj,o_proj,gate_proj,up_proj,down_proj}]
+                         [--rank RANK] [--entries ENTRIES] [--seq-len SEQ_LEN]
+                         [--samples SAMPLES] [--activation-cap ACTIVATION_CAP]
+                         [--seed SEED] [--threads THREADS]
+                         [--generate-tokens GENERATE_TOKENS]
+run_real_model.py: error: Expected local Hugging Face safetensors checkpoint directory

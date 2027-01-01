@@ -1,0 +1,14 @@
+{
+  "label": "THEORETICAL_UNTESTED",
+  "dense_parameters": 32763876352,
+  "dense_bf16_bytes": 65527752704,
+  "shared_factors": 134217728,
+  "layer_programs": 458752,
+  "embedding_factors": 160956416,
+  "nonfactorized_parameters": 1119232,
+  "model_payload_fp16_bytes": 593504256,
+  "kv_fp16_bytes": 134217728,
+  "metadata_bytes": null,
+  "projection_macs_per_token": 8589934592,
+  "output_projection_macs": 80478208
+}

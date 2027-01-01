@@ -1,0 +1,29 @@
+usage: run_real_model.py [-h] --checkpoint CHECKPOINT --calibration
+                         CALIBRATION --heldout HELDOUT --output OUTPUT
+                         [--layers LAYERS]
+                         [--role {q_proj,k_proj,v_proj,o_proj,gate_proj,up_proj,down_proj}]
+                         [--rank RANK] [--entries ENTRIES] [--seq-len SEQ_LEN]
+                         [--samples SAMPLES] [--activation-cap ACTIVATION_CAP]
+                         [--seed SEED] [--threads THREADS]
+                         [--generate-tokens GENERATE_TOKENS]
+
+Offline selected-layer teacher experiment. Requires local HF checkpoint. This
+is a conversion-machine experiment, not whole-model compact deployment. No
+network, no remote model code, no package installation, no repository changes.
+
+options:
+  -h, --help            show this help message and exit
+  --checkpoint CHECKPOINT
+  --calibration CALIBRATION
+  --heldout HELDOUT
+  --output OUTPUT
+  --layers LAYERS
+  --role {q_proj,k_proj,v_proj,o_proj,gate_proj,up_proj,down_proj}
+  --rank RANK
+  --entries ENTRIES
+  --seq-len SEQ_LEN
+  --samples SAMPLES
+  --activation-cap ACTIVATION_CAP
+  --seed SEED
+  --threads THREADS
+  --generate-tokens GENERATE_TOKENS

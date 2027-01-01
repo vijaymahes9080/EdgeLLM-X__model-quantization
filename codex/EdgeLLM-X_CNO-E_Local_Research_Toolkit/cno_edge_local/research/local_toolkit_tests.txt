@@ -1,0 +1,22 @@
+test_budget (test_cno.Tests.test_budget) ... ok
+test_diagonal (test_cno.Tests.test_diagonal) ... ok
+test_fit_independent_full_rank (test_cno.Tests.test_fit_independent_full_rank) ... ok
+test_fit_structured (test_cno.Tests.test_fit_structured) ... ok
+test_inventory (test_cno.Tests.test_inventory) ... ok
+test_malformed (test_cno.Tests.test_malformed) ... ok
+test_no_dense_path (test_cno.Tests.test_no_dense_path) ... ok
+test_runtime_inputs (test_cno.Tests.test_runtime_inputs) ... ok
+test_serialization (test_cno.Tests.test_serialization) ... ok
+test_similarity_identical (test_cno.Tests.test_similarity_identical) ... ok
+test_sparse_duplicate (test_cno.Tests.test_sparse_duplicate) ... ok
+test_sparse_fit (test_cno.Tests.test_sparse_fit) ... ok
+test_baseline_cap (test_scalable.ScalableTests.test_baseline_cap) ... ok
+test_complete_sparse_core (test_scalable.ScalableTests.test_complete_sparse_core) ... ok
+test_invalid (test_scalable.ScalableTests.test_invalid) ... ok
+test_one_sided (test_scalable.ScalableTests.test_one_sided) ... ok
+test_orthogonality (test_scalable.ScalableTests.test_orthogonality) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.239s
+
+OK

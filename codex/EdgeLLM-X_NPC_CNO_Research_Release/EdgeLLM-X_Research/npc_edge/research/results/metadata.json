@@ -1,0 +1,14 @@
+{
+  "classification": "SYNTHETIC COMPONENT ONLY",
+  "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+  "numpy": "2.3.5",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "seeds": [
+    7,
+    19,
+    43
+  ],
+  "rows": 36,
+  "selection_rule": "min selection error under actual packed byte cap; tie bytes",
+  "latency": "median of 15 single-vector warm reference calls"
+}
