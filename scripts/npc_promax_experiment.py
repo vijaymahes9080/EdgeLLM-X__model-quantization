@@ -91,12 +91,14 @@ def independent_svd_error(u: np.ndarray, v: np.ndarray, W: np.ndarray, X: np.nda
 
 def direct_share_fit(weights: list[np.ndarray], activations: list[np.ndarray]) -> np.ndarray:
     """Direct cross-layer weight sharing: weighted mean projection."""
-    W_stack = np.stack(weights)
-    X_stack = np.stack(activations)
-    C = np.mean(X_stack @ X_stack.transpose(0, 2, 1), axis=0)
-    W_sum = np.sum(W_stack @ C, axis=0)
-    C_sum = np.sum(C, axis=0)
-    shared = (W_sum @ np.linalg.pinv(C_sum)).astype(np.float32)
+    W_stack = np.stack(weights)  # (L, m, n)
+    # Compute per-layer covariance and average (robust to shape differences)
+    C_list = []
+    for X in activations:
+        C_list.append(X @ X.T / max(X.shape[1], 1))
+    C = np.mean(np.stack(C_list), axis=0)  # (n, n)
+    W_sum = np.sum(W_stack @ C[None, :, :], axis=0)  # (m, n)
+    shared = (W_sum @ np.linalg.pinv(C)).astype(np.float32)
     return shared
 
 
