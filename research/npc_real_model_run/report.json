@@ -1,0 +1,353 @@
+{
+  "status": "COMPONENT_EVALUATED",
+  "classification": "REAL_SELECTED_PROJECTION_NOT_COMPACT_DEPLOYMENT",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+  "physical_ram_bytes": 16474509312,
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "torch": "2.14.1+cpu",
+  "transformers": "5.27.1",
+  "numpy": "2.5.4",
+  "checkpoint_files": {
+    "config.json": {
+      "bytes": 659,
+      "sha256": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45"
+    },
+    "merges.txt": {
+      "bytes": 1671839,
+      "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"
+    },
+    "model.safetensors": {
+      "bytes": 988097824,
+      "sha256": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe"
+    },
+    "tokenizer.json": {
+      "bytes": 7031645,
+      "sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+    },
+    "tokenizer_config.json": {
+      "bytes": 7305,
+      "sha256": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583"
+    },
+    "vocab.json": {
+      "bytes": 2776833,
+      "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    }
+  },
+  "matrix_family": {
+    "role": "k_proj",
+    "layer_indices": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "shape": [
+      128,
+      896
+    ],
+    "calibration_vectors": [
+      71,
+      71,
+      71,
+      71
+    ]
+  },
+  "hardware": {
+    "cpu_vendor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "cpu_model": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "logical_cores": 16,
+    "ram_total_gb": 15.343082427978516,
+    "ram_available_gb": 1.0086593627929688,
+    "simd_width_bytes": 32,
+    "mem_bandwidth_gb_s": 50.0
+  },
+  "dense_family_bytes": 1835008,
+  "teacher_perplexity": 11.633689704671022,
+  "npc_candidates": {
+    "layer_0": [
+      {
+        "name": "block_g2",
+        "weights_bytes": 12,
+        "activation_error": 2133.59130859375,
+        "latency_us": 22.6,
+        "workspace_bytes": 229376,
+        "fit_seconds": 0.11777289999918139
+      },
+      {
+        "name": "block_g4",
+        "weights_bytes": 12,
+        "activation_error": 10.370170593261719,
+        "latency_us": 28.6,
+        "workspace_bytes": 114688,
+        "fit_seconds": 0.10058769999977812
+      },
+      {
+        "name": "block_g8",
+        "weights_bytes": 12,
+        "activation_error": 1.238776445388794,
+        "latency_us": 42.95,
+        "workspace_bytes": 57344,
+        "fit_seconds": 0.1288139999996929
+      },
+      {
+        "name": "block_g16",
+        "weights_bytes": 12,
+        "activation_error": 0.9118277430534363,
+        "latency_us": 198.3,
+        "workspace_bytes": 28672,
+        "fit_seconds": 0.0060703000008288654
+      },
+      {
+        "name": "kron_g2",
+        "weights_bytes": 114712,
+        "activation_error": 0.45307114720344543,
+        "latency_us": 37.4,
+        "workspace_bytes": 114704,
+        "fit_seconds": 0.039992899999560905
+      },
+      {
+        "name": "kron_g4",
+        "weights_bytes": 28744,
+        "activation_error": 0.8090009093284607,
+        "latency_us": 38.85,
+        "workspace_bytes": 28736,
+        "fit_seconds": 0.012416399999892747
+      }
+    ],
+    "layer_1": [
+      {
+        "name": "block_g2",
+        "weights_bytes": 12,
+        "activation_error": 279.6435241699219,
+        "latency_us": 18.8,
+        "workspace_bytes": 229376,
+        "fit_seconds": 0.1341229999998177
+      },
+      {
+        "name": "block_g4",
+        "weights_bytes": 12,
+        "activation_error": 10051.1572265625,
+        "latency_us": 30.35,
+        "workspace_bytes": 114688,
+        "fit_seconds": 0.09799479999946925
+      },
+      {
+        "name": "block_g8",
+        "weights_bytes": 12,
+        "activation_error": 167.65011596679688,
+        "latency_us": 43.4,
+        "workspace_bytes": 57344,
+        "fit_seconds": 0.07228500000019267
+      },
+      {
+        "name": "block_g16",
+        "weights_bytes": 12,
+        "activation_error": 4.163048267364502,
+        "latency_us": 79.5,
+        "workspace_bytes": 28672,
+        "fit_seconds": 0.003910599999471742
+      },
+      {
+        "name": "kron_g2",
+        "weights_bytes": 114712,
+        "activation_error": 0.6000784039497375,
+        "latency_us": 33.7,
+        "workspace_bytes": 114704,
+        "fit_seconds": 0.010255099999994854
+      },
+      {
+        "name": "kron_g4",
+        "weights_bytes": 28744,
+        "activation_error": 0.8943134546279907,
+        "latency_us": 22.2,
+        "workspace_bytes": 28736,
+        "fit_seconds": 0.012864299999819195
+      }
+    ],
+    "layer_2": [
+      {
+        "name": "block_g2",
+        "weights_bytes": 12,
+        "activation_error": 399.72265625,
+        "latency_us": 19.4,
+        "workspace_bytes": 229376,
+        "fit_seconds": 0.16456920000018727
+      },
+      {
+        "name": "block_g4",
+        "weights_bytes": 12,
+        "activation_error": 179.63441467285156,
+        "latency_us": 25.1,
+        "workspace_bytes": 114688,
+        "fit_seconds": 0.10884509999959846
+      },
+      {
+        "name": "block_g8",
+        "weights_bytes": 12,
+        "activation_error": 105.24302673339844,
+        "latency_us": 72.0,
+        "workspace_bytes": 57344,
+        "fit_seconds": 0.07652989999951387
+      },
+      {
+        "name": "block_g16",
+        "weights_bytes": 12,
+        "activation_error": 2.7996034622192383,
+        "latency_us": 89.6,
+        "workspace_bytes": 28672,
+        "fit_seconds": 0.0055266999997911626
+      },
+      {
+        "name": "kron_g2",
+        "weights_bytes": 114712,
+        "activation_error": 0.623502254486084,
+        "latency_us": 54.2,
+        "workspace_bytes": 114704,
+        "fit_seconds": 0.010368199999902572
+      },
+      {
+        "name": "kron_g4",
+        "weights_bytes": 28744,
+        "activation_error": 0.880963921546936,
+        "latency_us": 35.75,
+        "workspace_bytes": 28736,
+        "fit_seconds": 0.014353300000038871
+      }
+    ],
+    "layer_3": [
+      {
+        "name": "block_g2",
+        "weights_bytes": 12,
+        "activation_error": 641.4899291992188,
+        "latency_us": 22.4,
+        "workspace_bytes": 229376,
+        "fit_seconds": 0.0887044999999489
+      },
+      {
+        "name": "block_g4",
+        "weights_bytes": 12,
+        "activation_error": 685.2816772460938,
+        "latency_us": 26.05,
+        "workspace_bytes": 114688,
+        "fit_seconds": 0.07587769999918237
+      },
+      {
+        "name": "block_g8",
+        "weights_bytes": 12,
+        "activation_error": 8.562712669372559,
+        "latency_us": 84.65,
+        "workspace_bytes": 57344,
+        "fit_seconds": 0.062034200000198325
+      },
+      {
+        "name": "block_g16",
+        "weights_bytes": 12,
+        "activation_error": 36.35661315917969,
+        "latency_us": 79.19999999999999,
+        "workspace_bytes": 28672,
+        "fit_seconds": 0.004943200000525394
+      },
+      {
+        "name": "kron_g2",
+        "weights_bytes": 114712,
+        "activation_error": 0.7568628787994385,
+        "latency_us": 37.95,
+        "workspace_bytes": 114704,
+        "fit_seconds": 0.008302399999593035
+      },
+      {
+        "name": "kron_g4",
+        "weights_bytes": 28744,
+        "activation_error": 0.9316916465759277,
+        "latency_us": 26.7,
+        "workspace_bytes": 28736,
+        "fit_seconds": 0.012994699999580916
+      }
+    ]
+  },
+  "allocations": {
+    "layer_0_k_proj": {
+      "name": "kron_g2",
+      "weights_bytes": 114712,
+      "activation_error": 0.45307114720344543,
+      "latency_us": 37.4,
+      "workspace_bytes": 114704,
+      "fit_seconds": 0.039992899999560905
+    },
+    "layer_1_k_proj": {
+      "name": "kron_g2",
+      "weights_bytes": 114712,
+      "activation_error": 0.6000784039497375,
+      "latency_us": 33.7,
+      "workspace_bytes": 114704,
+      "fit_seconds": 0.010255099999994854
+    },
+    "layer_2_k_proj": {
+      "name": "kron_g2",
+      "weights_bytes": 114712,
+      "activation_error": 0.623502254486084,
+      "latency_us": 54.2,
+      "workspace_bytes": 114704,
+      "fit_seconds": 0.010368199999902572
+    },
+    "layer_3_k_proj": {
+      "name": "kron_g2",
+      "weights_bytes": 114712,
+      "activation_error": 0.7568628787994385,
+      "latency_us": 37.95,
+      "workspace_bytes": 114704,
+      "fit_seconds": 0.008302399999593035
+    }
+  },
+  "total_allocated_bytes": 458848,
+  "budget_bytes": 1835008,
+  "within_budget": true,
+  "results": {
+    "layer_0_k_proj": {
+      "candidate": "kron_g2",
+      "weights_bytes": 114712,
+      "activation_error": 0.45307114720344543,
+      "latency_us": 31.75,
+      "kl_per_token": 0.2766320364815848,
+      "argmax_agreement": 0.8428571428571429,
+      "evaluation_tokens": 70
+    },
+    "layer_1_k_proj": {
+      "candidate": "kron_g2",
+      "weights_bytes": 114712,
+      "activation_error": 0.6000784039497375,
+      "latency_us": 45.849999999999994,
+      "kl_per_token": 0.007300240652901786,
+      "argmax_agreement": 0.9714285714285714,
+      "evaluation_tokens": 70
+    },
+    "layer_2_k_proj": {
+      "candidate": "kron_g2",
+      "weights_bytes": 114712,
+      "activation_error": 0.623502254486084,
+      "latency_us": 31.15,
+      "kl_per_token": 0.021938650948660713,
+      "argmax_agreement": 0.9,
+      "evaluation_tokens": 70
+    },
+    "layer_3_k_proj": {
+      "candidate": "kron_g2",
+      "weights_bytes": 114712,
+      "activation_error": 0.7568628787994385,
+      "latency_us": 33.099999999999994,
+      "kl_per_token": 0.030755615234375,
+      "argmax_agreement": 0.9571428571428572,
+      "evaluation_tokens": 70
+    }
+  },
+  "omitted": [
+    "whole-model conversion",
+    "conventional quantization",
+    "published dictionary baseline reproduction",
+    "reasoning benchmark",
+    "knowledge benchmark",
+    "energy",
+    "physical 2GB deployment"
+  ]
+}
