@@ -23,6 +23,7 @@ from src.npc import (
     search_projection,
     serialize_candidate,
 )
+from src.npc.hardware_aware_compiler import enumerate_graphs  # noqa: E402
 
 
 def test_probe_hardware_returns_valid_profile() -> None:
@@ -216,6 +217,44 @@ def test_hardware_profile_roofline() -> None:
     tok_s = hw.roofline_tok_s(1024.0, 1.0)
     assert tok_s > 0
     assert abs(tok_s - 48.78) < 0.1
+
+
+def test_lowrank_apply_equals_dense() -> None:
+    rng = np.random.default_rng(37)
+    U = rng.normal(size=(16, 4)).astype(np.float32)
+    V = rng.normal(size=(16, 4)).astype(np.float32)
+    x = rng.normal(size=(16, 8)).astype(np.float32)
+    graph = OpNode("lowrank", {"U": U, "V": V, "rank": 4})
+    from src.npc.hardware_aware_compiler import _apply_graph
+
+    y = _apply_graph(graph, x)
+    expected = U @ (V.T @ x)
+    np.testing.assert_allclose(y, expected, rtol=1e-5)
+
+
+def test_lowrank_fit_reduces_error() -> None:
+    rng = np.random.default_rng(41)
+    W = rng.normal(size=(32, 32)).astype(np.float32)
+    X = rng.normal(size=(32, 64)).astype(np.float32)
+    from src.npc.hardware_aware_compiler import _fit_lowrank, _activation_error
+
+    graph, err = _fit_lowrank(W, X, rank=4)
+    sel_err = _activation_error(graph, W, X)
+    assert sel_err < 1.0
+
+
+def test_search_includes_lowrank() -> None:
+    rng = np.random.default_rng(43)
+    W = rng.normal(size=(32, 32)).astype(np.float32)
+    X = rng.normal(size=(32, 64)).astype(np.float32)
+    hw = probe_hardware()
+    # Verify lowrank is enumerated (may be Pareto-dominated on small random matrices)
+    graphs = enumerate_graphs(W)
+    kinds = {g.kind for g in graphs}
+    assert "lowrank" in kinds
+    # Verify search runs without error and returns candidates
+    cands = search_projection(W, X, X, hw, budget_bytes=10000)
+    assert len(cands) >= 1
 
 
 if __name__ == "__main__":

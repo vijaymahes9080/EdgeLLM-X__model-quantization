@@ -165,6 +165,9 @@ class OpNode:
             n = self.params.get("n", in_dim)
             stages = int(math.log2(n)) if n > 0 else 0
             return stages * 2 * n * hw.single_thread_latency_us * 0.3
+        if self.kind == "lowrank":
+            r = self.params.get("rank", 1)
+            return r * in_dim * hw.single_thread_latency_us * 0.8
         if self.kind == "seq":
             return sum(c.estimate_latency_us(in_dim, hw) for c in self.children)
         if self.kind == "add":
@@ -211,6 +214,10 @@ def _apply_graph(graph: OpNode, x: np.ndarray) -> np.ndarray:
         z2 = z.reshape(z.shape[0], z.shape[1], s, 2)
         out = np.matmul(a, z2.transpose(0, 1, 3, 2))  # (g, batch, s, 2)
         return out.transpose(0, 1, 3, 2).reshape(n_out, batch)
+    if graph.kind == "lowrank":
+        U = graph.params["U"]  # (m, r)
+        V = graph.params["V"]  # (n, r)
+        return U @ (V.T @ x)
 
 
 def _fit_diag(W: np.ndarray, X: np.ndarray) -> tuple[OpNode, float]:
@@ -265,6 +272,36 @@ def _fit_kron(W: np.ndarray, X: np.ndarray, groups: int, rank: int) -> tuple[OpN
     return graph, err
 
 
+def _fit_lowrank(W: np.ndarray, X: np.ndarray, rank: int) -> tuple[OpNode, float]:
+    """Activation-aware low-rank fit using whitened SVD.
+
+    Fits W ≈ U_r V_r^T where the SVD is taken on W @ C^{1/2} to weight by
+    activation covariance C = X X^T / N. This matches the independent SVD
+    baseline but with activation awareness.
+    """
+    m, n = W.shape
+    r = min(rank, m, n)
+    # Activation covariance
+    C = X @ X.T / max(X.shape[1], 1)
+    # Whitened matrix: W @ C^{1/2}
+    # Use eigen decomposition of C for the square root
+    eigvals, eigvecs = np.linalg.eigh(C)
+    sqrt_C = (eigvecs * np.sqrt(np.maximum(eigvals, 1e-12))) @ eigvecs.T
+    W_white = W @ sqrt_C
+    # SVD on whitened matrix
+    U, S, Vt = np.linalg.svd(W_white, full_matrices=False)
+    Ur = U[:, :r] * np.sqrt(S[:r])  # (m, r)
+    Vt_r = Vt[:r]  # (r, n)
+    # V = C^{-1/2} @ Vt_r^T to undo whitening: (n,n) @ (n,r) = (n,r)
+    inv_sqrt_C = (eigvecs / np.sqrt(np.maximum(eigvals, 1e-12))) @ eigvecs.T
+    V_r = (inv_sqrt_C @ Vt_r.T).astype(np.float32)  # (n, r)
+    graph = OpNode("lowrank", {"U": Ur.astype(np.float32), "V": V_r, "rank": r})
+    pred = _apply_graph(graph, X)
+    actual = W @ X
+    err = float(np.sum((pred - actual) ** 2) / max(float(np.sum(actual * actual)), 1e-12))
+    return graph, err
+
+
 def _fit_butterfly(W: np.ndarray, X: np.ndarray, s: int) -> tuple[OpNode, float]:
     n = W.shape[0]
     if n != W.shape[1] or (n & (n - 1)) != 0:
@@ -298,6 +335,8 @@ def _fit_graph(graph: OpNode, W: np.ndarray, X: np.ndarray) -> tuple[OpNode, flo
         fitted, err = _fit_block(W, X, graph.params["groups"])
     elif graph.kind == "kron":
         fitted, err = _fit_kron(W, X, graph.params["groups"], graph.params["rank"])
+    elif graph.kind == "lowrank":
+        fitted, err = _fit_lowrank(W, X, graph.params["rank"])
     elif graph.kind == "butterfly":
         fitted, err = _fit_butterfly(W, X, graph.params["s"])
     elif graph.kind == "seq":
@@ -350,6 +389,8 @@ def _measure_workspace(graph: OpNode, in_dim: int) -> int:
             total += node.params["A"].nbytes
         elif node.kind == "diag":
             total += node.params["scale"].nbytes
+        elif node.kind == "lowrank":
+            total += node.params["U"].nbytes + node.params["V"].nbytes
         for c in node.children:
             walk(c)
 
@@ -451,6 +492,11 @@ def enumerate_graphs(W: np.ndarray) -> list[OpNode]:
                 ],
             )
         )
+
+    # 7. Low-rank (activation-aware whitened SVD)
+    for r in (2, 4, 8):
+        if r <= min(m, n):
+            graphs.append(OpNode("lowrank", {"rank": r, "u": np.zeros((m, r), np.float32), "v": np.zeros((n, r), np.float32)}))
 
     return graphs
 

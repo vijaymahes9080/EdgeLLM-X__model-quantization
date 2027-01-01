@@ -1,13 +1,66 @@
+# Python bytecode & packaging
 __pycache__/
 *.py[cod]
 *$py.class
-.pytest_cache/
+*.so
+.Python
 *.egg-info/
+.eggs/
 dist/
 build/
+wheels/
+
+# Virtual environments & secrets
 .venv/
 venv/
+env/
+ENV/
+.env
+.env.*
+!.env.example
+
+# Testing, coverage, linting & typing
+.pytest_cache/
 .coverage
+.coverage.*
+coverage.xml
 htmlcov/
+.tox/
+.nox/
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter notebooks
+.ipynb_checkpoints/
+
+# Research papers & local LLM models / weights / caches
 research/papers/*.pdf
 models/
+*.gguf
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.bin
+.cache/
+hf_cache/
+huggingface/
+
+# Logs & temporary files
+*.log
+*.tmp
+*.bak
+*.swp
+
+# IDEs & editors
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+Desktop.ini
+ehthumbs.db
