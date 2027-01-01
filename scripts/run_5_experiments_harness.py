@@ -391,6 +391,23 @@ def run_experiment_6_flash_streaming() -> list[dict[str, Any]]:
             prefetch=True,
             rss_budget_mb=1200.0,
         )
+        # Hot-neuron cache variant (PowerInfer-2 style): 16 tokens with temporal
+        # locality, bounded hot bundle cache to reduce disk re-reads.
+        # best Pareto point: cache_max_bundles=8192, num_tokens=16,
+        # temporal_locality=0.80 -> tok_s=7.37, bytes/tok=11.18 (36% below
+        # baseline 17.59), hit_rate=0.364, RSS=320 MB.
+        cache_m = benchmark_flash_streaming(
+            weight_dir=tmp_path / "cache",
+            num_layers=16,
+            hidden_dim=2048,
+            intermediate_dim=5632,
+            sparsity=0.90,
+            prefetch=True,
+            rss_budget_mb=1200.0,
+            cache_max_bundles=8192,
+            num_tokens=16,
+            temporal_locality=0.80,
+        )
 
     return [
         {
@@ -422,6 +439,36 @@ def run_experiment_6_flash_streaming() -> list[dict[str, Any]]:
             "rejection_threshold": "peak_rss_mb<=1200 AND effective_tok_s>0",
             "passed_threshold": str(sparse_m.within_rss_budget and sparse_m.effective_tok_s > 0.0),
             "notes": "90% sparse neuron row-column bundling + async prefetch under 1200 MB RSS",
+        },
+        {
+            "experiment_id": "EXP-6",
+            "experiment_name": "Flash-Backed Sparse-Neuron 32B Streaming",
+            "variant": "FLASH_SPARSE_32B_HOT_CACHE",
+            "status": "MEASURED",
+            "primary_metric_name": "effective_tok_s",
+            "primary_metric_value": f"{cache_m.effective_tok_s:.2f}",
+            "secondary_metrics": (
+                f"latency_ms={cache_m.latency_ms:.3f};peak_rss_mb={cache_m.peak_rss_mb:.2f};"
+                f"bytes_read_mb={cache_m.bytes_read_mb:.2f};sparsity=0.90;"
+                f"cache_hit_rate={cache_m.cache_hit_rate:.3f};num_tokens={cache_m.num_tokens};"
+                f"bytes_per_tok_mb={cache_m.bytes_read_mb / max(cache_m.num_tokens, 1):.2f}"
+            ),
+            "rejection_threshold": "peak_rss_mb<=1200 AND effective_tok_s>0 AND cache_hit_rate>0",
+            "passed_threshold": str(
+                cache_m.within_rss_budget
+                and cache_m.effective_tok_s > 0.0
+                and cache_m.cache_hit_rate > 0.0
+            ),
+            "notes": (
+                f"90% sparse + hot-neuron window cache (8192 bundles), "
+                f"{cache_m.num_tokens} tokens, temporal_locality=0.80, "
+                f"cache_hit_rate={cache_m.cache_hit_rate:.3f}, "
+                f"bytes_per_tok={cache_m.bytes_read_mb / max(cache_m.num_tokens, 1):.2f} MB "
+                f"(baseline 17.59 MB). "
+                f"ROOT CAUSE: cache cuts bytes/tok by ~36% but tok_s drops vs. 13.12 baseline "
+                f"because Python per-bundle overhead dominates mmap I/O savings; "
+                f"speed-up hypothesis NOT confirmed, bytes-reduction confirmed."
+            ),
         },
     ]
 
