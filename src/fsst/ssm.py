@@ -47,6 +47,23 @@ def _unpack_module_bytes(data: bytes) -> tuple[dict[str, Any], dict[str, torch.T
     return config, tensors
 
 
+def _infer_tensor_dtype(tensors: dict[str, torch.Tensor]) -> torch.dtype | None:
+    """Infer floating-point parameter dtype from serialized tensors."""
+    for tensor in tensors.values():
+        if tensor.is_floating_point():
+            return tensor.dtype
+    return None
+
+
+def _strict_unit_bounds(dtype: torch.dtype, a_min: float, a_max: float) -> tuple[float, float]:
+    """Clamp ``(a_min, a_max)`` to values strictly inside ``(0, 1)`` for ``dtype``."""
+    one = torch.tensor(1.0, dtype=dtype)
+    zero = torch.tensor(0.0, dtype=dtype)
+    max_lt_one = float(torch.nextafter(one, zero).item())
+    min_gt_zero = float(torch.finfo(dtype).tiny)
+    return max(a_min, min_gt_zero), min(a_max, max_lt_one)
+
+
 def _validate_finite(tensor: torch.Tensor, name: str) -> None:
     if not torch.isfinite(tensor).all():
         raise ValueError(f"Non-finite values (NaN/Inf) detected in {name}.")
@@ -258,11 +275,13 @@ class SelectiveSSMTransplant(nn.Module):
             dim=-1,
         )
         dt = F.softplus(self.dt_proj(dt_raw)).clamp(min=1e-5, max=self.dt_max)
-        # Compute decay in float32 for numerical stability, then cast back.
+        # Compute decay in float32 for numerical stability, then clamp within
+        # strict representable (0, 1) bounds for u.dtype before casting back.
         work_dtype = torch.float32 if u.dtype in (torch.float16, torch.bfloat16) else u.dtype
         neg_a = -torch.exp(self.A_log.to(work_dtype).clamp(max=10.0))
         a = torch.exp(dt.to(work_dtype).unsqueeze(-1) * neg_a)
-        a = a.clamp(min=self.a_min, max=self.a_max).to(u.dtype)
+        eff_min, eff_max = _strict_unit_bounds(u.dtype, self.a_min, self.a_max)
+        a = a.clamp(min=eff_min, max=eff_max).to(u.dtype)
         b = dt.unsqueeze(-1) * b_raw.unsqueeze(-2)
         return a, b, c_raw
 
@@ -446,9 +465,10 @@ class SelectiveSSMTransplant(nn.Module):
             dt_max=config["dt_max"],
             bias=config["bias"],
         )
+        target_dtype = _infer_tensor_dtype(tensors) if dtype is None else dtype
+        if device is not None or target_dtype is not None:
+            model = model.to(device=device, dtype=target_dtype)
         model.load_state_dict(tensors, strict=True)
-        if device is not None or dtype is not None:
-            model = model.to(device=device, dtype=dtype)
         return model
 
 
@@ -685,7 +705,8 @@ class LinearAttentionBaseline(nn.Module):
             eps=config["eps"],
             bias=config["bias"],
         )
+        target_dtype = _infer_tensor_dtype(tensors) if dtype is None else dtype
+        if device is not None or target_dtype is not None:
+            model = model.to(device=device, dtype=target_dtype)
         model.load_state_dict(tensors, strict=True)
-        if device is not None or dtype is not None:
-            model = model.to(device=device, dtype=dtype)
         return model

@@ -27,7 +27,7 @@ import psutil
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers import AutoModelForCausalLM, AutoTokenizer, DynamicCache
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
@@ -348,6 +348,56 @@ def measure_dense_attn_latency_ms(
     return 1000.0 * (t1 - t0) / steps
 
 
+@torch.no_grad()
+def measure_dense_attn_kv_decode_ms(
+    attn_module: nn.Module,
+    model: nn.Module,
+    d_model: int,
+    context_len: int = 64,
+    steps: int = 32,
+) -> float:
+    """Measure KV-cached single-token dense Qwen2 attention decode latency in ms/tok."""
+    x_prefill = torch.randn(1, context_len, d_model, dtype=torch.float32)
+    pos_prefill = torch.arange(context_len, dtype=torch.long).unsqueeze(0)
+    cos_p, sin_p = model.model.rotary_emb(x_prefill, pos_prefill)
+    cache = DynamicCache()
+    _ = attn_module(
+        hidden_states=x_prefill,
+        position_embeddings=(cos_p, sin_p),
+        attention_mask=None,
+        cache=cache,
+        cache_position=torch.arange(context_len, dtype=torch.long),
+    )
+
+    x_tok = torch.randn(1, 1, d_model, dtype=torch.float32)
+    # Warmup
+    for k in range(4):
+        pos_w = torch.tensor([[context_len + k]], dtype=torch.long)
+        cos_w, sin_w = model.model.rotary_emb(x_tok, pos_w)
+        _ = attn_module(
+            hidden_states=x_tok,
+            position_embeddings=(cos_w, sin_w),
+            attention_mask=None,
+            cache=cache,
+            cache_position=torch.tensor([context_len + k], dtype=torch.long),
+        )
+
+    pos_base = context_len + 4
+    t0 = time.perf_counter()
+    for k in range(steps):
+        pos_t = torch.tensor([[pos_base + k]], dtype=torch.long)
+        cos_t, sin_t = model.model.rotary_emb(x_tok, pos_t)
+        _ = attn_module(
+            hidden_states=x_tok,
+            position_embeddings=(cos_t, sin_t),
+            attention_mask=None,
+            cache=cache,
+            cache_position=torch.tensor([pos_base + k], dtype=torch.long),
+        )
+    t1 = time.perf_counter()
+    return 1000.0 * (t1 - t0) / steps
+
+
 def train_and_eval_one(
     *,
     method: str,
@@ -575,7 +625,7 @@ def write_markdown_report(report: dict[str, Any]) -> None:
             f"| B0 (dense teacher) | `{b0['layer_params']:,}` | `{b0['layer_fp32_param_bytes']:,}` "
             f"| `{kv_256:,}` (`1.00x`) | `0.00000` | `0.00000` | `0.00000` "
             f"| `{b0['val_ppl']:.2f}` (`+0.00%`) | `0.0000` | `{b0['assoc_recall_acc_pct']:.1f}%` "
-            f"| `{b0['rss_mb']:.1f}` | `{b0['dense_attn_ms_at_t64']:.3f}` (@T=64) |"
+            f"| `{b0['rss_mb']:.1f}` | `{b0['dense_attn_kv_ms_at_t64']:.3f}` (@T=64) / `{b0['dense_attn_kv_ms_at_t256']:.3f}` (@T=256) |"
         ),
         fmt_row("B3 (linear attn)", "B3"),
         fmt_row("B5 (`L_output` only)", "B5"),
@@ -663,9 +713,15 @@ def main() -> None:
     dense_attn = model.model.layers[TARGET_LAYER].self_attn
     layer_params = sum(p.numel() for p in dense_attn.parameters())
     dense_attn_ms = measure_dense_attn_latency_ms(dense_attn, model, d_model=d_model, context_len=64)
+    dense_attn_kv_t64_ms = measure_dense_attn_kv_decode_ms(dense_attn, model, d_model=d_model, context_len=64)
+    dense_attn_kv_t256_ms = measure_dense_attn_kv_decode_ms(dense_attn, model, d_model=d_model, context_len=256)
     b0_rss_mb = proc.memory_info().rss / (1024 * 1024)
 
-    print(f"[fsst-gate0] B0 PPL={base_ppl:.2f}, AssocRecall={base_ar_acc:.1f}%, dense_attn={dense_attn_ms:.3f} ms")
+    print(
+        f"[fsst-gate0] B0 PPL={base_ppl:.2f}, AssocRecall={base_ar_acc:.1f}%, "
+        f"dense_prefill@64={dense_attn_ms:.3f} ms, dense_kv@64={dense_attn_kv_t64_ms:.3f} ms/tok, "
+        f"dense_kv@256={dense_attn_kv_t256_ms:.3f} ms/tok"
+    )
 
     # Layer sensitivity profiling
     print(f"[fsst-gate0] Profiling sensitivity across layers {SENSITIVITY_LAYERS}...")
@@ -794,7 +850,7 @@ def main() -> None:
     )
 
     ssm_ms = b5["decode_ms_per_tok_mean"]
-    gate_d_status = "PASS" if ssm_ms <= dense_attn_ms else "FAIL"
+    gate_d_status = "PASS" if ssm_ms <= dense_attn_kv_t256_ms else "FAIL"
 
     if gate_a_status.startswith("PASS") and gate_c_status.startswith("PASS"):
         verdict = "GO (PROCEED TO STAGE 1 MULTI-LAYER & LARGER CORPUS)"
@@ -863,6 +919,8 @@ def main() -> None:
             "assoc_recall_prob": base_ar_prob,
             "rss_mb": b0_rss_mb,
             "dense_attn_ms_at_t64": dense_attn_ms,
+            "dense_attn_kv_ms_at_t64": dense_attn_kv_t64_ms,
+            "dense_attn_kv_ms_at_t256": dense_attn_kv_t256_ms,
         },
         "layer_sensitivity": sensitivity,
         "runs": runs,
@@ -879,7 +937,11 @@ def main() -> None:
             },
             "D": {
                 "status": gate_d_status,
-                "detail": f"SSM decode_step={ssm_ms:.3f} ms/tok vs dense attn={dense_attn_ms:.3f} ms/pass (@T=64).",
+                "detail": (
+                    f"SSM decode_step={ssm_ms:.3f} ms/tok vs KV-cached dense attn="
+                    f"{dense_attn_kv_t64_ms:.3f} ms/tok (@T=64) / {dense_attn_kv_t256_ms:.3f} ms/tok (@T=256); "
+                    f"full T=64 prefill={dense_attn_ms:.3f} ms/pass."
+                ),
             },
             "E": {
                 "status": "PENDING VALIDATION",

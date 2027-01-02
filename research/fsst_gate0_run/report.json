@@ -58,7 +58,9 @@
     "assoc_recall_acc_pct": 91.66666666666667,
     "assoc_recall_prob": 0.38900135767956573,
     "rss_mb": 2171.9765625,
-    "dense_attn_ms_at_t64": 2.6480687499770283
+    "dense_attn_ms_at_t64": 2.6480687499770283,
+    "dense_attn_kv_ms_at_t64": 1.4500187500061656,
+    "dense_attn_kv_ms_at_t256": 1.7642406249933629
   },
   "layer_sensitivity": {
     "0": {
@@ -555,8 +557,8 @@
       "detail": "Best B6 rel PPL \u0394=-0.96%, assoc recall drop=-2.8 pp. Full reasoning/factual suites PENDING VALIDATION."
     },
     "D": {
-      "status": "PASS",
-      "detail": "SSM decode_step=1.784 ms/tok vs dense attn=2.648 ms/pass (@T=64)."
+      "status": "FAIL",
+      "detail": "SSM decode_step=1.784 ms/tok vs KV-cached dense attn=1.450 ms/tok (@T=64) / 1.764 ms/tok (@T=256); full T=64 prefill=2.648 ms/pass."
     },
     "E": {
       "status": "PENDING VALIDATION",

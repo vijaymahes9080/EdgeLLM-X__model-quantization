@@ -307,6 +307,41 @@ def test_serialization_round_trip_and_byte_accounting(model_cls):
         model_cls.from_serialized_bytes(b"NOPE" + raw[4:])
 
 
+@pytest.mark.parametrize("model_cls", [SelectiveSSMTransplant, LinearAttentionBaseline])
+def test_bfloat16_serialization_preserves_dtype_and_bytes(model_cls):
+    torch.manual_seed(41)
+    kwargs = {"d_model": 32, "d_state": 8}
+    if model_cls is SelectiveSSMTransplant:
+        kwargs["d_conv"] = 4
+    else:
+        kwargs["num_heads"] = 2
+
+    model = model_cls(**kwargs).to(dtype=torch.bfloat16)
+    model.eval()
+    raw = model.serialize_bytes()
+    restored = model_cls.from_serialized_bytes(raw)
+    restored.eval()
+
+    assert restored.serialized_bytes() == len(raw)
+    for (k1, p1), (k2, p2) in zip(model.state_dict().items(), restored.state_dict().items()):
+        assert k1 == k2
+        assert p2.dtype == torch.bfloat16
+        assert torch.equal(p1, p2)
+
+
+@pytest.mark.parametrize("dtype", [torch.float32, torch.float16, torch.bfloat16])
+def test_ssm_strict_unit_stability_bounds_across_dtypes(dtype):
+    torch.manual_seed(43)
+    ssm = SelectiveSSMTransplant(d_model=32, d_state=8, d_conv=4).to(dtype=dtype)
+    ssm.eval()
+    with torch.no_grad():
+        ssm.dt_proj.bias.fill_(-10.0)
+        x = torch.randn(1, 16, 32, dtype=dtype)
+        _, _, stats = ssm.forward_sequence_with_stats(x)
+        max_a = float(stats["max_a"].item())
+        assert 0.0 < max_a < 1.0, f"Expected max_a strictly in (0, 1) for {dtype}, got {max_a}"
+
+
 def test_kv_cache_and_breakeven_math_matches_plan():
     # Qwen2.5-0.5B: H_kv=2, head_dim=64, FP32 -> 1024 B/tok
     kv_05b = kv_cache_bytes_per_token(num_kv_heads=2, head_dim=64, dtype=torch.float32)
