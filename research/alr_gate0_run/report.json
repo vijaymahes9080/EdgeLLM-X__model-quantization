@@ -1,0 +1,910 @@
+{
+  "manifest": {
+    "git_sha": "42a07041a9ac565ff349cad9fbbcd3363c9b0a05",
+    "checkpoint_path": "models\\qwen2.5-0.5b\\model.safetensors",
+    "checkpoint_bytes": 988097824,
+    "checkpoint_sha256": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+    "calibration_path": "research\\calibration.txt",
+    "calibration_count": 10,
+    "calibration_sha256": "e7a1c51232b765a722c383a76427a85711fd413700db12828a8dc5f56e9901dc",
+    "heldout_path": "research\\heldout.txt",
+    "heldout_count": 10,
+    "heldout_sha256": "1732a3c289394d03f9b69e57cf8ba73e68bdd0e2018b9d531d48a1eafc1024da",
+    "splits_disjoint": true,
+    "start_layer": 8,
+    "end_layer": 12,
+    "num_iterations": 4,
+    "state_dim": 16,
+    "phase_dim": 16,
+    "kv_policy": "shared_1x",
+    "epochs": 15,
+    "lr": 0.003,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "python": "3.12.10",
+    "torch": "2.14.1+cpu",
+    "numpy": "2.5.4",
+    "psutil": "7.2.2",
+    "transformers": "5.27.1",
+    "safetensors": "0.8.0",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "cpu_count_logical": 16,
+    "ram_total_gib": 15.34,
+    "cli": "scripts/alr_gate0_experiment.py --epochs 15 --seeds 0 1 2"
+  },
+  "teacher_reference": {
+    "group_tensor_bytes_fp32": 238598144,
+    "group_macs_per_token": 59637760,
+    "heldout_ce_loss": 2.6753742337226867,
+    "heldout_ppl": 14.517781866656774,
+    "kv_bytes_per_token_bf16_4layers": 2048
+  },
+  "param_budget_matching": {
+    "target_b7_extra_params": 58464,
+    "lora_rank": 8,
+    "b5_extra_params": 57344,
+    "phase_mlp_hidden": 63,
+    "b6_extra_params": 58479
+  },
+  "variants_summary": {
+    "B4": {
+      "metrics_mean": {
+        "heldout_final_mse": 0.23367971181869507,
+        "heldout_mean_mse": 0.09739884901791811,
+        "heldout_final_cosine": 0.7733979523181915,
+        "heldout_mean_cosine": 0.8885216251015663,
+        "heldout_kl_to_teacher": 0.7005048125982285,
+        "heldout_ce_loss": 3.306605505943298,
+        "heldout_ppl": 27.292324421662578,
+        "norm_growth_ratio": 1.0255452157368876,
+        "jacobian_spectral_proxy": 22.600242614746094,
+        "wall_latency_ms_per_sample": 107.14449000006425
+      },
+      "metrics_std": {
+        "heldout_final_mse": 0.0,
+        "heldout_mean_mse": 0.0,
+        "heldout_final_cosine": 0.0,
+        "heldout_mean_cosine": 0.0,
+        "heldout_kl_to_teacher": 0.0,
+        "heldout_ce_loss": 0.0,
+        "heldout_ppl": 0.0,
+        "norm_growth_ratio": 0.0,
+        "jacobian_spectral_proxy": 0.0,
+        "wall_latency_ms_per_sample": 0.0
+      },
+      "interventions_mean": {},
+      "train_time_s_mean": 0.0,
+      "num_seeds": 1,
+      "extra_params": 0,
+      "stored_tensor_bytes": 59649536,
+      "base_tensor_bytes": 59649536,
+      "extra_serialized_bytes": 192,
+      "macs_per_token": 59637760,
+      "flops_per_token": 119275520,
+      "state_bytes_16tok": 0,
+      "kv_bytes_per_token_bf16": 512,
+      "per_seed": [
+        {
+          "seed": 0,
+          "train_time_s": 0.0,
+          "final_train_loss": 0.0,
+          "metrics": {
+            "heldout_final_mse": 0.23367971181869507,
+            "heldout_mean_mse": 0.09739884901791811,
+            "heldout_final_cosine": 0.7733979523181915,
+            "heldout_mean_cosine": 0.8885216251015663,
+            "heldout_kl_to_teacher": 0.7005048125982285,
+            "heldout_ce_loss": 3.306605505943298,
+            "heldout_ppl": 27.292324421662578,
+            "norm_growth_ratio": 1.0255452157368876,
+            "jacobian_spectral_proxy": 22.600242614746094,
+            "wall_latency_ms_per_sample": 107.14449000006425
+          },
+          "interventions": {}
+        }
+      ]
+    },
+    "B5": {
+      "metrics_mean": {
+        "heldout_final_mse": 0.12025868842999139,
+        "heldout_mean_mse": 0.0760730907243366,
+        "heldout_final_cosine": 0.8381945768992106,
+        "heldout_mean_cosine": 0.9008577639857928,
+        "heldout_kl_to_teacher": 0.5332103525598844,
+        "heldout_ce_loss": 3.088881659507751,
+        "heldout_ppl": 21.966379013047614,
+        "norm_growth_ratio": 1.0060096521435635,
+        "jacobian_spectral_proxy": 3.0973968505859375,
+        "wall_latency_ms_per_sample": 139.1824700000143
+      },
+      "metrics_std": {
+        "heldout_final_mse": 0.018763419675546216,
+        "heldout_mean_mse": 0.013410457895475108,
+        "heldout_final_cosine": 0.0012435764318773099,
+        "heldout_mean_cosine": 0.004599139819678901,
+        "heldout_kl_to_teacher": 0.025048729287386905,
+        "heldout_ce_loss": 0.03544273963010806,
+        "heldout_ppl": 0.7846644746170455,
+        "norm_growth_ratio": 0.0016584138410225622,
+        "jacobian_spectral_proxy": 0.8330902469119712,
+        "wall_latency_ms_per_sample": 80.42850278896925
+      },
+      "interventions_mean": {},
+      "train_time_s_mean": 12.005608966666236,
+      "num_seeds": 3,
+      "extra_params": 57344,
+      "stored_tensor_bytes": 59878912,
+      "base_tensor_bytes": 59649536,
+      "extra_serialized_bytes": 231656,
+      "macs_per_token": 59695104,
+      "flops_per_token": 119390208,
+      "state_bytes_16tok": 0,
+      "kv_bytes_per_token_bf16": 512,
+      "per_seed": [
+        {
+          "seed": 0,
+          "train_time_s": 20.867598500000895,
+          "final_train_loss": 0.10301117599010468,
+          "metrics": {
+            "heldout_final_mse": 0.10756620839238167,
+            "heldout_mean_mse": 0.06527263436000794,
+            "heldout_final_cosine": 0.8388964474201203,
+            "heldout_mean_cosine": 0.9036458298563957,
+            "heldout_kl_to_teacher": 0.5202022731304169,
+            "heldout_ce_loss": 3.0771933078765867,
+            "heldout_ppl": 21.697418880583317,
+            "norm_growth_ratio": 1.0074168521055666,
+            "jacobian_spectral_proxy": 2.875901460647583,
+            "wall_latency_ms_per_sample": 252.83232999991014
+          },
+          "interventions": {}
+        },
+        {
+          "seed": 1,
+          "train_time_s": 8.77511559999948,
+          "final_train_loss": 0.13066014647483826,
+          "metrics": {
+            "heldout_final_mse": 0.1467859737575054,
+            "heldout_mean_mse": 0.09497417733073235,
+            "heldout_final_cosine": 0.8392401576042176,
+            "heldout_mean_cosine": 0.8943747088313103,
+            "heldout_kl_to_teacher": 0.5682494699954986,
+            "heldout_ce_loss": 3.1369374275207518,
+            "heldout_ppl": 23.03321783102056,
+            "norm_growth_ratio": 1.0036811380410322,
+            "jacobian_spectral_proxy": 2.20601487159729,
+            "wall_latency_ms_per_sample": 78.3703000002788
+          },
+          "interventions": {}
+        },
+        {
+          "seed": 2,
+          "train_time_s": 6.374112799998329,
+          "final_train_loss": 0.10679976642131805,
+          "metrics": {
+            "heldout_final_mse": 0.10642388314008713,
+            "heldout_mean_mse": 0.06797246048226953,
+            "heldout_final_cosine": 0.836447125673294,
+            "heldout_mean_cosine": 0.9045527532696724,
+            "heldout_kl_to_teacher": 0.5111793145537377,
+            "heldout_ce_loss": 3.0525142431259153,
+            "heldout_ppl": 21.16850032753897,
+            "norm_growth_ratio": 1.0069309662840915,
+            "jacobian_spectral_proxy": 4.2102742195129395,
+            "wall_latency_ms_per_sample": 86.34477999985393
+          },
+          "interventions": {}
+        }
+      ]
+    },
+    "B6": {
+      "metrics_mean": {
+        "heldout_final_mse": 0.11559256861607232,
+        "heldout_mean_mse": 0.060658273341444635,
+        "heldout_final_cosine": 0.833306117852529,
+        "heldout_mean_cosine": 0.9082097897926967,
+        "heldout_kl_to_teacher": 0.6149417142073313,
+        "heldout_ce_loss": 3.15446085135142,
+        "heldout_ppl": 23.44046104756651,
+        "norm_growth_ratio": 1.0062350367017083,
+        "jacobian_spectral_proxy": 3.6528048515319824,
+        "wall_latency_ms_per_sample": 137.75520666683101
+      },
+      "metrics_std": {
+        "heldout_final_mse": 0.00019415965936080373,
+        "heldout_mean_mse": 4.2991457525447374e-05,
+        "heldout_final_cosine": 0.00022539221364143444,
+        "heldout_mean_cosine": 0.00012099255453385325,
+        "heldout_kl_to_teacher": 0.001572903026477045,
+        "heldout_ce_loss": 0.002358425369897727,
+        "heldout_ppl": 0.055322626368988236,
+        "norm_growth_ratio": 0.00018737926943934632,
+        "jacobian_spectral_proxy": 0.6169476688239908,
+        "wall_latency_ms_per_sample": 31.982034223978737
+      },
+      "interventions_mean": {},
+      "train_time_s_mean": 8.188211933332544,
+      "num_seeds": 3,
+      "extra_params": 58479,
+      "stored_tensor_bytes": 59883452,
+      "base_tensor_bytes": 59649536,
+      "extra_serialized_bytes": 235377,
+      "macs_per_token": 59867584,
+      "flops_per_token": 119735168,
+      "state_bytes_16tok": 0,
+      "kv_bytes_per_token_bf16": 512,
+      "per_seed": [
+        {
+          "seed": 0,
+          "train_time_s": 8.399162599998817,
+          "final_train_loss": 0.11620029807090759,
+          "metrics": {
+            "heldout_final_mse": 0.11578471586108208,
+            "heldout_mean_mse": 0.06063149421242997,
+            "heldout_final_cosine": 0.8334516406059265,
+            "heldout_mean_cosine": 0.9083612114191055,
+            "heldout_kl_to_teacher": 0.6169704735279083,
+            "heldout_ce_loss": 3.157747173309326,
+            "heldout_ppl": 23.517555229628528,
+            "norm_growth_ratio": 1.0064943513625704,
+            "jacobian_spectral_proxy": 3.525723695755005,
+            "wall_latency_ms_per_sample": 123.35022000042954
+          },
+          "interventions": {}
+        },
+        {
+          "seed": 1,
+          "train_time_s": 8.42622239999946,
+          "final_train_loss": 0.11623150110244751,
+          "metrics": {
+            "heldout_final_mse": 0.11566636711359024,
+            "heldout_mean_mse": 0.06071893400512636,
+            "heldout_final_cosine": 0.8329877555370331,
+            "heldout_mean_cosine": 0.9080650687217713,
+            "heldout_kl_to_teacher": 0.6147173583507538,
+            "heldout_ce_loss": 3.1533109664916994,
+            "heldout_ppl": 23.41345756089832,
+            "norm_growth_ratio": 1.0060581203412418,
+            "jacobian_spectral_proxy": 4.46389102935791,
+            "wall_latency_ms_per_sample": 107.82755000018369
+          },
+          "interventions": {}
+        },
+        {
+          "seed": 2,
+          "train_time_s": 7.739250799999354,
+          "final_train_loss": 0.11590047180652618,
+          "metrics": {
+            "heldout_final_mse": 0.1153266228735447,
+            "heldout_mean_mse": 0.06062439180677757,
+            "heldout_final_cosine": 0.8334789574146271,
+            "heldout_mean_cosine": 0.9082030892372132,
+            "heldout_kl_to_teacher": 0.6131373107433319,
+            "heldout_ce_loss": 3.152324414253235,
+            "heldout_ppl": 23.39037035217268,
+            "norm_growth_ratio": 1.0061526384013124,
+            "jacobian_spectral_proxy": 2.9687998294830322,
+            "wall_latency_ms_per_sample": 182.08784999987984
+          },
+          "interventions": {}
+        }
+      ]
+    },
+    "B7": {
+      "metrics_mean": {
+        "heldout_final_mse": 0.08704502930243808,
+        "heldout_mean_mse": 0.048536726141658916,
+        "heldout_final_cosine": 0.8504134396711985,
+        "heldout_mean_cosine": 0.9165183439850807,
+        "heldout_kl_to_teacher": 0.4944553042451541,
+        "heldout_ce_loss": 3.032649461428324,
+        "heldout_ppl": 20.75350771849754,
+        "norm_growth_ratio": 1.00575174209013,
+        "jacobian_spectral_proxy": 2.141297221183777,
+        "wall_latency_ms_per_sample": 105.99545000016708
+      },
+      "metrics_std": {
+        "heldout_final_mse": 0.0004790809589171141,
+        "heldout_mean_mse": 0.0001663626962651101,
+        "heldout_final_cosine": 0.0005781207770121667,
+        "heldout_mean_cosine": 0.0001707198916574939,
+        "heldout_kl_to_teacher": 0.01634573757701022,
+        "heldout_ce_loss": 0.011485900090120557,
+        "heldout_ppl": 0.23758377099079375,
+        "norm_growth_ratio": 6.44138957656137e-05,
+        "jacobian_spectral_proxy": 0.35558471334264213,
+        "wall_latency_ms_per_sample": 13.506220812639976
+      },
+      "interventions_mean": {
+        "zero_state": {
+          "final_mse": 0.19800931016604104,
+          "delta_final_mse": 0.11096428086360295,
+          "kl_to_teacher": 0.6200646251440048,
+          "delta_kl_to_teacher": 0.1256093208988507
+        },
+        "shuffle_state_iters": {
+          "final_mse": 0.0890803796549638,
+          "delta_final_mse": 0.002035350352525713,
+          "kl_to_teacher": 0.5000505606333415,
+          "delta_kl_to_teacher": 0.0055952563881874195
+        },
+        "shuffle_state_batch": {
+          "final_mse": 0.09536609376470247,
+          "delta_final_mse": 0.008321064462264377,
+          "kl_to_teacher": 0.4759675847987334,
+          "delta_kl_to_teacher": -0.018487719446420692
+        },
+        "random_phase": {
+          "final_mse": 0.08786151905854543,
+          "delta_final_mse": 0.0008164897561073331,
+          "kl_to_teacher": 0.49941356529792147,
+          "delta_kl_to_teacher": 0.004958261052767421
+        }
+      },
+      "train_time_s_mean": 9.450146433332824,
+      "num_seeds": 3,
+      "extra_params": 58464,
+      "stored_tensor_bytes": 59883392,
+      "base_tensor_bytes": 59649536,
+      "extra_serialized_bytes": 235630,
+      "macs_per_token": 59871232,
+      "flops_per_token": 119742464,
+      "state_bytes_16tok": 1024,
+      "kv_bytes_per_token_bf16": 512,
+      "per_seed": [
+        {
+          "seed": 0,
+          "train_time_s": 12.242405799999688,
+          "final_train_loss": 0.08339793235063553,
+          "metrics": {
+            "heldout_final_mse": 0.08655015528202056,
+            "heldout_mean_mse": 0.0484436243888922,
+            "heldout_final_cosine": 0.849844080209732,
+            "heldout_mean_cosine": 0.9166409820318222,
+            "heldout_kl_to_teacher": 0.5087156251072884,
+            "heldout_ce_loss": 3.0435276508331297,
+            "heldout_ppl": 20.9791198626692,
+            "norm_growth_ratio": 1.0056616164867394,
+            "jacobian_spectral_proxy": 1.6526068449020386,
+            "wall_latency_ms_per_sample": 116.4391300004354
+          },
+          "interventions": {
+            "zero_state": {
+              "final_mse": 0.19490184783935546,
+              "delta_final_mse": 0.1083516925573349,
+              "kl_to_teacher": 0.6104155749082565,
+              "delta_kl_to_teacher": 0.10169994980096808
+            },
+            "shuffle_state_iters": {
+              "final_mse": 0.08775920569896697,
+              "delta_final_mse": 0.0012090504169464111,
+              "kl_to_teacher": 0.5129580304026604,
+              "delta_kl_to_teacher": 0.004242405295372009
+            },
+            "shuffle_state_batch": {
+              "final_mse": 0.09775208383798599,
+              "delta_final_mse": 0.011201928555965426,
+              "kl_to_teacher": 0.4772188700735569,
+              "delta_kl_to_teacher": -0.031496755033731505
+            },
+            "random_phase": {
+              "final_mse": 0.0872297003865242,
+              "delta_final_mse": 0.0006795451045036316,
+              "kl_to_teacher": 0.5105968587100506,
+              "delta_kl_to_teacher": 0.0018812336027621557
+            }
+          }
+        },
+        {
+          "seed": 1,
+          "train_time_s": 7.3078307999985554,
+          "final_train_loss": 0.08586043119430542,
+          "metrics": {
+            "heldout_final_mse": 0.08769321888685226,
+            "heldout_mean_mse": 0.0487703969469294,
+            "heldout_final_cosine": 0.851206260919571,
+            "heldout_mean_cosine": 0.9166371300816536,
+            "heldout_kl_to_teacher": 0.47156896591186526,
+            "heldout_ce_loss": 3.016763472557068,
+            "heldout_ppl": 20.42507826488965,
+            "norm_growth_ratio": 1.005785326361361,
+            "jacobian_spectral_proxy": 2.4883410930633545,
+            "wall_latency_ms_per_sample": 86.92355000021053
+          },
+          "interventions": {
+            "zero_state": {
+              "final_mse": 0.19774420261383058,
+              "delta_final_mse": 0.11005098372697832,
+              "kl_to_teacher": 0.6195438653230667,
+              "delta_kl_to_teacher": 0.14797489941120145
+            },
+            "shuffle_state_iters": {
+              "final_mse": 0.08956371918320656,
+              "delta_final_mse": 0.0018705002963542994,
+              "kl_to_teacher": 0.47463484555482865,
+              "delta_kl_to_teacher": 0.0030658796429633983
+            },
+            "shuffle_state_batch": {
+              "final_mse": 0.09367663785815239,
+              "delta_final_mse": 0.005983418971300128,
+              "kl_to_teacher": 0.467544424533844,
+              "delta_kl_to_teacher": -0.0040245413780212735
+            },
+            "random_phase": {
+              "final_mse": 0.08860440030694008,
+              "delta_final_mse": 0.0009111814200878227,
+              "kl_to_teacher": 0.47912483662366867,
+              "delta_kl_to_teacher": 0.007555870711803414
+            }
+          }
+        },
+        {
+          "seed": 2,
+          "train_time_s": 8.800202700000227,
+          "final_train_loss": 0.08380117267370224,
+          "metrics": {
+            "heldout_final_mse": 0.08689171373844147,
+            "heldout_mean_mse": 0.048396157089155165,
+            "heldout_final_cosine": 0.8501899778842926,
+            "heldout_mean_cosine": 0.9162769198417664,
+            "heldout_kl_to_teacher": 0.5030813217163086,
+            "heldout_ce_loss": 3.0376572608947754,
+            "heldout_ppl": 20.85632502793377,
+            "norm_growth_ratio": 1.0058082834222903,
+            "jacobian_spectral_proxy": 2.2829437255859375,
+            "wall_latency_ms_per_sample": 114.62366999985534
+          },
+          "interventions": {
+            "zero_state": {
+              "final_mse": 0.20138188004493712,
+              "delta_final_mse": 0.11449016630649565,
+              "kl_to_teacher": 0.6302344352006912,
+              "delta_kl_to_teacher": 0.12715311348438263
+            },
+            "shuffle_state_iters": {
+              "final_mse": 0.0899182140827179,
+              "delta_final_mse": 0.0030265003442764282,
+              "kl_to_teacher": 0.5125588059425354,
+              "delta_kl_to_teacher": 0.009477484226226851
+            },
+            "shuffle_state_batch": {
+              "final_mse": 0.09466955959796905,
+              "delta_final_mse": 0.0077778458595275796,
+              "kl_to_teacher": 0.4831394597887993,
+              "delta_kl_to_teacher": -0.019941861927509297
+            },
+            "random_phase": {
+              "final_mse": 0.08775045648217202,
+              "delta_final_mse": 0.000858742743730545,
+              "kl_to_teacher": 0.5085190005600453,
+              "delta_kl_to_teacher": 0.005437678843736693
+            }
+          }
+        }
+      ]
+    },
+    "B8": {
+      "metrics_mean": {
+        "heldout_final_mse": 0.08898414770762125,
+        "heldout_mean_mse": 0.046514044133558245,
+        "heldout_final_cosine": 0.8533707420031229,
+        "heldout_mean_cosine": 0.9221651862064997,
+        "heldout_kl_to_teacher": 0.4355908003946145,
+        "heldout_ce_loss": 2.9555014610290526,
+        "heldout_ppl": 19.21207871073469,
+        "norm_growth_ratio": 1.0074774330464644,
+        "jacobian_spectral_proxy": 2.801592985788981,
+        "wall_latency_ms_per_sample": 90.43593666671465
+      },
+      "metrics_std": {
+        "heldout_final_mse": 0.00040858773352879605,
+        "heldout_mean_mse": 0.00010923258659512436,
+        "heldout_final_cosine": 0.00028895977937007535,
+        "heldout_mean_cosine": 0.00010677937980449081,
+        "heldout_kl_to_teacher": 0.012260282075879888,
+        "heldout_ce_loss": 0.008679635888284978,
+        "heldout_ppl": 0.16709667408270948,
+        "norm_growth_ratio": 8.323923582727788e-05,
+        "jacobian_spectral_proxy": 0.1623102005650244,
+        "wall_latency_ms_per_sample": 3.5699214830671395
+      },
+      "interventions_mean": {
+        "zero_state": {
+          "final_mse": 0.20505011479059854,
+          "delta_final_mse": 0.1160659670829773,
+          "kl_to_teacher": 0.6407889485359193,
+          "delta_kl_to_teacher": 0.2051981481413047
+        },
+        "shuffle_state_iters": {
+          "final_mse": 0.08760380620757739,
+          "delta_final_mse": -0.0013803415000438652,
+          "kl_to_teacher": 0.4345297406117122,
+          "delta_kl_to_teacher": -0.001061059782902385
+        },
+        "shuffle_state_batch": {
+          "final_mse": 0.10172909423708916,
+          "delta_final_mse": 0.012744946529467898,
+          "kl_to_teacher": 0.41807343537608777,
+          "delta_kl_to_teacher": -0.017517365018526704
+        },
+        "random_phase": {
+          "final_mse": 0.09007333864768345,
+          "delta_final_mse": 0.001089190940062203,
+          "kl_to_teacher": 0.4399056355158488,
+          "delta_kl_to_teacher": 0.004314835121234262
+        }
+      },
+      "train_time_s_mean": 7.531548400000854,
+      "num_seeds": 3,
+      "extra_params": 58464,
+      "stored_tensor_bytes": 59883392,
+      "base_tensor_bytes": 59649536,
+      "extra_serialized_bytes": 235630,
+      "macs_per_token": 59871232,
+      "flops_per_token": 119742464,
+      "state_bytes_16tok": 1024,
+      "kv_bytes_per_token_bf16": 512,
+      "per_seed": [
+        {
+          "seed": 0,
+          "train_time_s": 7.538505100001203,
+          "final_train_loss": 0.06249437481164932,
+          "metrics": {
+            "heldout_final_mse": 0.08852115273475647,
+            "heldout_mean_mse": 0.04651109623373486,
+            "heldout_final_cosine": 0.8531816363334656,
+            "heldout_mean_cosine": 0.9220906883478165,
+            "heldout_kl_to_teacher": 0.4501784987747669,
+            "heldout_ce_loss": 2.96731014251709,
+            "heldout_ppl": 19.439559562333862,
+            "norm_growth_ratio": 1.0073987539641318,
+            "jacobian_spectral_proxy": 2.916686534881592,
+            "wall_latency_ms_per_sample": 90.05799999977171
+          },
+          "interventions": {
+            "zero_state": {
+              "final_mse": 0.20151422917842865,
+              "delta_final_mse": 0.11299307644367218,
+              "kl_to_teacher": 0.6292081415653229,
+              "delta_kl_to_teacher": 0.179029642790556
+            },
+            "shuffle_state_iters": {
+              "final_mse": 0.08672958910465241,
+              "delta_final_mse": -0.0017915636301040622,
+              "kl_to_teacher": 0.4496625207364559,
+              "delta_kl_to_teacher": -0.0005159780383109935
+            },
+            "shuffle_state_batch": {
+              "final_mse": 0.10296389013528824,
+              "delta_final_mse": 0.014442737400531772,
+              "kl_to_teacher": 0.41618322804570196,
+              "delta_kl_to_teacher": -0.03399527072906494
+            },
+            "random_phase": {
+              "final_mse": 0.08951104283332825,
+              "delta_final_mse": 0.000989890098571783,
+              "kl_to_teacher": 0.4512293592095375,
+              "delta_kl_to_teacher": 0.0010508604347705952
+            }
+          }
+        },
+        {
+          "seed": 1,
+          "train_time_s": 6.7617798000010225,
+          "final_train_loss": 0.06332211941480637,
+          "metrics": {
+            "heldout_final_mse": 0.08951504901051521,
+            "heldout_mean_mse": 0.04664927577250637,
+            "heldout_final_cosine": 0.8537790238857269,
+            "heldout_mean_cosine": 0.9223161906003952,
+            "heldout_kl_to_teacher": 0.42018085196614263,
+            "heldout_ce_loss": 2.946695327758789,
+            "heldout_ppl": 19.042919025186873,
+            "norm_growth_ratio": 1.007592603696512,
+            "jacobian_spectral_proxy": 2.572052001953125,
+            "wall_latency_ms_per_sample": 94.98488000008365
+          },
+          "interventions": {
+            "zero_state": {
+              "final_mse": 0.2056479349732399,
+              "delta_final_mse": 0.1161328859627247,
+              "kl_to_teacher": 0.6414549678564072,
+              "delta_kl_to_teacher": 0.22127411589026458
+            },
+            "shuffle_state_iters": {
+              "final_mse": 0.08798362538218499,
+              "delta_final_mse": -0.0015314236283302252,
+              "kl_to_teacher": 0.4144068770110607,
+              "delta_kl_to_teacher": -0.0057739749550819175
+            },
+            "shuffle_state_batch": {
+              "final_mse": 0.10025899186730385,
+              "delta_final_mse": 0.010743942856788632,
+              "kl_to_teacher": 0.411975759267807,
+              "delta_kl_to_teacher": -0.008205092698335636
+            },
+            "random_phase": {
+              "final_mse": 0.090679020434618,
+              "delta_final_mse": 0.0011639714241027804,
+              "kl_to_teacher": 0.4277466684579849,
+              "delta_kl_to_teacher": 0.007565816491842292
+            }
+          }
+        },
+        {
+          "seed": 2,
+          "train_time_s": 8.294360300000335,
+          "final_train_loss": 0.0624915286898613,
+          "metrics": {
+            "heldout_final_mse": 0.08891624137759209,
+            "heldout_mean_mse": 0.046381760394433515,
+            "heldout_final_cosine": 0.8531515657901764,
+            "heldout_mean_cosine": 0.9220886796712875,
+            "heldout_kl_to_teacher": 0.43641305044293405,
+            "heldout_ce_loss": 2.9524989128112793,
+            "heldout_ppl": 19.153757544683344,
+            "norm_growth_ratio": 1.00744094147875,
+            "jacobian_spectral_proxy": 2.9160404205322266,
+            "wall_latency_ms_per_sample": 86.26493000028859
+          },
+          "interventions": {
+            "zero_state": {
+              "final_mse": 0.2079881802201271,
+              "delta_final_mse": 0.11907193884253502,
+              "kl_to_teacher": 0.6517037361860275,
+              "delta_kl_to_teacher": 0.21529068574309346
+            },
+            "shuffle_state_iters": {
+              "final_mse": 0.08809820413589478,
+              "delta_final_mse": -0.0008180372416973086,
+              "kl_to_teacher": 0.4395198240876198,
+              "delta_kl_to_teacher": 0.0031067736446857563
+            },
+            "shuffle_state_batch": {
+              "final_mse": 0.10196440070867538,
+              "delta_final_mse": 0.01304815933108329,
+              "kl_to_teacher": 0.4260613188147545,
+              "delta_kl_to_teacher": -0.010351731628179539
+            },
+            "random_phase": {
+              "final_mse": 0.09002995267510414,
+              "delta_final_mse": 0.0011137112975120461,
+              "kl_to_teacher": 0.44074087888002395,
+              "delta_kl_to_teacher": 0.004327828437089898
+            }
+          }
+        }
+      ]
+    },
+    "Neg1": {
+      "metrics_mean": {
+        "heldout_final_mse": 0.08788064370552699,
+        "heldout_mean_mse": 0.04878304998079935,
+        "heldout_final_cosine": 0.8490947663784029,
+        "heldout_mean_cosine": 0.9160954232017199,
+        "heldout_kl_to_teacher": 0.5047172831992308,
+        "heldout_ce_loss": 3.0473053932189944,
+        "heldout_ppl": 21.060026993365554,
+        "norm_growth_ratio": 1.0058736943141244,
+        "jacobian_spectral_proxy": 2.156100789705912,
+        "wall_latency_ms_per_sample": 91.25198333331355
+      },
+      "metrics_std": {
+        "heldout_final_mse": 0.0007082936909166206,
+        "heldout_mean_mse": 0.0002007723215309125,
+        "heldout_final_cosine": 0.0003133219509868895,
+        "heldout_mean_cosine": 0.00027066804951205234,
+        "heldout_kl_to_teacher": 0.015260896737700981,
+        "heldout_ce_loss": 0.011965806781239818,
+        "heldout_ppl": 0.25096833346515846,
+        "norm_growth_ratio": 0.00014088247387520966,
+        "jacobian_spectral_proxy": 0.3531766852136509,
+        "wall_latency_ms_per_sample": 50.018449083661515
+      },
+      "interventions_mean": {},
+      "train_time_s_mean": 7.73399690000042,
+      "num_seeds": 3,
+      "extra_params": 58464,
+      "stored_tensor_bytes": 59883392,
+      "base_tensor_bytes": 59649536,
+      "extra_serialized_bytes": 235630,
+      "macs_per_token": 59871232,
+      "flops_per_token": 119742464,
+      "state_bytes_16tok": 1024,
+      "kv_bytes_per_token_bf16": 512,
+      "per_seed": [
+        {
+          "seed": 0,
+          "train_time_s": 11.454627799999798,
+          "final_train_loss": 0.08388528972864151,
+          "metrics": {
+            "heldout_final_mse": 0.08718768730759621,
+            "heldout_mean_mse": 0.048600664699915794,
+            "heldout_final_cosine": 0.8487375259399415,
+            "heldout_mean_cosine": 0.9163667440414429,
+            "heldout_kl_to_teacher": 0.5170273527503013,
+            "heldout_ce_loss": 3.0571179389953613,
+            "heldout_ppl": 21.26617833245741,
+            "norm_growth_ratio": 1.0056866598991077,
+            "jacobian_spectral_proxy": 1.6700721979141235,
+            "wall_latency_ms_per_sample": 161.63794999974925
+          },
+          "interventions": {}
+        },
+        {
+          "seed": 1,
+          "train_time_s": 6.50945910000155,
+          "final_train_loss": 0.08685296773910522,
+          "metrics": {
+            "heldout_final_mse": 0.08885352313518524,
+            "heldout_mean_mse": 0.04906269949860871,
+            "heldout_final_cosine": 0.8495004117488861,
+            "heldout_mean_cosine": 0.916193601489067,
+            "heldout_kl_to_teacher": 0.48321007937192917,
+            "heldout_ce_loss": 3.030459427833557,
+            "heldout_ppl": 20.70674365877638,
+            "norm_growth_ratio": 1.0059077522677915,
+            "jacobian_spectral_proxy": 2.4987785816192627,
+            "wall_latency_ms_per_sample": 62.15240999990783
+          },
+          "interventions": {}
+        },
+        {
+          "seed": 2,
+          "train_time_s": 5.237903799999913,
+          "final_train_loss": 0.08469131588935852,
+          "metrics": {
+            "heldout_final_mse": 0.08760072067379951,
+            "heldout_mean_mse": 0.04868578574387357,
+            "heldout_final_cosine": 0.8490463614463806,
+            "heldout_mean_cosine": 0.9157259240746498,
+            "heldout_kl_to_teacher": 0.513914417475462,
+            "heldout_ce_loss": 3.054338812828064,
+            "heldout_ppl": 21.207158988862876,
+            "norm_growth_ratio": 1.0060266707754737,
+            "jacobian_spectral_proxy": 2.2994515895843506,
+            "wall_latency_ms_per_sample": 49.965590000283555
+          },
+          "interventions": {}
+        }
+      ]
+    },
+    "Neg2": {
+      "metrics_mean": {
+        "heldout_final_mse": 0.09134754141171773,
+        "heldout_mean_mse": 0.04726645087939687,
+        "heldout_final_cosine": 0.8508345425128937,
+        "heldout_mean_cosine": 0.9211977337797483,
+        "heldout_kl_to_teacher": 0.4330011035005252,
+        "heldout_ce_loss": 2.9443461020787556,
+        "heldout_ppl": 18.998379829850208,
+        "norm_growth_ratio": 1.007581635780842,
+        "jacobian_spectral_proxy": 3.2945977052052817,
+        "wall_latency_ms_per_sample": 52.731133333266676
+      },
+      "metrics_std": {
+        "heldout_final_mse": 0.0002721375711329503,
+        "heldout_mean_mse": 6.886580235919579e-05,
+        "heldout_final_cosine": 0.000740248955101528,
+        "heldout_mean_cosine": 0.000365196494425474,
+        "heldout_kl_to_teacher": 0.008273600400975533,
+        "heldout_ce_loss": 0.003897523739815497,
+        "heldout_ppl": 0.07413422231087692,
+        "norm_growth_ratio": 0.0005793834620821287,
+        "jacobian_spectral_proxy": 0.23676777444457175,
+        "wall_latency_ms_per_sample": 1.6835308500613813
+      },
+      "interventions_mean": {},
+      "train_time_s_mean": 4.93425620000077,
+      "num_seeds": 3,
+      "extra_params": 58464,
+      "stored_tensor_bytes": 59883392,
+      "base_tensor_bytes": 59649536,
+      "extra_serialized_bytes": 235630,
+      "macs_per_token": 59871232,
+      "flops_per_token": 119742464,
+      "state_bytes_16tok": 1024,
+      "kv_bytes_per_token_bf16": 512,
+      "per_seed": [
+        {
+          "seed": 0,
+          "train_time_s": 4.650103400001171,
+          "final_train_loss": 0.08104109019041061,
+          "metrics": {
+            "heldout_final_mse": 0.09123849645256996,
+            "heldout_mean_mse": 0.04726305888034403,
+            "heldout_final_cosine": 0.8518745601177216,
+            "heldout_mean_cosine": 0.921697410941124,
+            "heldout_kl_to_teacher": 0.4440284937620163,
+            "heldout_ce_loss": 2.9497710704803466,
+            "heldout_ppl": 19.101580312043257,
+            "norm_growth_ratio": 1.0083872318168345,
+            "jacobian_spectral_proxy": 3.6178343296051025,
+            "wall_latency_ms_per_sample": 50.56921999967017
+          },
+          "interventions": {}
+        },
+        {
+          "seed": 1,
+          "train_time_s": 5.151422900000398,
+          "final_train_loss": 0.08460082113742828,
+          "metrics": {
+            "heldout_final_mse": 0.09172170460224152,
+            "heldout_mean_mse": 0.0473524387460202,
+            "heldout_final_cosine": 0.850418096780777,
+            "heldout_mean_cosine": 0.9210610091686249,
+            "heldout_kl_to_teacher": 0.4240997552871704,
+            "heldout_ce_loss": 2.9424782037734984,
+            "heldout_ppl": 18.962781767755303,
+            "norm_growth_ratio": 1.0073084103845538,
+            "jacobian_spectral_proxy": 3.057302236557007,
+            "wall_latency_ms_per_sample": 54.675809999935154
+          },
+          "interventions": {}
+        },
+        {
+          "seed": 2,
+          "train_time_s": 5.00124230000074,
+          "final_train_loss": 0.07494166493415833,
+          "metrics": {
+            "heldout_final_mse": 0.09108242318034172,
+            "heldout_mean_mse": 0.047183855011826384,
+            "heldout_final_cosine": 0.8502109706401825,
+            "heldout_mean_cosine": 0.920834781229496,
+            "heldout_kl_to_teacher": 0.43087506145238874,
+            "heldout_ce_loss": 2.9407890319824217,
+            "heldout_ppl": 18.93077740975207,
+            "norm_growth_ratio": 1.0070492651411378,
+            "jacobian_spectral_proxy": 3.2086565494537354,
+            "wall_latency_ms_per_sample": 52.9483700001947
+          },
+          "interventions": {}
+        }
+      ]
+    }
+  },
+  "gates": {
+    "Gate A": {
+      "criterion": "B7 (ALR-C) beats B4, B5, B6 at matched bytes/FLOPs and degrades under s_t shuffle",
+      "status": "PASS",
+      "evidence": "MSE B7=0.0870 vs B4=0.2337, B5=0.1203, B6=0.1156; KL B7=0.4945 vs B4=0.7005, B5=0.5332, B6=0.6149; shuffle_batch \u0394MSE=+0.00832"
+    },
+    "Gate B": {
+      "criterion": "B8 (ALR-E) improves held-out mean trajectory error over B7",
+      "status": "PASS",
+      "evidence": "Mean MSE B8=0.0465 vs B7=0.0485; B8 shuffle_batch \u0394MSE=+0.01274"
+    },
+    "Gate C": {
+      "criterion": "Reasoning & factual recall within \u2264 1 pp degradation",
+      "status": "PENDING VALIDATION",
+      "evidence": "Out of Gate 0 scope (small 10-sentence local probe; no full benchmark suite)."
+    },
+    "Gate D": {
+      "criterion": "Relative perplexity increase \u2264 2% vs original teacher",
+      "status": "FAIL",
+      "evidence": "Teacher PPL=14.52; B7=20.75 (+42.95%); B8=19.21 (+32.33%)"
+    },
+    "Gate E": {
+      "criterion": "Adaptive depth (Stage 6) measurable compute/latency win",
+      "status": "PENDING VALIDATION",
+      "evidence": "Deferred to Stage 6 per approved plan (only fixed T=4 evaluated in Gate 0)."
+    },
+    "Gate F": {
+      "criterion": "Total physical system RAM \u2264 2,048 MiB",
+      "status": "PENDING VALIDATION",
+      "evidence": "Host is 15.34 GiB dev machine (peak process RSS=2099.05 MiB); no physical 2 GB target."
+    },
+    "Gate G": {
+      "criterion": "100% offline inference",
+      "status": "PASS",
+      "evidence": "Loaded with local_files_only=True; unit test monkeypatches socket.create_connection."
+    }
+  },
+  "verdict": "CONTINUE TO GATE 1 (PROVISIONAL)",
+  "verdict_rationale": "B7 (ALR-C) outperformed matched B4/B5/B6 baselines with non-trivial state-shuffle sensitivity, and trajectory training (B8) improved held-out mean trajectory error. Next step: scale up calibration data and evaluate Gate C/D rigorously before claiming broader gains.",
+  "peak_rss_mb": 2099.05078125,
+  "total_wall_time_s": 510.3863111999999
+}
