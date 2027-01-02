@@ -343,3 +343,108 @@ def test_offline_execution_no_network(monkeypatch: pytest.MonkeyPatch) -> None:
     )
     with torch.no_grad():
         _ = group(x, position_ids=pos_ids, position_embeddings=pos_emb)
+
+
+def test_full_matrix_sensitivity_requires_s_mat_and_is_scale_invariant() -> None:
+    torch.manual_seed(77)
+    a = torch.randn(24, 10)
+    sigma = a.t() @ a / 24.0
+    b = torch.randn(10, 10)
+    s_mat = b.t() @ b + 0.1 * torch.eye(10)
+    s_diag = torch.diagonal(s_mat)
+
+    # Must reject use_full_matrix=True when s_mat is omitted (no silent fallback)
+    with pytest.raises(ValueError, match="use_full_matrix=True requires s_mat"):
+        CoordinateSelector.fit_basis(
+            "B5", sigma, 5, s_diag=s_diag, s_mat=None, use_full_matrix=True
+        )
+
+    b_unit = CoordinateSelector.fit_basis(
+        "B5", sigma, 5, s_diag=s_diag, s_mat=s_mat, use_full_matrix=True, eps=1e-6
+    )
+    b_scaled = CoordinateSelector.fit_basis(
+        "B5", sigma, 5, s_diag=s_diag, s_mat=s_mat * 1e-4, use_full_matrix=True, eps=1e-6
+    )
+    assert b_unit.metadata["objective"] == "amcc_b_full_matrix_weighted_pca"
+    assert b_unit.orthogonality_error() < 1e-5
+    assert torch.allclose(b_unit.encoder, b_scaled.encoder, atol=1e-5)
+
+
+def test_non_finite_sigma_and_sensitivity_rejected() -> None:
+    sigma = torch.eye(8)
+    s_diag = torch.ones(8)
+
+    bad_sigma = sigma.clone()
+    bad_sigma[0, 0] = float("nan")
+    with pytest.raises(ValueError, match="non-finite"):
+        CoordinateSelector.pca_slicegpt(bad_sigma, 4)
+    with pytest.raises(ValueError, match="non-finite"):
+        CoordinateSelector.sensitivity_aware(bad_sigma, s_diag, 4)
+
+    bad_s = s_diag.clone()
+    bad_s[3] = float("inf")
+    with pytest.raises(ValueError, match="non-finite"):
+        CoordinateSelector.sensitivity_aware(sigma, bad_s, 4)
+
+    bad_mat = torch.eye(8)
+    bad_mat[2, 5] = float("nan")
+    with pytest.raises(ValueError, match="non-finite"):
+        CoordinateSelector.sensitivity_aware(sigma, s_diag, 4, s_mat=bad_mat, use_full_matrix=True)
+
+
+def test_converted_layer_hooks_isolated_from_original() -> None:
+    layer, rotary, cfg = _make_tiny_qwen2_layer(seed=29)
+    r = cfg.hidden_size // 2
+    basis = CoordinateSelector.random_orthogonal(cfg.hidden_size, r, seed=3)
+    narrow = NativeBlockConverter.convert_layer(layer, basis, dtype=torch.float32)
+
+    orig_calls: list[str] = []
+    narrow_calls: list[str] = []
+    h_attn = narrow.self_attn.register_forward_hook(lambda *_a: narrow_calls.append("attn"))
+    h_mlp = narrow.mlp.register_forward_hook(lambda *_a: narrow_calls.append("mlp"))
+    try:
+        x = torch.randn(1, 4, cfg.hidden_size, dtype=torch.float32)
+        pos_ids = torch.arange(4).unsqueeze(0)
+        pe_full = rotary(x, pos_ids)
+        with torch.no_grad():
+            _ = layer(x, position_ids=pos_ids, position_embeddings=pe_full)
+        assert not narrow_calls, "Hook on narrow module leaked onto original layer"
+
+        z = torch.randn(1, 4, r, dtype=torch.float32)
+        pe_r = rotary(z, pos_ids)
+        with torch.no_grad():
+            _ = narrow(z, position_ids=pos_ids, position_embeddings=pe_r)
+        assert narrow_calls == ["attn", "mlp"]
+        assert not orig_calls
+    finally:
+        h_attn.remove()
+        h_mlp.remove()
+
+
+def test_group_wrapper_no_full_width_internal_layer_boundaries() -> None:
+    layer0, rotary, cfg = _make_tiny_qwen2_layer(seed=5)
+    layer1, _, _ = _make_tiny_qwen2_layer(seed=6)
+    r = cfg.hidden_size // 2
+    basis = CoordinateSelector.random_orthogonal(cfg.hidden_size, r, seed=4)
+    group, _ = NativeBlockConverter.convert_group(
+        [layer0, layer1], basis, layer_indices=[0, 1], dtype=torch.float32
+    )
+
+    dims: list[tuple[int, int]] = []
+    hooks = []
+    for i, lyr in enumerate(group.layers):
+        hooks.append(
+            lyr.register_forward_hook(lambda _m, _inp, out, idx=i: dims.append((idx, out.shape[-1])))
+        )
+    try:
+        x = torch.randn(1, 5, cfg.hidden_size, dtype=torch.float32)
+        pos_ids = torch.arange(5).unsqueeze(0)
+        pe = rotary(x, pos_ids)
+        with torch.no_grad():
+            out = group(x, position_ids=pos_ids, position_embeddings=pe)
+    finally:
+        for h in hooks:
+            h.remove()
+
+    assert out.shape[-1] == cfg.hidden_size
+    assert dims == [(0, r), (1, r)]

@@ -303,6 +303,8 @@ class CoordinateSelector:
             raise ValueError(f"sigma_h must be square 2D, got {tuple(sigma_h.shape)}")
         d = sigma_h.shape[0]
         cls._validate_dims(d, r)
+        if not torch.isfinite(sigma_h).all():
+            raise ValueError("sigma_h contains non-finite values")
         sym = _symmetrize(sigma_h.to(device="cpu", dtype=torch.float32))
         eigvals, eigvecs = torch.linalg.eigh(sym)
         eigvecs = _stabilize_eigh_signs(eigvecs)
@@ -344,17 +346,29 @@ class CoordinateSelector:
             raise ValueError(f"s_diag must have shape ({d},), got {tuple(s_diag.shape)}")
         if eps <= 0:
             raise ValueError(f"eps must be positive, got {eps}")
+        if not torch.isfinite(sigma_h).all():
+            raise ValueError("sigma_h contains non-finite values")
+        if not torch.isfinite(s_diag).all():
+            raise ValueError("s_diag contains non-finite values")
 
         sym_cov = _symmetrize(sigma_h.to(device="cpu", dtype=torch.float32))
 
-        if use_full_matrix and s_mat is not None:
+        if use_full_matrix:
+            if s_mat is None:
+                raise ValueError("use_full_matrix=True requires s_mat")
             if tuple(s_mat.shape) != (d, d):
                 raise ValueError(f"s_mat must have shape {(d, d)}, got {tuple(s_mat.shape)}")
+            if not torch.isfinite(s_mat).all():
+                raise ValueError("s_mat contains non-finite values")
             s_sym = _symmetrize(s_mat.to(device="cpu", dtype=torch.float32))
             s_vals, s_vecs = torch.linalg.eigh(s_sym)
-            mean_pos = float(s_vals.clamp_min(0.0).mean().item())
-            reg = eps * max(mean_pos, 1.0)
-            s_sqrt = (s_vecs * torch.sqrt(s_vals.clamp_min(0.0) + reg).unsqueeze(0)) @ s_vecs.t()
+            s_pos = s_vals.clamp_min(0.0)
+            mean_pos = float(s_pos.mean().item())
+            if mean_pos > 0.0:
+                s_norm = s_pos / mean_pos
+            else:
+                s_norm = torch.ones_like(s_pos)
+            s_sqrt = (s_vecs * torch.sqrt(s_norm + eps).unsqueeze(0)) @ s_vecs.t()
             weighted_cov = _symmetrize(s_sqrt @ sym_cov @ s_sqrt)
             objective = "amcc_b_full_matrix_weighted_pca"
         else:
@@ -680,6 +694,33 @@ def _make_compact_linear_out(
     return new_lin
 
 
+def _clone_module_shell(mod: nn.Module) -> nn.Module:
+    """Shallow-clone a module while isolating parameter/buffer/module/hook dicts."""
+    from collections import OrderedDict
+
+    cloned = copy.copy(mod)
+    cloned._parameters = OrderedDict(mod._parameters)
+    cloned._buffers = OrderedDict(mod._buffers)
+    cloned._modules = OrderedDict(mod._modules)
+    for attr in (
+        "_forward_hooks",
+        "_forward_hooks_with_kwargs",
+        "_forward_hooks_always_called",
+        "_forward_pre_hooks",
+        "_forward_pre_hooks_with_kwargs",
+        "_backward_hooks",
+        "_backward_pre_hooks",
+        "_state_dict_hooks",
+        "_state_dict_pre_hooks",
+        "_load_state_dict_pre_hooks",
+        "_load_state_dict_post_hooks",
+    ):
+        if hasattr(mod, attr):
+            val = getattr(mod, attr)
+            setattr(cloned, attr, type(val)())
+    return cloned
+
+
 class NativeBlockConverter:
     """Converts ``Qwen2DecoderLayer`` instances into native narrow residual blocks."""
 
@@ -705,19 +746,13 @@ class NativeBlockConverter:
         e = basis.encoder.to(device=attn.q_proj.weight.device, dtype=torch.float32)
         d_mat = e.t().contiguous()
 
-        new_attn = copy.copy(attn)
-        new_attn._parameters = dict(attn._parameters)
-        new_attn._buffers = dict(attn._buffers)
-        new_attn._modules = dict(attn._modules)
+        new_attn = _clone_module_shell(attn)
         new_attn.q_proj = _make_compact_linear_in(attn.q_proj, in_norm.weight, d_mat, target_dtype)
         new_attn.k_proj = _make_compact_linear_in(attn.k_proj, in_norm.weight, d_mat, target_dtype)
         new_attn.v_proj = _make_compact_linear_in(attn.v_proj, in_norm.weight, d_mat, target_dtype)
         new_attn.o_proj = _make_compact_linear_out(attn.o_proj, e, target_dtype)
 
-        new_mlp = copy.copy(mlp)
-        new_mlp._parameters = dict(mlp._parameters)
-        new_mlp._buffers = dict(mlp._buffers)
-        new_mlp._modules = dict(mlp._modules)
+        new_mlp = _clone_module_shell(mlp)
         new_mlp.gate_proj = _make_compact_linear_in(
             mlp.gate_proj, post_norm.weight, d_mat, target_dtype
         )

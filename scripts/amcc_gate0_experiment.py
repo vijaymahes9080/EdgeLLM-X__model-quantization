@@ -479,11 +479,21 @@ def main() -> None:
             model, start, end, tst_tok
         )
 
-        print("  Estimating Hutchinson VJP sensitivity (M=8 probes, 8 cal prompts)...")
-        s_diag, sens_ms = _estimate_group_hutchinson_sensitivity(
-            model, start, end, cal_in, cal_pe, cal_mask, num_probes=8, max_samples=8, seed=0
+        print("  Estimating Hutchinson VJP sensitivity (M=8 probes, 8 cal prompts, seeds=[0,1,2])...")
+        s_diag_by_seed: dict[int, torch.Tensor] = {}
+        sens_ms_total = 0.0
+        for sd in seeds:
+            sd_vec, sd_ms = _estimate_group_hutchinson_sensitivity(
+                model, start, end, cal_in, cal_pe, cal_mask, num_probes=8, max_samples=8, seed=sd
+            )
+            s_diag_by_seed[sd] = sd_vec
+            sens_ms_total += sd_ms
+        s_diag = s_diag_by_seed[0]
+        sens_ms = sens_ms_total / float(len(seeds))
+        print(
+            f"  Sensitivity sketches done in {sens_ms_total:.0f}ms "
+            f"(seed0 min={s_diag.min():.3e}, max={s_diag.max():.3e})"
         )
-        print(f"  Sensitivity sketch done in {sens_ms:.0f}ms (min={s_diag.min():.3e}, max={s_diag.max():.3e})")
 
         # Gate 0A/0B: full-width r=d identity & random orthogonal rotation
         id_basis = CoordinateSelector.identity(d)
@@ -530,11 +540,12 @@ def main() -> None:
             print(f"  -- Width r={r} ({r/d*100:.1f}%) --")
             w_res: dict[str, Any] = {}
             for method in methods:
-                run_seeds = seeds if method in ("B1", "Neg") else [0]
+                run_seeds = seeds if method in ("B1", "B5", "Neg") else [0]
                 seed_records = []
                 for sd in run_seeds:
+                    sd_diag = s_diag_by_seed[sd] if method == "B5" else s_diag
                     basis = CoordinateSelector.fit_basis(
-                        method, sigma_h, r, s_diag=s_diag, seed=sd, eps=1e-6
+                        method, sigma_h, r, s_diag=sd_diag, seed=sd, eps=1e-6
                     )
                     grp, rep = NativeBlockConverter.convert_group(
                         orig_layers, basis, layer_indices=layer_indices, dtype=torch.float32
@@ -601,14 +612,17 @@ def main() -> None:
     )
     b5_beats_b1_all = True
     b5_beats_neg_all = True
+    b5_beats_neg_outside_ci = True
     b5_beats_b3_all = True
     b5_beats_b3_tamil_rare_all = True
     b5_within_2pct = True
     for cname, cres in all_results["experiments"].items():
         for rkey, wres in cres["widths"].items():
             b5_ppl = wres["B5"]["test_ppl"]["mean"]
+            b5_ci = wres["B5"]["test_ppl"]["ci95"]
             b1_ppl = wres["B1"]["test_ppl"]["mean"]
             neg_ppl = wres["Neg"]["test_ppl"]["mean"]
+            neg_ci = wres["Neg"]["test_ppl"]["ci95"]
             b3_ppl = wres["B3"]["test_ppl"]["mean"]
             b5_tr = wres["B5"]["tamil_rare_delta_pct"]["mean"]
             b3_tr = wres["B3"]["tamil_rare_delta_pct"]["mean"]
@@ -617,6 +631,8 @@ def main() -> None:
                 b5_beats_b1_all = False
             if not (b5_ppl < neg_ppl):
                 b5_beats_neg_all = False
+            if not ((b5_ppl + b5_ci) < (neg_ppl - neg_ci)):
+                b5_beats_neg_outside_ci = False
             if not (b5_ppl < b3_ppl):
                 b5_beats_b3_all = False
             if not (b5_tr < b3_tr):
@@ -627,6 +643,7 @@ def main() -> None:
     verdict = {
         "gate_a_correctness": "PASS" if gate_a_pass else "FAIL",
         "gate_b_mechanism_vs_b1_and_neg": "PASS" if (b5_beats_b1_all and b5_beats_neg_all) else "FAIL",
+        "gate_b_beats_neg_outside_95ci": b5_beats_neg_outside_ci,
         "gate_c_distinct_vs_b3_slicegpt": (
             "PASS" if b5_beats_b3_all else ("PARTIAL" if b5_beats_b3_tamil_rare_all else "FAIL")
         ),

@@ -53,3 +53,7 @@
 - Raw results stored in [`research/amcc_gate0_run/report.json`](amcc_gate0_run/report.json).
 - Local FP32 evaluation on `Qwen2.5-0.5B` (single block `L12` and 4-layer group `L8–11`).
 - Full-model slicing across all 24 layers, BF16/INT4 quantized validation, and downstream reasoning/factual QA suites are `PENDING VALIDATION`.
+- **Independent review notes:**
+  - The saved `report.json` evaluated `B5` with a single Hutchinson VJP seed (`seed=0`, hence `± 0.00` CI); on `L12 r=672`, `B5` (`+1.17%`) overlaps `Neg`'s 95% CI (`+1.23% ± 0.72`). Diagnostic probe on `L12` (`M=8`, seeds `[0, 1, 2]`) measured high Hutchinson `s_diag` seed correlation (`r ≈ 0.9675`, `max/med ≈ 2.0x`), `B3`–`B5` subspace overlap `0.9585`, and extreme channel variance ratio `max(diag(Sigma_h)) / med(diag(Sigma_h)) ≈ 406,982x`. `scripts/amcc_gate0_experiment.py` has been updated to run `B5` across all 3 seeds `[0, 1, 2]` and report `gate_b_beats_neg_outside_95ci` on re-runs.
+  - `B5` local MSE is 30%–49% higher than `B3` (and 14%–28% higher than `Neg`) across all 4 configs, consistent with `W^{1/2} Sigma_h W^{1/2}` emphasizing high-sensitivity directions rather than minimizing unweighted orthogonal reconstruction error `||h - E^T E h||^2`.
+  - Tiny negative `mean_kl` values (`~ -3e-9`) in Gate A are FP32 cancellation noise near zero.
