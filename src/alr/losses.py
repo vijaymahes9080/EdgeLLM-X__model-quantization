@@ -115,10 +115,16 @@ def compute_alr_loss(
     else:
         l_transition = zero
 
-    # Optional logits KL distillation
+    # Optional logits KL distillation (per-token mean across all leading dims)
     if student_logits is not None and teacher_logits is not None and w.lambda_logits > 0:
-        log_p = F.log_softmax(student_logits.float(), dim=-1)
-        q = F.softmax(teacher_logits.float(), dim=-1)
+        if student_logits.shape != teacher_logits.shape:
+            raise ValueError(
+                f"Logits shape mismatch: student={tuple(student_logits.shape)}, "
+                f"teacher={tuple(teacher_logits.shape)}"
+            )
+        vocab = student_logits.shape[-1]
+        log_p = F.log_softmax(student_logits.float().reshape(-1, vocab), dim=-1)
+        q = F.softmax(teacher_logits.float().reshape(-1, vocab), dim=-1)
         l_logits = F.kl_div(log_p, q, reduction="batchmean").to(dtype=dtype)
     else:
         l_logits = zero

@@ -402,8 +402,11 @@ class BaseALRBlockGroup(nn.Module):
         if state is None:
             if self.config.persist_state and self._persistent_state is not None:
                 cur_state = self._persistent_state
-                if cur_state.shape[0] != hidden.shape[0] or (
-                    hidden.ndim == 3 and cur_state.shape[:2] != hidden.shape[:2]
+                if (
+                    cur_state.ndim != hidden.ndim
+                    or cur_state.shape[:-1] != hidden.shape[:-1]
+                    or cur_state.device != hidden.device
+                    or cur_state.dtype != hidden.dtype
                 ):
                     cur_state = self.initialize_state(
                         hidden.shape[0],

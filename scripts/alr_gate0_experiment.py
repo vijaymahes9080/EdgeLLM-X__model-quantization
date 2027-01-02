@@ -623,6 +623,12 @@ def _write_markdown_report(report: dict[str, Any], out_path: Path) -> None:
         "",
         report["verdict_rationale"],
         "",
+        "## 7. Critical Interpretation & Caveats (`LOCAL MEASUREMENT` Scrutiny)",
+        f"- **Tiny calibration/held-out split:** `{meta['calibration_path']}` ({meta['calibration_count']} sentences) and `{meta['heldout_path']}` ({meta['heldout_count']} sentences) are strictly disjoint, but far too small to prove broad generalization or factual recall (`Gate C: PENDING VALIDATION`).",
+        f"- **Frozen `R_phi` and `Gate D`:** Replacing {meta['end_layer'] - meta['start_layer']} layers (`{meta['start_layer']}–{meta['end_layer'] - 1}`) with 1 frozen `layer_{meta['start_layer']}` + ~{budget['target_b7_extra_params']:,} extra params yielded `{gates['Gate D']['status']}` on Gate D (`{gates['Gate D']['evidence']}`).",
+        "- **State-intervention & negative-control nuance:** Always check `shuffle_state_iters`, `shuffle_state_batch` ΔKL (not just ΔMSE), and `Neg2` (shuffled targets) before claiming task-progress recurrence.",
+        f"- **FP32 vs BF16 accounting:** Weights were evaluated in FP32 on CPU (original checkpoint is BF16, `{meta['checkpoint_bytes']:,}` B). Peak process RSS was `{report['peak_rss_mb']:.2f} MiB` on a {meta['ram_total_gib']:.2f} GiB dev machine; physical 2 GB validation remains `PENDING VALIDATION`.",
+        "",
     ])
     out_path.write_text("\n".join(lines), encoding="utf-8")
 
@@ -667,7 +673,7 @@ def main() -> None:
     model = AutoModelForCausalLM.from_pretrained(
         str(model_dir),
         local_files_only=True,
-        torch_dtype=torch.float32,
+        dtype=torch.float32,
         low_cpu_mem_usage=True,
     )
     model.eval()

@@ -257,7 +257,9 @@ def test_serialization_roundtrip_and_byte_accounting() -> None:
         assert ser_bytes >= raw_bytes
 
         blob = serialize_module_state(mod)
+        blob2 = serialize_module_state(mod)
         assert len(blob) == ser_bytes
+        assert blob == blob2, f"{name} serialization is not byte-for-byte deterministic"
 
         # Perturb weights then restore
         ref_out = mod(x).detach()
@@ -339,3 +341,49 @@ def test_losses_and_diagnostics() -> None:
     # Linear map with known spectral norm 2.0
     sigma = estimate_jacobian_spectral_norm(lambda z: 2.0 * z, torch.randn(1, 8), num_power_iters=6)
     assert 1.8 <= sigma <= 2.2
+
+
+def test_persistent_state_rank_and_dtype_change() -> None:
+    cfg = ALRConfig(hidden_size=16, num_iterations=2, state_dim=4, phase_dim=4, persist_state=True)
+    mod = ALRStateConditioned(_TinyResidualBlock(16), cfg)
+
+    out_3d = mod(torch.randn(2, 3, 16, dtype=torch.float32))
+    assert out_3d.shape == (2, 3, 16)
+
+    # Switching from 3D [B, L, H] to 2D [B, H] must re-initialize state cleanly
+    out_2d = mod(torch.randn(2, 16, dtype=torch.float32))
+    assert out_2d.shape == (2, 16)
+
+    # Switching dtype while persistent state exists must re-initialize cleanly
+    mod_bf16 = mod.to(dtype=torch.bfloat16)
+    out_bf16 = mod_bf16(torch.randn(2, 3, 16, dtype=torch.bfloat16))
+    assert out_bf16.shape == (2, 3, 16)
+    assert out_bf16.dtype == torch.bfloat16
+
+
+def test_compute_alr_loss_3d_logits_per_token_kl() -> None:
+    traj_s = [torch.randn(2, 10, 16)]
+    traj_t = [torch.randn(2, 10, 16)]
+    sl = torch.randn(2, 10, 50)
+    tl = torch.randn(2, 10, 50)
+    w = LossWeights(lambda_logits=1.0, lambda_hidden=0.0, lambda_transition=0.0, lambda_stability=0.0)
+    loss_3d = compute_alr_loss(
+        student_hidden_traj=traj_s, teacher_hidden_traj=traj_t, student_logits=sl, teacher_logits=tl, weights=w
+    )
+    loss_2d = compute_alr_loss(
+        student_hidden_traj=traj_s,
+        teacher_hidden_traj=traj_t,
+        student_logits=sl.reshape(-1, 50),
+        teacher_logits=tl.reshape(-1, 50),
+        weights=w,
+    )
+    assert torch.allclose(loss_3d.logits, loss_2d.logits, atol=1e-6)
+
+    with pytest.raises(ValueError, match="Logits shape mismatch"):
+        compute_alr_loss(
+            student_hidden_traj=traj_s,
+            teacher_hidden_traj=traj_t,
+            student_logits=sl,
+            teacher_logits=torch.randn(2, 10, 49),
+            weights=w,
+        )
