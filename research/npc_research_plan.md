@@ -154,31 +154,31 @@
 
 ---
 
-## 9. Deliverables (PLANNED — not yet written)
+## 9. Deliverables
 
 1. Repository audit ✅ (this document)
 2. Closest-prior-art comparison ✅ (this document)
-3. Architecture diagram (pending)
+3. Architecture diagram ✅ (`research/npc_architecture.md`)
 4. Mathematical derivations ✅ (this document)
-5. Explicit resource budget (pending — needs real checkpoint data)
-6. Algorithm pseudocode (pending)
-7. File-by-file implementation roadmap (pending)
+5. Explicit resource budget ✅ (`research/npc_results_tables.md`, Table 6 — theoretical)
+6. Algorithm pseudocode ✅ (`research/npc_architecture.md`)
+7. File-by-file implementation roadmap ✅ (`research/npc_implementation_roadmap.md`)
 8. Controlled experiment plan ✅ (this document)
 9. Baseline and ablation matrix ✅ (this document)
-10. Blank results tables (pending)
-11. Regression and negative tests ✅ (compiler tests)
-12. Falsification criteria ✅ (this document)
+10. Results tables ✅ (`research/npc_results_tables.md`, Table 5 populated from `ebd8e6b` run)
+11. Regression and negative tests ✅ (`tests/test_npc_compiler.py` — 27 tests passing; 61 total)
+12. Falsification criteria ✅ (`research/npc_architecture.md` & `research/npc_results_tables.md`)
 13. Independent validation protocol ✅ (this document)
-14. Honest limitations ✅ (this document)
+14. Honest limitations ✅ (this document & `research/npc_results_tables.md`)
 
 **Evidence classification:** Published measurements / local measurements / theoretical projections / simulations / untested hypotheses — all clearly labeled.
 
 ---
 
-## Next Immediate Steps (gated on model download)
+## Next Immediate Steps (Status)
 
-1. Wait for Qwen2.5-0.5B-Instruct download to complete
-2. Run `cno_edge_local/run_real_model.py` on k_proj of layers 0-3 (selected-layer diagnostic)
-3. Run NPC compiler on real Qwen2.5-0.5B projection matrices
-4. Compare results vs independent SVD baseline at matched byte budgets
-5. Document results honestly (pass or fail)
+1. ✅ Qwen2.5-0.5B downloaded to `models/qwen2.5-0.5b/`
+2. ✅ Real-model `k_proj` experiment completed (`research/npc_real_model_run/report.json`, commit `c4edab4`)
+3. ✅ Multi-role/multi-seed pro-max experiment completed (`research/npc_promax_run/report.json`, commit `ebd8e6b`; peak RSS 1,785.06 MB)
+4. ✅ Results compared vs independent SVD baseline & recorded in `research/npc_results_tables.md` Table 5 (`ebb0c32`)
+5. ⏭ Optional follow-up: re-run `scripts/npc_promax_experiment.py` to refresh `report.json` with `ebb0c32`'s `direct_share_fit(..., rcond=1e-5)` and `"add"` residual-fit fixes, and expand `enumerate_graphs()` ranks to match SVD byte budgets

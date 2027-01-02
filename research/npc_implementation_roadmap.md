@@ -10,23 +10,24 @@
 |------|--------|-------------|
 | `src/npc/__init__.py` | ✅ IMPLEMENTED | Package exports: HardwareProfile, OpNode, Candidate, Allocation, probe_hardware, enumerate_graphs, search_projection, allocate_global, serialize_candidate, deserialize_candidate |
 | `src/npc/hardware_aware_compiler.py` | ✅ IMPLEMENTED | Compiler core: hardware profiling, OpNode IR, operator primitives (diag, perm, block, kron, butterfly, lowrank, seq, add), activation-weighted fitting, measured latency/workspace, Pareto filtering, global knapsack allocation, NPC2 serialization |
-| `tests/test_npc_compiler.py` | ✅ IMPLEMENTED | 17 unit tests: hardware profile, param bytes, apply correctness (diag/block/kron/lowrank), block fit error reduction, search Pareto property, global allocation, serialization roundtrip/portability, Pareto includes block+diag, roofline, lowrank fit, search includes lowrank |
+| `tests/test_npc_compiler.py` | ✅ IMPLEMENTED | 27 unit tests (61 total repo tests passing): hardware profile, param bytes, apply correctness (diag/block/kron/lowrank/seq/add), block fit error reduction, residual `add` fit, empty `add` guard, search Pareto property, global allocation, NPC2 serialization roundtrip/portability, roofline, lowrank fit, `direct_share_fit` regularization |
 | `scripts/npc_real_model_experiment.py` | ✅ IMPLEMENTED | Single-role (k_proj) real-model experiment on Qwen2.5-0.5B layers 0-3 |
-| `scripts/npc_promax_experiment.py` | ✅ IMPLEMENTED | Multi-role/multi-seed pro-max experiment (7 roles × 6 layers × 3 seeds) with SVD and direct-share baselines, falsification checks |
+| `scripts/npc_promax_experiment.py` | ✅ IMPLEMENTED | Multi-role/multi-seed pro-max experiment (7 roles × 6 layers × 3 seeds) with SVD and regularized `direct_share_fit(..., rcond=1e-5)` baselines, falsification checks |
 | `research/npc_research_plan.md` | ✅ IMPLEMENTED | Phases 1-9 research plan with prior-art, hardware, math design, alternatives, experimental design, metrics, validation, deliverables |
 | `research/npc_architecture.md` | ✅ IMPLEMENTED | Architecture diagram, operator primitives, search space, Pareto filter, global allocation, falsification criteria, evidence classification, file layout |
-| `research/npc_results_tables.md` | ✅ IMPLEMENTED | Blank + measured results tables (hardware, prior-art, CNO-E synthetic, EXP-6, NPC pro-max blank, 32B accounting theoretical, falsification criteria, deliverables checklist) |
+| `research/npc_results_tables.md` | ✅ IMPLEMENTED | Measured results tables (hardware, prior-art, CNO-E synthetic, EXP-6, NPC pro-max Table 5 populated with exact mixed-seed labels, 32B accounting theoretical, falsification criteria, deliverables checklist) |
+| `research/npc_promax_run/report.json` | ✅ GENERATED (`ebd8e6b`) | Real selected-projection results (`COMPONENT_EVALUATED`, peak RSS 1,785.06 MB); refresh re-run pending for `ebb0c32` `direct_share_fit` `rcond=1e-5` and `"add"` residual-fit fixes |
 | `research/npc_implementation_roadmap.md` | ✅ IMPLEMENTED | This document |
 
 ---
 
 ## Pending Implementation (NEXT STEPS — gated on authorization)
 
-### P1: Complete Pro-Max Experiment Results
-| File | Action |
-|------|--------|
-| `research/npc_promax_run/report.json` | Generate by running `scripts/npc_promax_experiment.py` (in progress) |
-| `research/npc_results_tables.md` | Fill Table 5 with measured results from report.json |
+### P1: Pro-Max Experiment Results (COMPLETED at `ebd8e6b`; optional refresh for `ebb0c32`)
+| File | Status / Action |
+|------|-----------------|
+| `research/npc_promax_run/report.json` | ✅ Generated at `ebd8e6b` (optional re-run to refresh with `ebb0c32` `direct_share_fit(..., rcond=1e-5)` and `"add"` residual-fit fixes) |
+| `research/npc_results_tables.md` | ✅ Table 5 filled with measured results from `report.json` and mixed-seed counts |
 
 ### P2: Expand Experiment Coverage
 | File | Action |

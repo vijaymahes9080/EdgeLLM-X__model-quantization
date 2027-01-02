@@ -149,12 +149,16 @@ FILE LAYOUT
   src/npc/__init__.py          — package exports
   src/npc/hardware_aware_compiler.py — compiler core (OpNode, search, Pareto,
                                    knapsack, NPC2 serialization)
-  tests/test_npc_compiler.py   — 17 unit tests (diag, block, kron, butterfly,
-                                   lowrank, seq, add, Pareto, serialization,
-                                   hardware profile, roofline)
+  tests/test_npc_compiler.py   — 27 unit tests (diag, block, kron, butterfly,
+                                   lowrank, seq, add residual fit, Pareto,
+                                   NPC2 serialization, hardware profile,
+                                   roofline, direct_share_fit)
   scripts/npc_real_model_experiment.py — single-role real model experiment
   scripts/npc_promax_experiment.py — multi-role/multi-seed pro-max experiment
   research/npc_research_plan.md  — phases 1-9 research plan
   research/npc_architecture.md   — this document
+  research/npc_implementation_roadmap.md — file-by-file implementation roadmap
+  research/npc_results_tables.md — measured results tables (Tables 1-8)
   research/npc_real_model_run/report.json — real model results
-  research/npc_promax_run/report.json — pro-max results (pending)
+  research/npc_promax_run/report.json — pro-max results (generated at ebd8e6b;
+                                        re-run pending for ebb0c32 fixes)
