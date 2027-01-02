@@ -1,0 +1,1289 @@
+{
+  "metadata": {
+    "model": "Qwen2.5-0.5B",
+    "model_path": "D:\\current project\\quant\\models\\qwen2.5-0.5b\\model.safetensors",
+    "weights_bytes": 988097824,
+    "weights_sha256": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+    "runtime_dtype": "float32",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.10",
+    "torch": "2.14.1+cpu",
+    "cpu_threads": 8,
+    "hidden_size": 896,
+    "splits": {
+      "calibration": 24,
+      "validation": 12,
+      "test": 24,
+      "test_tamil_rare_tokens": 279,
+      "test_total_tokens": 792
+    },
+    "widths": [
+      672,
+      448
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "hutchinson_probes": 8,
+    "offline_socket_guard": true
+  },
+  "baseline_b0": {
+    "ppl": 14.14974946740867,
+    "tamil_rare_ppl": 8.61840951531379,
+    "tokens": 792,
+    "tamil_rare_tokens": 279,
+    "mean_kl": 0.0,
+    "mean_latency_ms": 627.6783833332047,
+    "peak_rss_mb": 2725.79296875
+  },
+  "gate_a_identity": {
+    "L12_single": {
+      "identity_r896": {
+        "orthogonality_err": 0.0,
+        "local_mse": 6.808081476212237e-15,
+        "test_ppl": 14.14975110307575,
+        "rel_ppl_delta_pct": 1.1559689340491956e-05,
+        "mean_kl": 6.303651293429272e-10,
+        "original_bytes": 59649536,
+        "native_narrow_bytes": 59642368,
+        "adapter_bytes": 6422528,
+        "total_wrapped_bytes": 66064896,
+        "pass_1e4": true
+      },
+      "ortho_rot_r896": {
+        "orthogonality_err": 1.0728836059570312e-06,
+        "local_mse": 5.640184553450675e-11,
+        "test_ppl": 14.149741289076095,
+        "rel_ppl_delta_pct": -5.779842670396828e-05,
+        "mean_kl": 2.6585868770216665e-09,
+        "original_bytes": 59649536,
+        "native_narrow_bytes": 59642368,
+        "adapter_bytes": 6422528,
+        "total_wrapped_bytes": 66064896,
+        "pass_1e4": true
+      }
+    },
+    "L8_11_group": {
+      "identity_r896": {
+        "orthogonality_err": 0.0,
+        "local_mse": 4.013727489559271e-14,
+        "test_ppl": 14.149750353394982,
+        "rel_ppl_delta_pct": 6.261498225903147e-06,
+        "mean_kl": -2.563825389924517e-09,
+        "original_bytes": 238598144,
+        "native_narrow_bytes": 238569472,
+        "adapter_bytes": 6422528,
+        "total_wrapped_bytes": 244992000,
+        "pass_1e4": true
+      },
+      "ortho_rot_r896": {
+        "orthogonality_err": 1.0728836059570312e-06,
+        "local_mse": 5.649654211623755e-11,
+        "test_ppl": 14.149734201191686,
+        "rel_ppl_delta_pct": -0.00010789036950125504,
+        "mean_kl": -3.5706329475629268e-09,
+        "original_bytes": 238598144,
+        "native_narrow_bytes": 238569472,
+        "adapter_bytes": 6422528,
+        "total_wrapped_bytes": 244992000,
+        "pass_1e4": true
+      }
+    }
+  },
+  "experiments": {
+    "L12_single": {
+      "layer_indices": [
+        12
+      ],
+      "sensitivity_ms": 1278.139400001237,
+      "cal_tokens": 911,
+      "widths": {
+        "672": {
+          "B1": {
+            "num_seeds": 3,
+            "original_bytes": 59649536,
+            "native_narrow_bytes": 44732928,
+            "adapter_bytes": 4816896,
+            "total_wrapped_bytes": 49549824,
+            "local_mse": {
+              "mean": 20.60816528149346,
+              "std": 1.275889498642983,
+              "ci95": 1.4438048851755763
+            },
+            "test_ppl": {
+              "mean": 281.89106960758,
+              "std": 43.07121044996094,
+              "ci95": 48.739662897311625
+            },
+            "rel_ppl_delta_pct": {
+              "mean": 1892.1983089302314,
+              "std": 304.39556932910716,
+              "ci95": 344.45601322888723
+            },
+            "tamil_rare_delta_pct": {
+              "mean": 1879.2794326386659,
+              "std": 189.5035735466104,
+              "ci95": 214.44348083108184
+            },
+            "mean_kl": {
+              "mean": 3.2647084017795343,
+              "std": 0.08287545918273316,
+              "ci95": 0.09378241058999508
+            },
+            "mean_latency_ms": {
+              "mean": 615.3351236110008,
+              "std": 35.989646178488094,
+              "ci95": 40.7261185420114
+            },
+            "peak_rss_mb": 2780.15625,
+            "seeds": [
+              {
+                "seed": 0,
+                "orthogonality_err": 1.0728836059570312e-06,
+                "original_bytes": 59649536,
+                "native_narrow_bytes": 44732928,
+                "adapter_bytes": 4816896,
+                "total_wrapped_bytes": 49549824,
+                "local_mse": 21.173895699637278,
+                "test_ppl": 236.28031814594104,
+                "rel_ppl_delta_pct": 1569.8551355285056,
+                "tamil_rare_ppl": 151.7607280268827,
+                "tamil_rare_delta_pct": 1660.8901939183056,
+                "mean_kl": 3.206112827917542,
+                "mean_latency_ms": 601.2979791662474,
+                "peak_rss_mb": 2780.15625
+              },
+              {
+                "seed": 1,
+                "orthogonality_err": 9.5367431640625e-07,
+                "original_bytes": 59649536,
+                "native_narrow_bytes": 44732928,
+                "adapter_bytes": 4816896,
+                "total_wrapped_bytes": 49549824,
+                "local_mse": 19.147227140367868,
+                "test_ppl": 287.52455892620605,
+                "rel_ppl_delta_pct": 1932.0116592061622,
+                "tamil_rare_ppl": 178.9691062914664,
+                "tamil_rare_delta_pct": 1976.59088342764,
+                "mean_kl": 3.359529167714745,
+                "mean_latency_ms": 588.4793166666592,
+                "peak_rss_mb": 2767.0
+              },
+              {
+                "seed": 2,
+                "orthogonality_err": 1.0728836059570312e-06,
+                "original_bytes": 59649536,
+                "native_narrow_bytes": 44732928,
+                "adapter_bytes": 4816896,
+                "total_wrapped_bytes": 49549824,
+                "local_mse": 21.50337300447523,
+                "test_ppl": 321.8683317505929,
+                "rel_ppl_delta_pct": 2174.7281320560273,
+                "tamil_rare_ppl": 181.01738655318962,
+                "tamil_rare_delta_pct": 2000.357220570052,
+                "mean_kl": 3.228483209706316,
+                "mean_latency_ms": 656.228075000096,
+                "peak_rss_mb": 2750.8359375
+              }
+            ]
+          },
+          "B3": {
+            "num_seeds": 1,
+            "original_bytes": 59649536,
+            "native_narrow_bytes": 44732928,
+            "adapter_bytes": 4816896,
+            "total_wrapped_bytes": 49549824,
+            "local_mse": {
+              "mean": 0.018203455193036077,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "test_ppl": {
+              "mean": 14.416182790935387,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "rel_ppl_delta_pct": {
+              "mean": 1.8829543529402935,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "tamil_rare_delta_pct": {
+              "mean": 0.6035930741072835,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "mean_kl": {
+              "mean": 0.06265742602673444,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "mean_latency_ms": {
+              "mean": 590.9176666670343,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "peak_rss_mb": 2739.8203125,
+            "seeds": [
+              {
+                "seed": 0,
+                "orthogonality_err": 2.0265579223632812e-06,
+                "original_bytes": 59649536,
+                "native_narrow_bytes": 44732928,
+                "adapter_bytes": 4816896,
+                "total_wrapped_bytes": 49549824,
+                "local_mse": 0.018203455193036077,
+                "test_ppl": 14.416182790935387,
+                "rel_ppl_delta_pct": 1.8829543529402935,
+                "tamil_rare_ppl": 8.670429638246427,
+                "tamil_rare_delta_pct": 0.6035930741072835,
+                "mean_kl": 0.06265742602673444,
+                "mean_latency_ms": 590.9176666670343,
+                "peak_rss_mb": 2739.8203125
+              }
+            ]
+          },
+          "B5": {
+            "num_seeds": 1,
+            "original_bytes": 59649536,
+            "native_narrow_bytes": 44732928,
+            "adapter_bytes": 4816896,
+            "total_wrapped_bytes": 49549824,
+            "local_mse": {
+              "mean": 0.02412936759262192,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "test_ppl": {
+              "mean": 14.315436360478907,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "rel_ppl_delta_pct": {
+              "mean": 1.1709528387895942,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "tamil_rare_delta_pct": {
+              "mean": 1.0599992120875352,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "mean_kl": {
+              "mean": 0.06754669983579654,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "mean_latency_ms": {
+              "mean": 579.0195499998845,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "peak_rss_mb": 2766.078125,
+            "seeds": [
+              {
+                "seed": 0,
+                "orthogonality_err": 1.6093254089355469e-06,
+                "original_bytes": 59649536,
+                "native_narrow_bytes": 44732928,
+                "adapter_bytes": 4816896,
+                "total_wrapped_bytes": 49549824,
+                "local_mse": 0.02412936759262192,
+                "test_ppl": 14.315436360478907,
+                "rel_ppl_delta_pct": 1.1709528387895942,
+                "tamil_rare_ppl": 8.709764588270593,
+                "tamil_rare_delta_pct": 1.0599992120875352,
+                "mean_kl": 0.06754669983579654,
+                "mean_latency_ms": 579.0195499998845,
+                "peak_rss_mb": 2766.078125
+              }
+            ]
+          },
+          "Neg": {
+            "num_seeds": 3,
+            "original_bytes": 59649536,
+            "native_narrow_bytes": 44732928,
+            "adapter_bytes": 4816896,
+            "total_wrapped_bytes": 49549824,
+            "local_mse": {
+              "mean": 0.019897357088511064,
+              "std": 0.000278373629493108,
+              "ci95": 0.0003150094162493525
+            },
+            "test_ppl": {
+              "mean": 14.323613557725496,
+              "std": 0.09040725600001026,
+              "ci95": 0.10230544103307063
+            },
+            "rel_ppl_delta_pct": {
+              "mean": 1.2287432418311743,
+              "std": 0.6389318496998597,
+              "ci95": 0.7230194518193576
+            },
+            "tamil_rare_delta_pct": {
+              "mean": 0.4745128809344874,
+              "std": 0.38359218913719023,
+              "ci95": 0.43407542516849346
+            },
+            "mean_kl": {
+              "mean": 0.06637355406778027,
+              "std": 0.0006864996044338691,
+              "ci95": 0.0007768474335801933
+            },
+            "mean_latency_ms": {
+              "mean": 562.3433652778355,
+              "std": 14.422439325412864,
+              "ci95": 16.320526484720396
+            },
+            "peak_rss_mb": 2750.8984375,
+            "seeds": [
+              {
+                "seed": 0,
+                "orthogonality_err": 2.2649765014648438e-06,
+                "original_bytes": 59649536,
+                "native_narrow_bytes": 44732928,
+                "adapter_bytes": 4816896,
+                "total_wrapped_bytes": 49549824,
+                "local_mse": 0.019858911299571937,
+                "test_ppl": 14.222937504577466,
+                "rel_ppl_delta_pct": 0.5172391026241926,
+                "tamil_rare_ppl": 8.623556537761475,
+                "tamil_rare_delta_pct": 0.05972125643994885,
+                "mean_kl": 0.06714228201996196,
+                "mean_latency_ms": 578.8572166664684,
+                "peak_rss_mb": 2745.3125
+              },
+              {
+                "seed": 1,
+                "orthogonality_err": 9.5367431640625e-07,
+                "original_bytes": 59649536,
+                "native_narrow_bytes": 44732928,
+                "adapter_bytes": 4816896,
+                "total_wrapped_bytes": 49549824,
+                "local_mse": 0.020192955304928522,
+                "test_ppl": 14.350040892562287,
+                "rel_ppl_delta_pct": 1.4155121658864098,
+                "tamil_rare_ppl": 8.688775331869245,
+                "tamil_rare_delta_pct": 0.8164594224772467,
+                "mean_kl": 0.06582163500063347,
+                "mean_latency_ms": 555.9509208333111,
+                "peak_rss_mb": 2731.6484375
+              },
+              {
+                "seed": 2,
+                "orthogonality_err": 1.3113021850585938e-06,
+                "original_bytes": 59649536,
+                "native_narrow_bytes": 44732928,
+                "adapter_bytes": 4816896,
+                "total_wrapped_bytes": 49549824,
+                "local_mse": 0.019640204661032733,
+                "test_ppl": 14.397862276036737,
+                "rel_ppl_delta_pct": 1.753478456982921,
+                "tamil_rare_ppl": 8.665583066156191,
+                "tamil_rare_delta_pct": 0.5473579638862667,
+                "mean_kl": 0.06615674518274539,
+                "mean_latency_ms": 552.221958333727,
+                "peak_rss_mb": 2750.8984375
+              }
+            ]
+          }
+        },
+        "448": {
+          "B1": {
+            "num_seeds": 3,
+            "original_bytes": 59649536,
+            "native_narrow_bytes": 29823488,
+            "adapter_bytes": 3211264,
+            "total_wrapped_bytes": 33034752,
+            "local_mse": {
+              "mean": 40.35134032861191,
+              "std": 1.6594999655199503,
+              "ci95": 1.8779009935537112
+            },
+            "test_ppl": {
+              "mean": 41108.351768823755,
+              "std": 39089.74846657441,
+              "ci95": 44234.21452747374
+            },
+            "rel_ppl_delta_pct": {
+              "mean": 290423.53091840417,
+              "std": 276257.5306128947,
+              "ci95": 312614.8249434314
+            },
+            "tamil_rare_delta_pct": {
+              "mean": 713690.5490870858,
+              "std": 607125.875260302,
+              "ci95": 687027.6035265041
+            },
+            "mean_kl": {
+              "mean": 7.90546632696081,
+              "std": 0.7148664799332982,
+              "ci95": 0.8089475750632946
+            },
+            "mean_latency_ms": {
+              "mean": 568.922175000201,
+              "std": 16.409364353554263,
+              "ci95": 18.5689438164402
+            },
+            "peak_rss_mb": 2739.87890625,
+            "seeds": [
+              {
+                "seed": 0,
+                "orthogonality_err": 1.0728836059570312e-06,
+                "original_bytes": 59649536,
+                "native_narrow_bytes": 29823488,
+                "adapter_bytes": 3211264,
+                "total_wrapped_bytes": 33034752,
+                "local_mse": 40.808624267578125,
+                "test_ppl": 20300.630593323345,
+                "rel_ppl_delta_pct": 143369.8942202623,
+                "tamil_rare_ppl": 46653.60885905565,
+                "tamil_rare_delta_pct": 541225.0411941818,
+                "mean_kl": 7.597417898852416,
+                "mean_latency_ms": 550.6051625000813,
+                "peak_rss_mb": 2734.63671875
+              },
+              {
+                "seed": 1,
+                "orthogonality_err": 9.5367431640625e-07,
+                "original_bytes": 59649536,
+                "native_narrow_bytes": 29823488,
+                "adapter_bytes": 3211264,
+                "total_wrapped_bytes": 33034752,
+                "local_mse": 38.51114361760329,
+                "test_ppl": 16823.777831619816,
+                "rel_ppl_delta_pct": 118798.06155487258,
+                "tamil_rare_ppl": 18232.777218032847,
+                "tamil_rare_delta_pct": 211456.17153763206,
+                "mean_kl": 7.396268324418501,
+                "mean_latency_ms": 573.8815708336915,
+                "peak_rss_mb": 2736.56640625
+              },
+              {
+                "seed": 2,
+                "orthogonality_err": 1.0728836059570312e-06,
+                "original_bytes": 59649536,
+                "native_narrow_bytes": 29823488,
+                "adapter_bytes": 3211264,
+                "total_wrapped_bytes": 33034752,
+                "local_mse": 41.73425310065432,
+                "test_ppl": 86200.6468815281,
+                "rel_ppl_delta_pct": 609102.6369800776,
+                "tamil_rare_ppl": 119665.79172870737,
+                "tamil_rare_delta_pct": 1388390.4345294437,
+                "mean_kl": 8.722712757611516,
+                "mean_latency_ms": 582.2797916668302,
+                "peak_rss_mb": 2739.87890625
+              }
+            ]
+          },
+          "B3": {
+            "num_seeds": 1,
+            "original_bytes": 59649536,
+            "native_narrow_bytes": 29823488,
+            "adapter_bytes": 3211264,
+            "total_wrapped_bytes": 33034752,
+            "local_mse": {
+              "mean": 0.03673602920286462,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "test_ppl": {
+              "mean": 15.458872169481369,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "rel_ppl_delta_pct": {
+              "mean": 9.251914354300201,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "tamil_rare_delta_pct": {
+              "mean": 1.78083125960653,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "mean_kl": {
+              "mean": 0.16352510693097355,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "mean_latency_ms": {
+              "mean": 554.5856750006047,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "peak_rss_mb": 2745.5625,
+            "seeds": [
+              {
+                "seed": 0,
+                "orthogonality_err": 9.5367431640625e-07,
+                "original_bytes": 59649536,
+                "native_narrow_bytes": 29823488,
+                "adapter_bytes": 3211264,
+                "total_wrapped_bytes": 33034752,
+                "local_mse": 0.03673602920286462,
+                "test_ppl": 15.458872169481369,
+                "rel_ppl_delta_pct": 9.251914354300201,
+                "tamil_rare_ppl": 8.771888846043401,
+                "tamil_rare_delta_pct": 1.78083125960653,
+                "mean_kl": 0.16352510693097355,
+                "mean_latency_ms": 554.5856750006047,
+                "peak_rss_mb": 2745.5625
+              }
+            ]
+          },
+          "B5": {
+            "num_seeds": 1,
+            "original_bytes": 59649536,
+            "native_narrow_bytes": 29823488,
+            "adapter_bytes": 3211264,
+            "total_wrapped_bytes": 33034752,
+            "local_mse": {
+              "mean": 0.05193276432048039,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "test_ppl": {
+              "mean": 15.351686184828742,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "rel_ppl_delta_pct": {
+              "mean": 8.494402817438646,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "tamil_rare_delta_pct": {
+              "mean": 3.4618160901465287,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "mean_kl": {
+              "mean": 0.18641501755425424,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "mean_latency_ms": {
+              "mean": 678.1688250001329,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "peak_rss_mb": 2726.6875,
+            "seeds": [
+              {
+                "seed": 0,
+                "orthogonality_err": 1.6093254089355469e-06,
+                "original_bytes": 59649536,
+                "native_narrow_bytes": 29823488,
+                "adapter_bytes": 3211264,
+                "total_wrapped_bytes": 33034752,
+                "local_mse": 0.05193276432048039,
+                "test_ppl": 15.351686184828742,
+                "rel_ppl_delta_pct": 8.494402817438646,
+                "tamil_rare_ppl": 8.916763002629642,
+                "tamil_rare_delta_pct": 3.4618160901465287,
+                "mean_kl": 0.18641501755425424,
+                "mean_latency_ms": 678.1688250001329,
+                "peak_rss_mb": 2726.6875
+              }
+            ]
+          },
+          "Neg": {
+            "num_seeds": 3,
+            "original_bytes": 59649536,
+            "native_narrow_bytes": 29823488,
+            "adapter_bytes": 3211264,
+            "total_wrapped_bytes": 33034752,
+            "local_mse": {
+              "mean": 0.04055671398045302,
+              "std": 0.0004250521967628801,
+              "ci95": 0.00048099184043255363
+            },
+            "test_ppl": {
+              "mean": 15.491247952350037,
+              "std": 0.05899924863932531,
+              "ci95": 0.06676393488444426
+            },
+            "rel_ppl_delta_pct": {
+              "mean": 9.480722524672684,
+              "std": 0.41696320330772824,
+              "ci95": 0.4718382826368957
+            },
+            "tamil_rare_delta_pct": {
+              "mean": 2.0105426114780998,
+              "std": 0.412012087567842,
+              "ci95": 0.4662355677466796
+            },
+            "mean_kl": {
+              "mean": 0.1717319336503443,
+              "std": 0.002288038686116644,
+              "ci95": 0.0025891595126376152
+            },
+            "mean_latency_ms": {
+              "mean": 605.6897819443192,
+              "std": 6.387713854821608,
+              "ci95": 7.228378694631613
+            },
+            "peak_rss_mb": 2747.828125,
+            "seeds": [
+              {
+                "seed": 0,
+                "orthogonality_err": 2.2649765014648438e-06,
+                "original_bytes": 59649536,
+                "native_narrow_bytes": 29823488,
+                "adapter_bytes": 3211264,
+                "total_wrapped_bytes": 33034752,
+                "local_mse": 0.04024803246102747,
+                "test_ppl": 15.555689600102273,
+                "rel_ppl_delta_pct": 9.936148593527582,
+                "tamil_rare_ppl": 8.832303737871012,
+                "tamil_rare_delta_pct": 2.481829416171976,
+                "mean_kl": 0.1693022928454659,
+                "mean_latency_ms": 607.0974875001411,
+                "peak_rss_mb": 2737.54296875
+              },
+              {
+                "seed": 1,
+                "orthogonality_err": 9.5367431640625e-07,
+                "original_bytes": 59649536,
+                "native_narrow_bytes": 29823488,
+                "adapter_bytes": 3211264,
+                "total_wrapped_bytes": 33034752,
+                "local_mse": 0.041041518292841125,
+                "test_ppl": 15.439886416203016,
+                "rel_ppl_delta_pct": 9.1177370437967,
+                "tamil_rare_ppl": 8.776230398275265,
+                "tamil_rare_delta_pct": 1.8312065895806928,
+                "mean_kl": 0.17384550607565677,
+                "mean_latency_ms": 611.2562291665805,
+                "peak_rss_mb": 2747.828125
+              },
+              {
+                "seed": 2,
+                "orthogonality_err": 1.3113021850585938e-06,
+                "original_bytes": 59649536,
+                "native_narrow_bytes": 29823488,
+                "adapter_bytes": 3211264,
+                "total_wrapped_bytes": 33034752,
+                "local_mse": 0.04038059118749047,
+                "test_ppl": 15.47816784074482,
+                "rel_ppl_delta_pct": 9.388281936693767,
+                "tamil_rare_ppl": 8.766524797006293,
+                "tamil_rare_delta_pct": 1.7185918286816302,
+                "mean_kl": 0.17204800202991022,
+                "mean_latency_ms": 598.7156291662359,
+                "peak_rss_mb": 2736.62890625
+              }
+            ]
+          }
+        }
+      }
+    },
+    "L8_11_group": {
+      "layer_indices": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "sensitivity_ms": 4624.615700002323,
+      "cal_tokens": 911,
+      "widths": {
+        "672": {
+          "B1": {
+            "num_seeds": 3,
+            "original_bytes": 238598144,
+            "native_narrow_bytes": 178931712,
+            "adapter_bytes": 4816896,
+            "total_wrapped_bytes": 183748608,
+            "local_mse": {
+              "mean": 20.651307805023052,
+              "std": 1.257081046663828,
+              "ci95": 1.4225211181416937
+            },
+            "test_ppl": {
+              "mean": 24031.71225866201,
+              "std": 9095.496328942285,
+              "ci95": 10292.523017699039
+            },
+            "rel_ppl_delta_pct": {
+              "mean": 169738.4293942067,
+              "std": 64280.26411274685,
+              "ci95": 72739.9664665863
+            },
+            "tamil_rare_delta_pct": {
+              "mean": 388680.1983156866,
+              "std": 469102.1315182416,
+              "ci95": 530839.0341425887
+            },
+            "mean_kl": {
+              "mean": 7.615862274812127,
+              "std": 0.3616845161192853,
+              "ci95": 0.4092845593766503
+            },
+            "mean_latency_ms": {
+              "mean": 618.6642027782403,
+              "std": 17.8587178915703,
+              "ci95": 20.20904174087621
+            },
+            "peak_rss_mb": 2917.07421875,
+            "seeds": [
+              {
+                "seed": 0,
+                "orthogonality_err": 1.0728836059570312e-06,
+                "original_bytes": 238598144,
+                "native_narrow_bytes": 178931712,
+                "adapter_bytes": 4816896,
+                "total_wrapped_bytes": 183748608,
+                "local_mse": 21.208002768978684,
+                "test_ppl": 13645.43744724741,
+                "rel_ppl_delta_pct": 96335.89435047701,
+                "tamil_rare_ppl": 6246.1298459512445,
+                "tamil_rare_delta_pct": 72374.27538518199,
+                "mean_kl": 7.248256750781127,
+                "mean_latency_ms": 628.1685416670371,
+                "peak_rss_mb": 2879.46484375
+              },
+              {
+                "seed": 1,
+                "orthogonality_err": 9.5367431640625e-07,
+                "original_bytes": 238598144,
+                "native_narrow_bytes": 178931712,
+                "adapter_bytes": 4816896,
+                "total_wrapped_bytes": 183748608,
+                "local_mse": 19.21200347814907,
+                "test_ppl": 30574.673773701164,
+                "rel_ppl_delta_pct": 215979.2588174389,
+                "tamil_rare_ppl": 79957.09810215309,
+                "tamil_rare_delta_pct": 927647.7237543628,
+                "mean_kl": 7.971319699528242,
+                "mean_latency_ms": 629.7608333340273,
+                "peak_rss_mb": 2870.46875
+              },
+              {
+                "seed": 2,
+                "orthogonality_err": 1.0728836059570312e-06,
+                "original_bytes": 238598144,
+                "native_narrow_bytes": 178931712,
+                "adapter_bytes": 4816896,
+                "total_wrapped_bytes": 183748608,
+                "local_mse": 21.533917167941397,
+                "test_ppl": 27875.025555037457,
+                "rel_ppl_delta_pct": 196900.1350147041,
+                "tamil_rare_ppl": 14316.78086778053,
+                "tamil_rare_delta_pct": 166018.59580751506,
+                "mean_kl": 7.628010374127013,
+                "mean_latency_ms": 598.0632333336567,
+                "peak_rss_mb": 2917.07421875
+              }
+            ]
+          },
+          "B3": {
+            "num_seeds": 1,
+            "original_bytes": 238598144,
+            "native_narrow_bytes": 178931712,
+            "adapter_bytes": 4816896,
+            "total_wrapped_bytes": 183748608,
+            "local_mse": {
+              "mean": 0.059394540573034636,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "test_ppl": {
+              "mean": 16.48851531281223,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "rel_ppl_delta_pct": {
+              "mean": 16.5286731810374,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "tamil_rare_delta_pct": {
+              "mean": 1.2442890230264065,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "mean_kl": {
+              "mean": 0.27201379880760657,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "mean_latency_ms": {
+              "mean": 620.4696208336221,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "peak_rss_mb": 2899.66015625,
+            "seeds": [
+              {
+                "seed": 0,
+                "orthogonality_err": 2.1457672119140625e-06,
+                "original_bytes": 238598144,
+                "native_narrow_bytes": 178931712,
+                "adapter_bytes": 4816896,
+                "total_wrapped_bytes": 183748608,
+                "local_mse": 0.059394540573034636,
+                "test_ppl": 16.48851531281223,
+                "rel_ppl_delta_pct": 16.5286731810374,
+                "tamil_rare_ppl": 8.725647438872302,
+                "tamil_rare_delta_pct": 1.2442890230264065,
+                "mean_kl": 0.27201379880760657,
+                "mean_latency_ms": 620.4696208336221,
+                "peak_rss_mb": 2899.66015625
+              }
+            ]
+          },
+          "B5": {
+            "num_seeds": 1,
+            "original_bytes": 238598144,
+            "native_narrow_bytes": 178931712,
+            "adapter_bytes": 4816896,
+            "total_wrapped_bytes": 183748608,
+            "local_mse": {
+              "mean": 0.07733053135938671,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "test_ppl": {
+              "mean": 16.59747381693849,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "rel_ppl_delta_pct": {
+              "mean": 17.29871157908272,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "tamil_rare_delta_pct": {
+              "mean": 4.0192930028109135,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "mean_kl": {
+              "mean": 0.27211774569569214,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "mean_latency_ms": {
+              "mean": 587.4678208333535,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "peak_rss_mb": 2879.31640625,
+            "seeds": [
+              {
+                "seed": 0,
+                "orthogonality_err": 1.1920928955078125e-06,
+                "original_bytes": 238598144,
+                "native_narrow_bytes": 178931712,
+                "adapter_bytes": 4816896,
+                "total_wrapped_bytes": 183748608,
+                "local_mse": 0.07733053135938671,
+                "test_ppl": 16.59747381693849,
+                "rel_ppl_delta_pct": 17.29871157908272,
+                "tamil_rare_ppl": 8.964808645916387,
+                "tamil_rare_delta_pct": 4.0192930028109135,
+                "mean_kl": 0.27211774569569214,
+                "mean_latency_ms": 587.4678208333535,
+                "peak_rss_mb": 2879.31640625
+              }
+            ]
+          },
+          "Neg": {
+            "num_seeds": 3,
+            "original_bytes": 238598144,
+            "native_narrow_bytes": 178931712,
+            "adapter_bytes": 4816896,
+            "total_wrapped_bytes": 183748608,
+            "local_mse": {
+              "mean": 0.06794425948104715,
+              "std": 0.0025555255675801265,
+              "ci95": 0.0028918494137521802
+            },
+            "test_ppl": {
+              "mean": 16.676634961270704,
+              "std": 0.04125325294248045,
+              "ci95": 0.046682450314926065
+            },
+            "rel_ppl_delta_pct": {
+              "mean": 17.85816420059062,
+              "std": 0.2915475856127334,
+              "ci95": 0.3299171509887903
+            },
+            "tamil_rare_delta_pct": {
+              "mean": 3.8336990240265365,
+              "std": 1.6694327042817059,
+              "ci95": 1.8891409455735755
+            },
+            "mean_kl": {
+              "mean": 0.2844122305060878,
+              "std": 0.009294472902855337,
+              "ci95": 0.010517686207580854
+            },
+            "mean_latency_ms": {
+              "mean": 569.8719569446035,
+              "std": 6.853893203750936,
+              "ci95": 7.755910288917797
+            },
+            "peak_rss_mb": 2963.5,
+            "seeds": [
+              {
+                "seed": 0,
+                "orthogonality_err": 1.9073486328125e-06,
+                "original_bytes": 238598144,
+                "native_narrow_bytes": 178931712,
+                "adapter_bytes": 4816896,
+                "total_wrapped_bytes": 183748608,
+                "local_mse": 0.06509521177836827,
+                "test_ppl": 16.639258068152127,
+                "rel_ppl_delta_pct": 17.59401186909761,
+                "tamil_rare_ppl": 8.811964806618773,
+                "tamil_rare_delta_pct": 2.2458353941183824,
+                "mean_kl": 0.27609150999724263,
+                "mean_latency_ms": 574.5138166665432,
+                "peak_rss_mb": 2874.9765625
+              },
+              {
+                "seed": 1,
+                "orthogonality_err": 2.2649765014648438e-06,
+                "original_bytes": 238598144,
+                "native_narrow_bytes": 178931712,
+                "adapter_bytes": 4816896,
+                "total_wrapped_bytes": 183748608,
+                "local_mse": 0.06870327126078245,
+                "test_ppl": 16.66974887413067,
+                "rel_ppl_delta_pct": 17.809498412154586,
+                "tamil_rare_ppl": 8.935657156058475,
+                "tamil_rare_delta_pct": 3.681046255471826,
+                "mean_kl": 0.2944429769660487,
+                "mean_latency_ms": 573.1022166669391,
+                "peak_rss_mb": 2963.5
+              },
+              {
+                "seed": 2,
+                "orthogonality_err": 9.5367431640625e-07,
+                "original_bytes": 238598144,
+                "native_narrow_bytes": 178931712,
+                "adapter_bytes": 4816896,
+                "total_wrapped_bytes": 183748608,
+                "local_mse": 0.07003429540399075,
+                "test_ppl": 16.720897941529323,
+                "rel_ppl_delta_pct": 18.170982320519652,
+                "tamil_rare_ppl": 9.098818227689705,
+                "tamil_rare_delta_pct": 5.574215422489401,
+                "mean_kl": 0.282702204554972,
+                "mean_latency_ms": 561.9998375003282,
+                "peak_rss_mb": 2890.62890625
+              }
+            ]
+          }
+        },
+        "448": {
+          "B1": {
+            "num_seeds": 3,
+            "original_bytes": 238598144,
+            "native_narrow_bytes": 119293952,
+            "adapter_bytes": 3211264,
+            "total_wrapped_bytes": 122505216,
+            "local_mse": {
+              "mean": 40.34966089300303,
+              "std": 1.6531409291955752,
+              "ci95": 1.870705066539729
+            },
+            "test_ppl": {
+              "mean": 2482875.703144829,
+              "std": 3075955.620425786,
+              "ci95": 3480771.4587176125
+            },
+            "rel_ppl_delta_pct": {
+              "mean": 17547035.437723998,
+              "std": 21738587.156689104,
+              "ci95": 24599527.127564527
+            },
+            "tamil_rare_delta_pct": {
+              "mean": 123411805.19856186,
+              "std": 136139424.17379424,
+              "ci95": 154056261.06035906
+            },
+            "mean_kl": {
+              "mean": 11.773306310377537,
+              "std": 1.1572788056806347,
+              "ci95": 1.3095842507748394
+            },
+            "mean_latency_ms": {
+              "mean": 548.5841222225139,
+              "std": 6.620765225939831,
+              "ci95": 7.492101147457843
+            },
+            "peak_rss_mb": 2842.17578125,
+            "seeds": [
+              {
+                "seed": 0,
+                "orthogonality_err": 1.0728836059570312e-06,
+                "original_bytes": 238598144,
+                "native_narrow_bytes": 119293952,
+                "adapter_bytes": 3211264,
+                "total_wrapped_bytes": 122505216,
+                "local_mse": 40.796018199760375,
+                "test_ppl": 850343.596531802,
+                "rel_ppl_delta_pct": 6009501.78475535,
+                "tamil_rare_ppl": 7620402.351040006,
+                "tamil_rare_delta_pct": 88419954.04244883,
+                "mean_kl": 11.35187690426605,
+                "mean_latency_ms": 551.6952750005354,
+                "peak_rss_mb": 2835.61328125
+              },
+              {
+                "seed": 1,
+                "orthogonality_err": 9.5367431640625e-07,
+                "original_bytes": 238598144,
+                "native_narrow_bytes": 119293952,
+                "adapter_bytes": 3211264,
+                "total_wrapped_bytes": 122505216,
+                "local_mse": 38.519171193868175,
+                "test_ppl": 567359.889338376,
+                "rel_ppl_delta_pct": 4009581.5187094626,
+                "tamil_rare_ppl": 705328.9065385574,
+                "tamil_rare_delta_pct": 8183879.947637436,
+                "mean_kl": 10.885798733643812,
+                "mean_latency_ms": 553.0762791668167,
+                "peak_rss_mb": 2817.3203125
+              },
+              {
+                "seed": 2,
+                "orthogonality_err": 1.0728836059570312e-06,
+                "original_bytes": 238598144,
+                "native_narrow_bytes": 119293952,
+                "adapter_bytes": 3211264,
+                "total_wrapped_bytes": 122505216,
+                "local_mse": 41.73379328538056,
+                "test_ppl": 6030923.6235643085,
+                "rel_ppl_delta_pct": 42622023.009707175,
+                "tamil_rare_ppl": 23582698.884410106,
+                "tamil_rare_delta_pct": 273631581.60559934,
+                "mean_kl": 13.082243293222755,
+                "mean_latency_ms": 540.9808125001897,
+                "peak_rss_mb": 2842.17578125
+              }
+            ]
+          },
+          "B3": {
+            "num_seeds": 1,
+            "original_bytes": 238598144,
+            "native_narrow_bytes": 119293952,
+            "adapter_bytes": 3211264,
+            "total_wrapped_bytes": 122505216,
+            "local_mse": {
+              "mean": 0.10129282755010269,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "test_ppl": {
+              "mean": 21.69315952298265,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "rel_ppl_delta_pct": {
+              "mean": 53.31126231562495,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "tamil_rare_delta_pct": {
+              "mean": 17.493188172992753,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "mean_kl": {
+              "mean": 0.548904021581014,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "mean_latency_ms": {
+              "mean": 543.8521541668706,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "peak_rss_mb": 2837.9375,
+            "seeds": [
+              {
+                "seed": 0,
+                "orthogonality_err": 2.1457672119140625e-06,
+                "original_bytes": 238598144,
+                "native_narrow_bytes": 119293952,
+                "adapter_bytes": 3211264,
+                "total_wrapped_bytes": 122505216,
+                "local_mse": 0.10129282755010269,
+                "test_ppl": 21.69315952298265,
+                "rel_ppl_delta_pct": 53.31126231562495,
+                "tamil_rare_ppl": 10.126044109346743,
+                "tamil_rare_delta_pct": 17.493188172992753,
+                "mean_kl": 0.548904021581014,
+                "mean_latency_ms": 543.8521541668706,
+                "peak_rss_mb": 2837.9375
+              }
+            ]
+          },
+          "B5": {
+            "num_seeds": 1,
+            "original_bytes": 238598144,
+            "native_narrow_bytes": 119293952,
+            "adapter_bytes": 3211264,
+            "total_wrapped_bytes": 122505216,
+            "local_mse": {
+              "mean": 0.1513066916238694,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "test_ppl": {
+              "mean": 20.753827655141684,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "rel_ppl_delta_pct": {
+              "mean": 46.67275701908565,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "tamil_rare_delta_pct": {
+              "mean": 15.773436274242997,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "mean_kl": {
+              "mean": 0.5423572063446045,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "mean_latency_ms": {
+              "mean": 562.184525000248,
+              "std": 0.0,
+              "ci95": 0.0
+            },
+            "peak_rss_mb": 2839.8984375,
+            "seeds": [
+              {
+                "seed": 0,
+                "orthogonality_err": 1.1920928955078125e-06,
+                "original_bytes": 238598144,
+                "native_narrow_bytes": 119293952,
+                "adapter_bytes": 3211264,
+                "total_wrapped_bytes": 122505216,
+                "local_mse": 0.1513066916238694,
+                "test_ppl": 20.753827655141684,
+                "rel_ppl_delta_pct": 46.67275701908565,
+                "tamil_rare_ppl": 9.977828848065105,
+                "tamil_rare_delta_pct": 15.773436274242997,
+                "mean_kl": 0.5423572063446045,
+                "mean_latency_ms": 562.184525000248,
+                "peak_rss_mb": 2839.8984375
+              }
+            ]
+          },
+          "Neg": {
+            "num_seeds": 3,
+            "original_bytes": 238598144,
+            "native_narrow_bytes": 119293952,
+            "adapter_bytes": 3211264,
+            "total_wrapped_bytes": 122505216,
+            "local_mse": {
+              "mean": 0.12143972407536012,
+              "std": 0.006200076998139202,
+              "ci95": 0.007016047602789267
+            },
+            "test_ppl": {
+              "mean": 22.31439434785283,
+              "std": 0.45276715586907973,
+              "ci95": 0.5123542690696196
+            },
+            "rel_ppl_delta_pct": {
+              "mean": 57.7016921695321,
+              "std": 3.199824540441118,
+              "ci95": 3.6209423371751703
+            },
+            "tamil_rare_delta_pct": {
+              "mean": 20.20438572354332,
+              "std": 2.5532169624103416,
+              "ci95": 2.8892369810723735
+            },
+            "mean_kl": {
+              "mean": 0.6129248573723867,
+              "std": 0.023403662867850193,
+              "ci95": 0.026483737671282054
+            },
+            "mean_latency_ms": {
+              "mean": 588.2519138887498,
+              "std": 18.942145910600523,
+              "ci95": 21.435055959408185
+            },
+            "peak_rss_mb": 2825.7109375,
+            "seeds": [
+              {
+                "seed": 0,
+                "orthogonality_err": 1.9073486328125e-06,
+                "original_bytes": 238598144,
+                "native_narrow_bytes": 119293952,
+                "adapter_bytes": 3211264,
+                "total_wrapped_bytes": 122505216,
+                "local_mse": 0.1142805020014445,
+                "test_ppl": 21.985545516577005,
+                "rel_ppl_delta_pct": 55.377631011889235,
+                "tamil_rare_ppl": 10.19975011121773,
+                "tamil_rare_delta_pct": 18.34840399605176,
+                "mean_kl": 0.6045300057440093,
+                "mean_latency_ms": 608.9977083333906,
+                "peak_rss_mb": 2815.34765625
+              },
+              {
+                "seed": 1,
+                "orthogonality_err": 2.2649765014648438e-06,
+                "original_bytes": 238598144,
+                "native_narrow_bytes": 119293952,
+                "adapter_bytes": 3211264,
+                "total_wrapped_bytes": 122505216,
+                "local_mse": 0.12500888259470963,
+                "test_ppl": 22.126835905868145,
+                "rel_ppl_delta_pct": 56.376167343691975,
+                "tamil_rare_ppl": 10.268713276649327,
+                "tamil_rare_delta_pct": 19.14858836080095,
+                "mean_kl": 0.5948764681816101,
+                "mean_latency_ms": 583.8801749999524,
+                "peak_rss_mb": 2825.7109375
+              },
+              {
+                "seed": 2,
+                "orthogonality_err": 9.5367431640625e-07,
+                "original_bytes": 238598144,
+                "native_narrow_bytes": 119293952,
+                "adapter_bytes": 3211264,
+                "total_wrapped_bytes": 122505216,
+                "local_mse": 0.12502978762992623,
+                "test_ppl": 22.830801621113338,
+                "rel_ppl_delta_pct": 61.35127815301511,
+                "tamil_rare_ppl": 10.610655263199986,
+                "tamil_rare_delta_pct": 23.116164813777242,
+                "mean_kl": 0.6393680981915406,
+                "mean_latency_ms": 571.8778583329064,
+                "peak_rss_mb": 2817.26171875
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "verdict": {
+    "gate_a_correctness": "PASS",
+    "gate_b_mechanism_vs_b1_and_neg": "PASS",
+    "gate_c_distinct_vs_b3_slicegpt": "FAIL",
+    "gate_c_tamil_rare_vs_b3": "FAIL",
+    "gate_d_quality_le_2pct": "FAIL",
+    "gate_e_native_narrow_runtime": "PASS",
+    "gate_f_2gb_physical_ram": "PENDING VALIDATION",
+    "gate_g_offline": "PASS",
+    "stop_go": "STOP"
+  }
+}
