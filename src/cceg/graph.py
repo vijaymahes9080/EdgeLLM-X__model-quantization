@@ -127,6 +127,8 @@ class ExpertGraph:
             errors.append(f"active_fraction={self.active_fraction} must be in [0, 1]")
         if self.resident_bytes < 0:
             errors.append(f"resident_bytes={self.resident_bytes} must be non-negative")
+        if self.mode == "B5-Oracle" and not self.diagnostic_only:
+            errors.append("B5-Oracle graphs must be flagged diagnostic_only=True")
 
         node_map: dict[str, ExpertNode] = {}
         seen_layer_expert: set[tuple[int, int]] = set()
@@ -138,6 +140,11 @@ class ExpertGraph:
                 errors.append(f"Duplicate node_id {node.node_id!r}")
                 continue
             node_map[node.node_id] = node
+
+            if node.layer_idx < 0:
+                errors.append(
+                    f"Node {node.node_id} has negative layer_idx {node.layer_idx}"
+                )
 
             key = (node.layer_idx, node.expert_idx)
             if key in seen_layer_expert:
@@ -166,12 +173,19 @@ class ExpertGraph:
             )
 
         # Dependency validity and strict forward-layer DAG property
-        for src_id, deps in self.dependencies.items():
+        # (validate both graph.dependencies and per-node node.dependencies)
+        all_dep_sources: set[str] = set(self.dependencies.keys()) | set(node_map.keys())
+        for src_id in sorted(all_dep_sources):
             if src_id not in node_map:
                 errors.append(f"Dependency source {src_id!r} not in nodes")
                 continue
-            src_layer = node_map[src_id].layer_idx
-            for dep_id in deps:
+            src_node = node_map[src_id]
+            src_layer = src_node.layer_idx
+            graph_deps = self.dependencies.get(src_id, ())
+            combined_deps = list(graph_deps) + [
+                d for d in src_node.dependencies if d not in graph_deps
+            ]
+            for dep_id in combined_deps:
                 if dep_id not in node_map:
                     errors.append(
                         f"Node {src_id!r} depends on missing node {dep_id!r}"
@@ -583,7 +597,35 @@ class GraphExecutor:
             }
         )
 
-    def _validate_and_admit(self, graph: ExpertGraph) -> tuple[bool, str]:
+    def _union_resident_bytes(
+        self,
+        *,
+        override_request_id: str | None = None,
+        override_graph: ExpertGraph | None = None,
+    ) -> int:
+        """Compute total resident bytes across the union of active experts for all requests."""
+        node_bytes: dict[tuple[int, int], int] = {}
+        for req_id, st in self._requests.items():
+            if req_id == override_request_id:
+                continue
+            g = st.active_graph
+            if g is None:
+                continue
+            for n in g.nodes:
+                key = (n.layer_idx, n.expert_idx)
+                node_bytes[key] = max(node_bytes.get(key, 0), n.resident_bytes)
+        if override_graph is not None:
+            for n in override_graph.nodes:
+                key = (n.layer_idx, n.expert_idx)
+                node_bytes[key] = max(node_bytes.get(key, 0), n.resident_bytes)
+        return sum(node_bytes.values())
+
+    def _validate_and_admit(
+        self,
+        graph: ExpertGraph,
+        *,
+        request_id: str | None = None,
+    ) -> tuple[bool, str]:
         ok, errors = graph.validate()
         if not ok:
             return False, f"invalid_graph: {'; '.join(errors)}"
@@ -591,6 +633,18 @@ class GraphExecutor:
             adm_ok, reason = self.budget_controller.admit(graph)
             if not adm_ok:
                 return False, f"budget_violation: {reason}"
+            union_bytes = self._union_resident_bytes(
+                override_request_id=request_id,
+                override_graph=graph,
+            )
+            if union_bytes > self.budget_controller.max_resident_bytes:
+                self.budget_controller._admissions -= 1
+                self.budget_controller._rejections += 1
+                return (
+                    False,
+                    f"budget_violation: combined_resident_bytes={union_bytes} exceeds "
+                    f"limit={self.budget_controller.max_resident_bytes}",
+                )
         return True, "ok"
 
     def execute_layer(
@@ -605,7 +659,7 @@ class GraphExecutor:
         request_id: str = "default",
     ) -> torch.Tensor:
         state = self._get_state(request_id)
-        ok, reason = self._validate_and_admit(graph)
+        ok, reason = self._validate_and_admit(graph, request_id=request_id)
         if not ok:
             self._record_fallback(request_id, layer_idx, reason)
             if self.fallback_mode == "raise":
@@ -614,10 +668,22 @@ class GraphExecutor:
                 return torch.zeros_like(x)
             return dense_swiglu(x, gate_weight, up_weight, down_weight)
 
-        if state.active_graph is None:
+        if graph.active_fraction > 0.0 and layer_idx not in graph.layer_indices:
+            reason = (
+                f"missing_layer: layer_idx={layer_idx} not present in graph "
+                f"{graph.graph_id!r}"
+            )
+            self._record_fallback(request_id, layer_idx, reason)
+            if self.fallback_mode == "raise":
+                raise InvalidGraphError(reason)
+            if self.fallback_mode == "zeros":
+                return torch.zeros_like(x)
+            return dense_swiglu(x, gate_weight, up_weight, down_weight)
+
+        if state.active_graph is None or state.active_graph.signature() != graph.signature():
             state.active_graph = graph
             if self.budget_controller is not None:
-                self.budget_controller.set_resident(graph.resident_bytes)
+                self.budget_controller.set_resident(self._union_resident_bytes())
 
         channels = graph.active_channels(layer_idx)
         return masked_swiglu(x, gate_weight, up_weight, down_weight, channels)
@@ -630,7 +696,7 @@ class GraphExecutor:
         layer_sequence: Sequence[int] | None = None,
     ) -> int:
         """Transition ``request_id`` to ``next_graph``; return number of newly loaded expert slots."""
-        ok, reason = self._validate_and_admit(next_graph)
+        ok, reason = self._validate_and_admit(next_graph, request_id=request_id)
         if not ok:
             self._record_fallback(request_id, -1, reason)
             if self.fallback_mode == "raise":
@@ -642,7 +708,7 @@ class GraphExecutor:
         if prev is None:
             state.active_graph = next_graph
             if self.budget_controller is not None:
-                self.budget_controller.set_resident(next_graph.resident_bytes)
+                self.budget_controller.set_resident(self._union_resident_bytes())
             return 0
 
         layers = (
@@ -670,7 +736,7 @@ class GraphExecutor:
 
         state.active_graph = next_graph
         if self.budget_controller is not None:
-            self.budget_controller.set_resident(next_graph.resident_bytes)
+            self.budget_controller.set_resident(self._union_resident_bytes())
         return changed
 
     def request_stats(self, request_id: str) -> dict[str, Any]:
@@ -696,8 +762,8 @@ class GraphExecutor:
                 self.budget_controller.reset()
         else:
             self._requests.pop(request_id, None)
-            if not self._requests and self.budget_controller is not None:
-                self.budget_controller.reset()
+            if self.budget_controller is not None:
+                self.budget_controller.set_resident(self._union_resident_bytes())
 
     @staticmethod
     def save_graph(graph: ExpertGraph, path: str | Path) -> Path:

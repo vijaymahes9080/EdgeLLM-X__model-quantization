@@ -312,3 +312,92 @@ def test_serialization_roundtrip_and_offline_execution(tmp_path: Path):
     y1 = executor.execute_layer(0, x, g, u, d, graph, request_id="orig")
     y2 = executor.execute_layer(0, x, g, u, d, loaded, request_id="loaded")
     assert torch.allclose(y1, y2)
+
+
+def test_concurrent_requests_budget_accounting():
+    g, u, d, x = _make_swiglu(hidden=16, inter=32, seed=41)
+    part = ExpertPartitioner().partition(0, g, u, d, num_experts=8, strategy="weight_norm")
+    half = part.total_bytes // 2
+    comp = ContextGraphCompiler({0: part})
+
+    g_a = comp.compile_static(
+        mode="Global-Freq",
+        active_fraction=0.5,
+        layer_scores={0: torch.tensor([1, 1, 1, 1, 0, 0, 0, 0], dtype=torch.float32)},
+    )
+    g_b = comp.compile_static(
+        mode="Global-Freq",
+        active_fraction=0.5,
+        layer_scores={0: torch.tensor([0, 0, 0, 0, 1, 1, 1, 1], dtype=torch.float32)},
+    )
+
+    bc = BudgetController(max_resident_bytes=half)
+    ex = GraphExecutor(budget_controller=bc, fallback_mode="raise")
+
+    # Shared graph across two requests must NOT double-count resident bytes
+    ex.execute_layer(0, x, g, u, d, g_a, request_id="req_a")
+    ex.execute_layer(0, x, g, u, d, g_a, request_id="req_shared")
+    assert bc.report()["current_resident_bytes"] == half
+
+    # Disjoint graph on a second request exceeds combined budget and MUST be rejected
+    with pytest.raises(InvalidGraphError, match="combined_resident_bytes"):
+        ex.execute_layer(0, x, g, u, d, g_b, request_id="req_b")
+    rep = bc.report()
+    assert rep["rejections"] == 1
+    assert rep["admissions"] == 2
+    assert rep["current_resident_bytes"] == half
+
+    # Resetting req_a while req_shared still holds g_a keeps resident bytes at half
+    ex.reset_request("req_a")
+    assert bc.report()["current_resident_bytes"] == half
+
+    # Resetting req_shared frees g_a completely, so g_b is now admitted
+    ex.reset_request("req_shared")
+    assert bc.report()["current_resident_bytes"] == 0
+    ex.execute_layer(0, x, g, u, d, g_b, request_id="req_b")
+    assert bc.report()["current_resident_bytes"] == half
+
+
+def test_validate_catches_node_deps_negative_layer_and_unflagged_oracle():
+    bad = ExpertGraph(
+        graph_id="bad_oracle",
+        mode="B5-Oracle",
+        active_fraction=0.5,
+        nodes=(
+            ExpertNode(
+                "L0_E0",
+                -1,
+                0,
+                (0, 1),
+                resident_bytes=12,
+                dependencies=("L0_E0", "MISSING"),
+            ),
+        ),
+        dependencies={},
+        resident_bytes=12,
+        diagnostic_only=False,
+    )
+    ok, errs = bad.validate()
+    assert not ok
+    joined = "\n".join(errs)
+    assert "diagnostic_only=True" in joined
+    assert "negative layer_idx" in joined
+    assert "Self-dependency" in joined
+    assert "missing node" in joined
+
+
+def test_execute_layer_missing_layer_triggers_fallback():
+    g, u, d, x = _make_swiglu(hidden=16, inter=32, seed=43)
+    part = ExpertPartitioner().partition(0, g, u, d, num_experts=8, strategy="weight_norm")
+    graph = ContextGraphCompiler({0: part}).compile_static(mode="B3", active_fraction=0.5, seed=1)
+
+    ex_raise = GraphExecutor(fallback_mode="raise")
+    with pytest.raises(InvalidGraphError, match="missing_layer"):
+        ex_raise.execute_layer(5, x, g, u, d, graph, request_id="r1")
+
+    ex_dense = GraphExecutor(fallback_mode="dense")
+    y_fb = ex_dense.execute_layer(5, x, g, u, d, graph, request_id="r2")
+    assert torch.allclose(y_fb, dense_swiglu(x, g, u, d))
+    assert len(ex_dense.fallback_events) == 1
+    assert ex_dense.fallback_events[0]["reason"].startswith("missing_layer")
+
