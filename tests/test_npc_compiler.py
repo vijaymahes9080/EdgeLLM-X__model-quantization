@@ -404,5 +404,47 @@ def test_direct_share_fit_float16_and_exact_mean() -> None:
     np.testing.assert_allclose(shared, W0, rtol=1e-3, atol=1e-3)
 
 
+def test_direct_share_fit_rank_deficient_no_blowup() -> None:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+    from npc_promax_experiment import direct_share_fit, direct_share_error
+
+    rng = np.random.default_rng(137)
+    m, n, k = 32, 200, 16  # severely rank-deficient covariance (6*16 < 200)
+    W0 = rng.normal(size=(m, n)).astype(np.float32) * 0.05
+    weights = [W0 + rng.normal(size=(m, n)).astype(np.float32) * 0.01 for _ in range(6)]
+    activations = [rng.normal(size=(n, k)).astype(np.float16) for _ in range(6)]
+    shared = direct_share_fit(weights, activations)
+    assert shared.dtype == np.float32
+    assert np.isfinite(shared).all()
+    X_sel = rng.normal(size=(n, k)).astype(np.float32)
+    err = direct_share_error(shared, weights[0], X_sel)
+    assert err < 2.0, f"expected bounded held-out error without pinv blowup, got {err}"
+
+
+def test_add_residual_fit_improves_over_single_child_and_empty_raises() -> None:
+    rng = np.random.default_rng(139)
+    W = rng.normal(size=(32, 32)).astype(np.float32)
+    X = rng.normal(size=(32, 64)).astype(np.float32)
+    from src.npc.hardware_aware_compiler import _fit_block, _fit_graph, _apply_graph
+
+    _, blk_err = _fit_block(W, X, groups=4)
+    add_init = OpNode(
+        "add",
+        {},
+        [
+            OpNode("block", {"groups": 4, "block_rows": 8, "block_cols": 8, "blocks": []}),
+            OpNode("diag", {"scale": np.ones(32, np.float32), "n": 32}),
+        ],
+    )
+    add_fit, add_err, _ = _fit_graph(add_init, W, X)
+    assert add_err <= blk_err + 1e-6, f"add residual fit ({add_err}) should not worsen block ({blk_err})"
+
+    empty_add = OpNode("add", {}, [])
+    with pytest.raises(ValueError, match="at least one child"):
+        _apply_graph(empty_add, X)
+    with pytest.raises(ValueError, match="at least one child"):
+        _fit_graph(empty_add, W, X)
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-v"]))

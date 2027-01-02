@@ -230,6 +230,8 @@ def _apply_graph(graph: OpNode, x: np.ndarray) -> np.ndarray:
             out = _apply_graph(c, out)
         return out
     if graph.kind == "add":
+        if not graph.children:
+            raise ValueError("add node requires at least one child")
         return sum(_apply_graph(c, x) for c in graph.children)
     raise ValueError(f"Unsupported graph kind: {graph.kind}")
 
@@ -389,13 +391,30 @@ def _fit_graph(graph: OpNode, W: np.ndarray, X: np.ndarray) -> tuple[OpNode, flo
         fitted = OpNode("seq", {}, children)
         err = float(np.sum((y - actual) ** 2) / max(float(np.sum(actual * actual)), 1e-12))
     elif graph.kind == "add":
-        children = []
-        for c in graph.children:
-            cf, _, _ = _fit_graph(c, W, X)
-            children.append(cf)
-        fitted = OpNode("add", {}, children)
-        pred = sum(_apply_graph(c, X) for c in children)
+        if not graph.children:
+            raise ValueError("add node requires at least one child")
         actual = W @ X
+        pred = np.zeros_like(actual, dtype=np.float32)
+        children = []
+        for idx, c in enumerate(graph.children):
+            if idx == 0:
+                cf, _, _ = _fit_graph(c, W, X)
+            elif c.kind == "diag" and actual.shape[0] == X.shape[0]:
+                residual = actual - pred
+                numer = np.sum(residual * X, axis=1)
+                denom = np.maximum(np.sum(X * X, axis=1), 1e-12)
+                scale = (numer / denom).astype(np.float32)
+                cf = OpNode("diag", {"scale": scale, "n": X.shape[0]})
+            else:
+                # Fit subsequent child on the residual activation target
+                residual = actual - pred
+                # Solve W_res @ X ≈ residual via regularized pseudo-inverse in float32
+                Xf = np.asarray(X, dtype=np.float32)
+                W_res = (residual @ np.linalg.pinv(Xf, rcond=1e-5)).astype(np.float32)
+                cf, _, _ = _fit_graph(c, W_res, Xf)
+            children.append(cf)
+            pred = pred + _apply_graph(cf, X)
+        fitted = OpNode("add", {}, children)
         err = float(np.sum((pred - actual) ** 2) / max(float(np.sum(actual * actual)), 1e-12))
     else:
         fitted = graph

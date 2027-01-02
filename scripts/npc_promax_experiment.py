@@ -104,7 +104,7 @@ def direct_share_fit(weights: list[np.ndarray], activations: list[np.ndarray]) -
         C_l = (Xf @ Xf.T) / max(Xf.shape[1], 1)
         C_sum += C_l
         WC_sum += Wf @ C_l
-    shared = (WC_sum @ np.linalg.pinv(C_sum)).astype(np.float32)
+    shared = (WC_sum @ np.linalg.pinv(C_sum, rcond=1e-5)).astype(np.float32)
     return shared
 
 

@@ -101,15 +101,15 @@
 | k_proj | 4 | lowrank_r8 | 0.213148 | 32,772 | 9.7 | 0.005928 | 458,752 | 112 | 22,386.958984 | 0.0110 | 0.9429 | -2.56% | False | False |
 | k_proj | 5 | lowrank_r8 | 0.292306 | 32,772 | 11.2 | 0.007605 | 458,752 | 112 | 35,174.986979 | 0.0223 | 0.9143 | -0.24% | False | False |
 | v_proj | 0 | lowrank_r8 | 0.446678 | 32,772 | 9.8 | 0.021523 | 458,752 | 112 | 97,217.057292 | 0.3432 | 0.8286 | +51.20% | False | False |
-| v_proj | 1 | lowrank_r8 | 0.712779 | 60,085 | 23.0 | 0.134922 | 458,752 | 112 | 24,747.085938 | 0.1814 | 0.8429 | +25.91% | False | False |
+| v_proj | 1 | lowrank_r8(2)/kron_g2(1) | 0.712779 | 60,085 | 23.0 | 0.134922 | 458,752 | 112 | 24,747.085938 | 0.1814 | 0.8429 | +25.91% | False | False |
 | v_proj | 2 | lowrank_r8 | 0.641135 | 32,772 | 11.8 | 0.108430 | 458,752 | 112 | 25,085.173828 | 0.1662 | 0.8571 | +20.18% | False | False |
-| v_proj | 3 | lowrank_r8 | 0.640554 | 60,085 | 20.2 | 0.140548 | 458,752 | 112 | 16,863.089844 | 0.0217 | 0.9571 | +1.56% | False | False |
+| v_proj | 3 | lowrank_r8(2)/kron_g2(1) | 0.640554 | 60,085 | 20.2 | 0.140548 | 458,752 | 112 | 16,863.089844 | 0.0217 | 0.9571 | +1.56% | False | False |
 | v_proj | 4 | lowrank_r8 | 0.410833 | 32,772 | 14.2 | 0.171306 | 458,752 | 112 | 6,397.687012 | 0.0631 | 0.9286 | -6.57% | False | False |
 | v_proj | 5 | lowrank_r8 | 0.518843 | 32,772 | 11.0 | 0.276561 | 458,752 | 112 | 9,678.696289 | 0.0828 | 0.8714 | -6.25% | False | False |
 | o_proj | 0 | lowrank_r8 | 0.120510 | 57,348 | 13.2 | 0.002976 | 3,211,264 | 448 | 19,762.034505 | 0.7025 | 0.7000 | +63.11% | False | False |
 | o_proj | 1 | lowrank_r8 | 0.262682 | 57,348 | 17.6 | 0.020221 | 3,211,264 | 448 | 21,328.505208 | 0.1229 | 0.8286 | +14.09% | False | False |
 | o_proj | 2 | lowrank_r8 | 0.516353 | 57,348 | 18.8 | 0.031692 | 3,211,264 | 448 | 30,468.949219 | 0.1132 | 0.8571 | +10.69% | False | False |
-| o_proj | 3 | kron_g2 | 0.617540 | 554,342 | 99.2 | 0.036657 | 3,211,264 | 448 | 27,973.433594 | 0.0108 | 0.9571 | -1.86% | False | False |
+| o_proj | 3 | kron_g2(2)/lowrank_r8(1) | 0.617540 | 554,342 | 99.2 | 0.036657 | 3,211,264 | 448 | 27,973.433594 | 0.0108 | 0.9571 | -1.86% | False | False |
 | o_proj | 4 | lowrank_r8 | 0.561687 | 57,348 | 14.9 | 0.046975 | 3,211,264 | 448 | 30,045.985026 | 0.0420 | 0.9143 | -4.58% | False | False |
 | o_proj | 5 | lowrank_r8 | 0.393985 | 57,348 | 12.3 | 0.058809 | 3,211,264 | 448 | 24,578.457031 | 0.0315 | 0.9429 | -2.28% | False | False |
 | gate_proj | 0 | lowrank_r8 | 0.383718 | 184,324 | 41.0 | 0.034214 | 17,418,240 | 756 | 69,087.513021 | 4.1959 | 0.3286 | +4533.96% | False | False |
@@ -118,11 +118,11 @@
 | gate_proj | 3 | lowrank_r8 | 0.107185 | 184,324 | 44.4 | 0.093341 | 17,418,240 | 756 | 18,883.207031 | 0.4308 | 0.6143 | +58.55% | False | False |
 | gate_proj | 4 | lowrank_r8 | 0.242658 | 184,324 | 28.7 | 0.031090 | 17,418,240 | 756 | 47,341.720052 | 0.2125 | 0.8143 | +15.26% | False | False |
 | gate_proj | 5 | lowrank_r8 | 0.121171 | 184,324 | 27.7 | 0.017109 | 17,418,240 | 756 | 21,977.901693 | 0.2595 | 0.8286 | +22.09% | False | False |
-| up_proj | 0 | lowrank_r8 | 0.780916 | 1,575,605 | 328.2 | 0.133613 | 17,418,240 | 756 | 4,115.978841 | 6.5165 | 0.0714 | +98146.95% | False | False |
+| up_proj | 0 | lowrank_r8(2)/kron_g2(1) | 0.780916 | 1,575,605 | 328.2 | 0.133613 | 17,418,240 | 756 | 4,115.978841 | 6.5165 | 0.0714 | +98146.95% | False | False |
 | up_proj | 1 | kron_g2 | 0.775717 | 4,358,168 | 732.2 | 0.097854 | 17,418,240 | 756 | 3,874.572591 | 0.3113 | 0.8286 | +24.74% | False | False |
 | up_proj | 2 | lowrank_r8 | 0.414130 | 184,324 | 37.9 | 0.053732 | 17,418,240 | 756 | 1,849.863525 | 0.6034 | 0.6857 | +80.87% | False | False |
 | up_proj | 3 | lowrank_r8 | 0.322853 | 184,324 | 29.0 | 0.470489 | 17,418,240 | 756 | 1,474.845093 | 0.2839 | 0.8000 | +30.42% | True | False |
-| up_proj | 4 | lowrank_r8 | 0.723758 | 1,575,605 | 255.0 | 0.126790 | 17,418,240 | 756 | 3,246.808024 | 0.1791 | 0.7857 | +40.88% | False | False |
+| up_proj | 4 | lowrank_r8(2)/kron_g2(1) | 0.723758 | 1,575,605 | 255.0 | 0.126790 | 17,418,240 | 756 | 3,246.808024 | 0.1791 | 0.7857 | +40.88% | False | False |
 | up_proj | 5 | lowrank_r8 | 0.654607 | 184,324 | 36.5 | 0.126753 | 17,418,240 | 756 | 3,151.747965 | 0.3146 | 0.7857 | +14.65% | False | False |
 | down_proj | 0 | kron_g2 | 0.616473 | 4,358,168 | 914.0 | 0.028517 | 17,418,240 | 756 | 450,198.364583 | 4.5781 | 0.1143 | +13990.42% | False | False |
 | down_proj | 1 | kron_g2 | 0.683983 | 4,358,168 | 919.2 | 0.073358 | 17,418,240 | 756 | 1,361,879.208333 | 0.3702 | 0.7714 | +32.29% | False | False |
@@ -134,7 +134,7 @@
 **Summary:**
 - NPC dominates SVD: **3/42** (`up_proj/3`, `down_proj/2`, `down_proj/3`).
 - SVD dominates NPC: **0/42** (NPC's enumerated menu caps `lowrank` at `r=8`, so NPC uses far fewer bytes than SVD's full single-layer dense budget `r=112..756`; thus neither strictly dominates on the other 39/42 pairs).
-- Direct-share baseline exhibits massive error (`611.6`–`1,361,879.2`) because unregularized `pinv(sum_l C_l)` on rank-deficient cross-layer activation covariance amplifies off-subspace components on held-out vectors.
+- Direct-share baseline in `report.json` (generated at commit `ebd8e6b`) exhibits massive error (`611.6`–`1,361,879.2`) because unregularized `pinv(sum_l C_l)` (`rcond=1e-15`) inverted float32 rounding-noise eigenvalues (`~1e-6`) on rank-deficient cross-layer covariance. `direct_share_fit()` has since been fixed to use `rcond=1e-5`, and `"add"` in `_fit_graph()` has been fixed to fit residual targets; the full 13m44s Qwen2.5-0.5B run has **not** yet been re-executed with those two fixes.
 - Perplexity rel increase ≤ 5%: **16/42 pass, 26/42 fail** (large blowups on early MLP projections: `gate_proj/0`, `up_proj/0`, `down_proj/0`).
 - No `block` operator reported 12 bytes (`block_12_bytes_bugs = 0`). `direct_share_fit` completed without `TypeError`.
 
@@ -189,7 +189,7 @@
 | Controlled experiment plan | ✅ COMPLETE | research/npc_research_plan.md (Phase 6) |
 | Baseline and ablation matrix | ✅ COMPLETE | research/npc_research_plan.md (Table 5 alternatives) |
 | Blank results tables | ✅ COMPLETE | this document |
-| Regression and negative tests | ✅ COMPLETE | tests/test_npc_compiler.py (25 tests) |
+| Regression and negative tests | ✅ COMPLETE | tests/test_npc_compiler.py (27 tests) |
 | Falsification criteria | ✅ COMPLETE | research/npc_architecture.md (Table 7) |
 | Independent validation protocol | ✅ COMPLETE | research/npc_research_plan.md (Phase 8) |
 | Honest limitations | ✅ COMPLETE | research/npc_research_plan.md |
