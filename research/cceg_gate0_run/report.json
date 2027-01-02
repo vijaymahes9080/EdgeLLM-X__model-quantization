@@ -1,0 +1,933 @@
+{
+  "experiment": "CCEG Gate 0 (training-free, post-hoc SwiGLU expert graph probe)",
+  "model": {
+    "path": "D:\\current project\\quant\\models\\qwen2.5-0.5b\\model.safetensors",
+    "checkpoint_bytes": 988097824,
+    "checkpoint_sha256": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+    "checkpoint_dtype": "bfloat16",
+    "compute_dtype": "float32",
+    "num_layers": 24,
+    "hidden_size": 896,
+    "intermediate_size": 4864,
+    "num_experts_per_layer": 16,
+    "channels_per_expert": 304,
+    "stored_ffn_bytes_bf16": 627572736
+  },
+  "config": {
+    "active_fractions": [
+      1.0,
+      0.75,
+      0.5,
+      0.25
+    ],
+    "segment_size": 8,
+    "seed": 42,
+    "calibration_prompts": 3,
+    "eval_categories": [
+      "coding",
+      "reasoning",
+      "multilingual_tamil",
+      "multilingual_french",
+      "rare_knowledge",
+      "abrupt_topic_switch"
+    ],
+    "total_continuation_tokens": 255,
+    "total_runtime_s": 279.3837237999978
+  },
+  "gate1_reconstruction": [
+    {
+      "layer_idx": 0,
+      "num_experts": 16,
+      "intermediate_size": 4864,
+      "max_abs_err": 5.960464477539062e-07,
+      "rel_err": 3.406558611635834e-07,
+      "atol": 1e-05,
+      "passed": true
+    },
+    {
+      "layer_idx": 12,
+      "num_experts": 16,
+      "intermediate_size": 4864,
+      "max_abs_err": 6.556510925292969e-07,
+      "rel_err": 3.2993302160546136e-07,
+      "atol": 1e-05,
+      "passed": true
+    },
+    {
+      "layer_idx": 23,
+      "num_experts": 16,
+      "intermediate_size": 4864,
+      "max_abs_err": 4.76837158203125e-07,
+      "rel_err": 3.3120987525305314e-07,
+      "atol": 1e-05,
+      "passed": true
+    }
+  ],
+  "results": [
+    {
+      "method": "B0",
+      "active_fraction": 1.0,
+      "stored_bytes_bf16": 627572736,
+      "resident_bytes_bf16": 627572736,
+      "transitions_per_token": 0.0,
+      "expert_churn_per_token": 0.0,
+      "logical_read_mb_per_token": 627.572736,
+      "transition_read_mb_per_token": 0.0,
+      "val_ppl": 5.657026759168636,
+      "ppl_rel_delta_pct": 0.0,
+      "kl_to_b0": 0.0,
+      "peak_rss_mb": 2928.77734375,
+      "latency_ms": 10617.068999999901,
+      "diagnostic_only": false,
+      "per_category": {
+        "coding": {
+          "ppl": 1.1750597968982956,
+          "kl": 0.0
+        },
+        "reasoning": {
+          "ppl": 2.8488374569068147,
+          "kl": 0.0
+        },
+        "multilingual_tamil": {
+          "ppl": 3.2868664071189775,
+          "kl": 0.0
+        },
+        "multilingual_french": {
+          "ppl": 7.429739945424835,
+          "kl": 0.0
+        },
+        "rare_knowledge": {
+          "ppl": 13.757742794040448,
+          "kl": 0.0
+        },
+        "abrupt_topic_switch": {
+          "ppl": 85.8959104591363,
+          "kl": 0.0
+        }
+      }
+    },
+    {
+      "method": "B3",
+      "active_fraction": 0.75,
+      "stored_bytes_bf16": 627572736,
+      "resident_bytes_bf16": 470679552,
+      "transitions_per_token": 0.0,
+      "expert_churn_per_token": 0.0,
+      "logical_read_mb_per_token": 470.679552,
+      "transition_read_mb_per_token": 0.0,
+      "val_ppl": 2362.957281694905,
+      "ppl_rel_delta_pct": 41670.30412424933,
+      "kl_to_b0": 6.059973383884804,
+      "peak_rss_mb": 2928.77734375,
+      "latency_ms": 5554.029899998568,
+      "diagnostic_only": false,
+      "per_category": {
+        "coding": {
+          "ppl": 188.395206945966,
+          "kl": 5.200494766235352,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "reasoning": {
+          "ppl": 365.4411467257821,
+          "kl": 4.983826637268066,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "multilingual_tamil": {
+          "ppl": 981.9068882657418,
+          "kl": 5.16962464650472,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "multilingual_french": {
+          "ppl": 50074.281061088695,
+          "kl": 8.837945982467296,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "rare_knowledge": {
+          "ppl": 14002.934621264243,
+          "kl": 7.259639964384191,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "abrupt_topic_switch": {
+          "ppl": 14355.284114220385,
+          "kl": 5.33659901338465,
+          "transitions": 0,
+          "changed_slots": 0
+        }
+      }
+    },
+    {
+      "method": "Global-Freq",
+      "active_fraction": 0.75,
+      "stored_bytes_bf16": 627572736,
+      "resident_bytes_bf16": 470679552,
+      "transitions_per_token": 0.0,
+      "expert_churn_per_token": 0.0,
+      "logical_read_mb_per_token": 470.679552,
+      "transition_read_mb_per_token": 0.0,
+      "val_ppl": 22.011147386038232,
+      "ppl_rel_delta_pct": 289.0939237712395,
+      "kl_to_b0": 1.310647351134057,
+      "peak_rss_mb": 2928.77734375,
+      "latency_ms": 10089.988600000652,
+      "diagnostic_only": false,
+      "per_category": {
+        "coding": {
+          "ppl": 3.7213373239417638,
+          "kl": 1.1502706209818523,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "reasoning": {
+          "ppl": 6.94136920138835,
+          "kl": 0.9559261004130045,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "multilingual_tamil": {
+          "ppl": 29.99841849660784,
+          "kl": 2.112620989481608,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "multilingual_french": {
+          "ppl": 61.92522398668169,
+          "kl": 1.860631366108739,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "rare_knowledge": {
+          "ppl": 31.7612507359364,
+          "kl": 0.7320770375868854,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "abrupt_topic_switch": {
+          "ppl": 167.03458104548199,
+          "kl": 0.7886487175436581,
+          "transitions": 0,
+          "changed_slots": 0
+        }
+      }
+    },
+    {
+      "method": "B8",
+      "active_fraction": 0.75,
+      "stored_bytes_bf16": 627572736,
+      "resident_bytes_bf16": 470679552,
+      "transitions_per_token": 0.0,
+      "expert_churn_per_token": 0.0,
+      "logical_read_mb_per_token": 470.679552,
+      "transition_read_mb_per_token": 0.0,
+      "val_ppl": 17.803710450981722,
+      "ppl_rel_delta_pct": 214.71851219593984,
+      "kl_to_b0": 1.104476307887657,
+      "peak_rss_mb": 2928.77734375,
+      "latency_ms": 6288.14169999896,
+      "diagnostic_only": false,
+      "per_category": {
+        "coding": {
+          "ppl": 3.4144302937980195,
+          "kl": 0.9448858896891276,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "reasoning": {
+          "ppl": 6.853768503961139,
+          "kl": 0.9187402725219727,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "multilingual_tamil": {
+          "ppl": 10.604280199763384,
+          "kl": 1.212833563486735,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "multilingual_french": {
+          "ppl": 55.76009935750655,
+          "kl": 1.8447569026503452,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "rare_knowledge": {
+          "ppl": 36.54825658779748,
+          "kl": 0.8301535213694853,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "abrupt_topic_switch": {
+          "ppl": 168.4933996355599,
+          "kl": 0.7771066216861501,
+          "transitions": 0,
+          "changed_slots": 0
+        }
+      }
+    },
+    {
+      "method": "B9",
+      "active_fraction": 0.75,
+      "stored_bytes_bf16": 627572736,
+      "resident_bytes_bf16": 470679552,
+      "transitions_per_token": 0.10980392156862745,
+      "expert_churn_per_token": 2.627450980392157,
+      "logical_read_mb_per_token": 474.97360564705883,
+      "transition_read_mb_per_token": 4.294053647058823,
+      "val_ppl": 17.96065127020142,
+      "ppl_rel_delta_pct": 217.4927755307444,
+      "kl_to_b0": 1.0401751499550016,
+      "peak_rss_mb": 2928.77734375,
+      "latency_ms": 36913.38220000034,
+      "diagnostic_only": false,
+      "per_category": {
+        "coding": {
+          "ppl": 3.8328788074612943,
+          "kl": 1.066487153371175,
+          "transitions": 5,
+          "changed_slots": 138
+        },
+        "reasoning": {
+          "ppl": 7.018643274181746,
+          "kl": 0.8449242909749349,
+          "transitions": 5,
+          "changed_slots": 156
+        },
+        "multilingual_tamil": {
+          "ppl": 9.701694502859915,
+          "kl": 1.0294977029164631,
+          "transitions": 5,
+          "changed_slots": 142
+        },
+        "multilingual_french": {
+          "ppl": 56.97491342451258,
+          "kl": 1.7397977252339207,
+          "transitions": 5,
+          "changed_slots": 115
+        },
+        "rare_knowledge": {
+          "ppl": 33.89087444909997,
+          "kl": 0.6621846591725069,
+          "transitions": 4,
+          "changed_slots": 54
+        },
+        "abrupt_topic_switch": {
+          "ppl": 175.8742563448815,
+          "kl": 0.7869248109705308,
+          "transitions": 4,
+          "changed_slots": 65
+        }
+      }
+    },
+    {
+      "method": "B5-Oracle",
+      "active_fraction": 0.75,
+      "stored_bytes_bf16": 627572736,
+      "resident_bytes_bf16": 470679552,
+      "transitions_per_token": 0.9764705882352941,
+      "expert_churn_per_token": 38.64705882352941,
+      "logical_read_mb_per_token": 533.8405948235294,
+      "transition_read_mb_per_token": 63.161042823529414,
+      "val_ppl": 9.973620173717118,
+      "ppl_rel_delta_pct": 76.30498490310931,
+      "kl_to_b0": 0.55402925528732,
+      "peak_rss_mb": 2928.77734375,
+      "latency_ms": 25442.911600002844,
+      "diagnostic_only": true,
+      "per_category": {
+        "coding": {
+          "ppl": 1.3091679920521258,
+          "kl": 0.16764106353123984,
+          "transitions": 47,
+          "changed_slots": 2245
+        },
+        "reasoning": {
+          "ppl": 3.7971607979974995,
+          "kl": 0.27406493822733563,
+          "transitions": 47,
+          "changed_slots": 1915
+        },
+        "multilingual_tamil": {
+          "ppl": 8.994513157689942,
+          "kl": 0.9684833685557047,
+          "transitions": 47,
+          "changed_slots": 2086
+        },
+        "multilingual_french": {
+          "ppl": 26.16928350752877,
+          "kl": 1.0674049022585848,
+          "transitions": 42,
+          "changed_slots": 1665
+        },
+        "rare_knowledge": {
+          "ppl": 18.257411084422063,
+          "kl": 0.3627179370206945,
+          "transitions": 33,
+          "changed_slots": 892
+        },
+        "abrupt_topic_switch": {
+          "ppl": 127.89266435375697,
+          "kl": 0.451692637275247,
+          "transitions": 33,
+          "changed_slots": 1052
+        }
+      }
+    },
+    {
+      "method": "B3",
+      "active_fraction": 0.5,
+      "stored_bytes_bf16": 627572736,
+      "resident_bytes_bf16": 313786368,
+      "transitions_per_token": 0.0,
+      "expert_churn_per_token": 0.0,
+      "logical_read_mb_per_token": 313.786368,
+      "transition_read_mb_per_token": 0.0,
+      "val_ppl": 370960.80953194865,
+      "ppl_rel_delta_pct": 6557422.623182103,
+      "kl_to_b0": 10.96029327990962,
+      "peak_rss_mb": 2928.77734375,
+      "latency_ms": 5940.217600000324,
+      "diagnostic_only": false,
+      "per_category": {
+        "coding": {
+          "ppl": 156031.11474045686,
+          "kl": 11.761423746744791,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "reasoning": {
+          "ppl": 48798.366499979726,
+          "kl": 9.789559046427408,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "multilingual_tamil": {
+          "ppl": 7032960.982591648,
+          "kl": 14.126983642578125,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "multilingual_french": {
+          "ppl": 482775.60678632837,
+          "kl": 10.713896995367007,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "rare_knowledge": {
+          "ppl": 165645.02259364715,
+          "kl": 9.032748951631433,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "abrupt_topic_switch": {
+          "ppl": 556480.8673059122,
+          "kl": 9.250628303079043,
+          "transitions": 0,
+          "changed_slots": 0
+        }
+      }
+    },
+    {
+      "method": "Global-Freq",
+      "active_fraction": 0.5,
+      "stored_bytes_bf16": 627572736,
+      "resident_bytes_bf16": 313786368,
+      "transitions_per_token": 0.0,
+      "expert_churn_per_token": 0.0,
+      "logical_read_mb_per_token": 313.786368,
+      "transition_read_mb_per_token": 0.0,
+      "val_ppl": 232.49076517410418,
+      "ppl_rel_delta_pct": 4009.769585185263,
+      "kl_to_b0": 3.5022435805376837,
+      "peak_rss_mb": 2928.77734375,
+      "latency_ms": 6165.634900000441,
+      "diagnostic_only": false,
+      "per_category": {
+        "coding": {
+          "ppl": 27.501444987134867,
+          "kl": 3.100719769795736,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "reasoning": {
+          "ppl": 91.12551726257439,
+          "kl": 3.408985137939453,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "multilingual_tamil": {
+          "ppl": 200.07539944036353,
+          "kl": 3.6125802993774414,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "multilingual_french": {
+          "ppl": 2129.4362304946067,
+          "kl": 5.047395218250363,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "rare_knowledge": {
+          "ppl": 220.11116767315633,
+          "kl": 2.9879154878504135,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "abrupt_topic_switch": {
+          "ppl": 1408.636410419801,
+          "kl": 2.6051559448242188,
+          "transitions": 0,
+          "changed_slots": 0
+        }
+      }
+    },
+    {
+      "method": "B8",
+      "active_fraction": 0.5,
+      "stored_bytes_bf16": 627572736,
+      "resident_bytes_bf16": 313786368,
+      "transitions_per_token": 0.0,
+      "expert_churn_per_token": 0.0,
+      "logical_read_mb_per_token": 313.786368,
+      "transition_read_mb_per_token": 0.0,
+      "val_ppl": 179.85950368475642,
+      "ppl_rel_delta_pct": 3079.399909912903,
+      "kl_to_b0": 3.323330269607843,
+      "peak_rss_mb": 2928.77734375,
+      "latency_ms": 6287.563099998806,
+      "diagnostic_only": false,
+      "per_category": {
+        "coding": {
+          "ppl": 33.16997463281567,
+          "kl": 3.2482293446858725,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "reasoning": {
+          "ppl": 55.69755464320056,
+          "kl": 2.862428665161133,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "multilingual_tamil": {
+          "ppl": 66.45564898335371,
+          "kl": 2.965468406677246,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "multilingual_french": {
+          "ppl": 3119.9313978594178,
+          "kl": 5.351151932117551,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "rare_knowledge": {
+          "ppl": 182.7266293625705,
+          "kl": 2.925941691679113,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "abrupt_topic_switch": {
+          "ppl": 1113.0186350095912,
+          "kl": 2.4180470634909237,
+          "transitions": 0,
+          "changed_slots": 0
+        }
+      }
+    },
+    {
+      "method": "B9",
+      "active_fraction": 0.5,
+      "stored_bytes_bf16": 627572736,
+      "resident_bytes_bf16": 313786368,
+      "transitions_per_token": 0.10980392156862745,
+      "expert_churn_per_token": 3.0901960784313727,
+      "logical_read_mb_per_token": 318.8366878117647,
+      "transition_read_mb_per_token": 5.050319811764706,
+      "val_ppl": 211.47016192718854,
+      "ppl_rel_delta_pct": 3638.18563938111,
+      "kl_to_b0": 3.473738816205193,
+      "peak_rss_mb": 2928.77734375,
+      "latency_ms": 36865.38770000334,
+      "diagnostic_only": false,
+      "per_category": {
+        "coding": {
+          "ppl": 34.0843764722117,
+          "kl": 3.256688435872396,
+          "transitions": 5,
+          "changed_slots": 134
+        },
+        "reasoning": {
+          "ppl": 51.83383842613239,
+          "kl": 2.916013717651367,
+          "transitions": 5,
+          "changed_slots": 183
+        },
+        "multilingual_tamil": {
+          "ppl": 143.13624422480413,
+          "kl": 3.474765141805013,
+          "transitions": 5,
+          "changed_slots": 178
+        },
+        "multilingual_french": {
+          "ppl": 2241.5428702053377,
+          "kl": 5.3460200110147165,
+          "transitions": 5,
+          "changed_slots": 149
+        },
+        "rare_knowledge": {
+          "ppl": 210.84241779455627,
+          "kl": 2.9766233107622933,
+          "transitions": 4,
+          "changed_slots": 63
+        },
+        "abrupt_topic_switch": {
+          "ppl": 1779.5256819262625,
+          "kl": 2.6953210269703582,
+          "transitions": 4,
+          "changed_slots": 81
+        }
+      }
+    },
+    {
+      "method": "B5-Oracle",
+      "active_fraction": 0.5,
+      "stored_bytes_bf16": 627572736,
+      "resident_bytes_bf16": 313786368,
+      "transitions_per_token": 0.9764705882352941,
+      "expert_churn_per_token": 43.858823529411765,
+      "logical_read_mb_per_token": 385.4650187294118,
+      "transition_read_mb_per_token": 71.67865072941177,
+      "val_ppl": 31.19827728102536,
+      "ppl_rel_delta_pct": 451.49601741693544,
+      "kl_to_b0": 1.6308224247951133,
+      "peak_rss_mb": 2928.77734375,
+      "latency_ms": 31084.80419999978,
+      "diagnostic_only": true,
+      "per_category": {
+        "coding": {
+          "ppl": 4.649108371673397,
+          "kl": 1.2940737406412761,
+          "transitions": 47,
+          "changed_slots": 2300
+        },
+        "reasoning": {
+          "ppl": 6.285788723442061,
+          "kl": 0.7727687358856201,
+          "transitions": 47,
+          "changed_slots": 2206
+        },
+        "multilingual_tamil": {
+          "ppl": 21.011094779275812,
+          "kl": 1.9221380551656086,
+          "transitions": 47,
+          "changed_slots": 2429
+        },
+        "multilingual_french": {
+          "ppl": 244.5400264236899,
+          "kl": 3.0172151077625364,
+          "transitions": 42,
+          "changed_slots": 1926
+        },
+        "rare_knowledge": {
+          "ppl": 41.22061481990407,
+          "kl": 1.3320693969726562,
+          "transitions": 33,
+          "changed_slots": 1062
+        },
+        "abrupt_topic_switch": {
+          "ppl": 430.57957117702233,
+          "kl": 1.4517071667839498,
+          "transitions": 33,
+          "changed_slots": 1261
+        }
+      }
+    },
+    {
+      "method": "B3",
+      "active_fraction": 0.25,
+      "stored_bytes_bf16": 627572736,
+      "resident_bytes_bf16": 156893184,
+      "transitions_per_token": 0.0,
+      "expert_churn_per_token": 0.0,
+      "logical_read_mb_per_token": 156.893184,
+      "transition_read_mb_per_token": 0.0,
+      "val_ppl": 304444.92400260473,
+      "ppl_rel_delta_pct": 5381612.637458804,
+      "kl_to_b0": 11.164891979741116,
+      "peak_rss_mb": 2928.77734375,
+      "latency_ms": 5818.90360000034,
+      "diagnostic_only": false,
+      "per_category": {
+        "coding": {
+          "ppl": 341724.97486652085,
+          "kl": 12.67727279663086,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "reasoning": {
+          "ppl": 76071.53859867778,
+          "kl": 10.325119018554688,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "multilingual_tamil": {
+          "ppl": 329573.1761258823,
+          "kl": 11.651251475016275,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "multilingual_french": {
+          "ppl": 944047.4714988978,
+          "kl": 11.374933287154796,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "rare_knowledge": {
+          "ppl": 91464.56900311158,
+          "kl": 9.721273983226103,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "abrupt_topic_switch": {
+          "ppl": 1303215.9855747821,
+          "kl": 10.706680297851562,
+          "transitions": 0,
+          "changed_slots": 0
+        }
+      }
+    },
+    {
+      "method": "Global-Freq",
+      "active_fraction": 0.25,
+      "stored_bytes_bf16": 627572736,
+      "resident_bytes_bf16": 156893184,
+      "transitions_per_token": 0.0,
+      "expert_churn_per_token": 0.0,
+      "logical_read_mb_per_token": 156.893184,
+      "transition_read_mb_per_token": 0.0,
+      "val_ppl": 4369.246642670288,
+      "ppl_rel_delta_pct": 77135.74288540926,
+      "kl_to_b0": 6.752778356215533,
+      "peak_rss_mb": 2928.77734375,
+      "latency_ms": 6485.651999999391,
+      "diagnostic_only": false,
+      "per_category": {
+        "coding": {
+          "ppl": 511.4198526816338,
+          "kl": 6.100850423177083,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "reasoning": {
+          "ppl": 467.57695009906394,
+          "kl": 5.288363138834636,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "multilingual_tamil": {
+          "ppl": 68603.3711301655,
+          "kl": 9.742443720499674,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "multilingual_french": {
+          "ppl": 22355.55519060133,
+          "kl": 7.840429971384448,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "rare_knowledge": {
+          "ppl": 2805.498274481785,
+          "kl": 6.279108832864201,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "abrupt_topic_switch": {
+          "ppl": 8574.386386537137,
+          "kl": 4.617963005514706,
+          "transitions": 0,
+          "changed_slots": 0
+        }
+      }
+    },
+    {
+      "method": "B8",
+      "active_fraction": 0.25,
+      "stored_bytes_bf16": 627572736,
+      "resident_bytes_bf16": 156893184,
+      "transitions_per_token": 0.0,
+      "expert_churn_per_token": 0.0,
+      "logical_read_mb_per_token": 156.893184,
+      "transition_read_mb_per_token": 0.0,
+      "val_ppl": 4300.692915799644,
+      "ppl_rel_delta_pct": 75923.90971245254,
+      "kl_to_b0": 6.818396055932139,
+      "peak_rss_mb": 2928.77734375,
+      "latency_ms": 6343.269199998758,
+      "diagnostic_only": false,
+      "per_category": {
+        "coding": {
+          "ppl": 987.6670903369969,
+          "kl": 6.810878753662109,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "reasoning": {
+          "ppl": 902.0641097532427,
+          "kl": 5.975317637125651,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "multilingual_tamil": {
+          "ppl": 17332.618349621225,
+          "kl": 8.50624148050944,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "multilingual_french": {
+          "ppl": 17444.710615303677,
+          "kl": 7.702037722565407,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "rare_knowledge": {
+          "ppl": 3050.3184626917127,
+          "kl": 6.141034743365119,
+          "transitions": 0,
+          "changed_slots": 0
+        },
+        "abrupt_topic_switch": {
+          "ppl": 10439.308218258448,
+          "kl": 5.1962109734030335,
+          "transitions": 0,
+          "changed_slots": 0
+        }
+      }
+    },
+    {
+      "method": "B9",
+      "active_fraction": 0.25,
+      "stored_bytes_bf16": 627572736,
+      "resident_bytes_bf16": 156893184,
+      "transitions_per_token": 0.10980392156862745,
+      "expert_churn_per_token": 1.8352941176470587,
+      "logical_read_mb_per_token": 159.89261251764705,
+      "transition_read_mb_per_token": 2.9994285176470585,
+      "val_ppl": 4989.829122270754,
+      "ppl_rel_delta_pct": 88105.86033437937,
+      "kl_to_b0": 6.9226990344477635,
+      "peak_rss_mb": 2928.77734375,
+      "latency_ms": 34032.773899998574,
+      "diagnostic_only": false,
+      "per_category": {
+        "coding": {
+          "ppl": 970.3587394458715,
+          "kl": 6.766984303792317,
+          "transitions": 5,
+          "changed_slots": 77
+        },
+        "reasoning": {
+          "ppl": 870.2255369927049,
+          "kl": 5.91187858581543,
+          "transitions": 5,
+          "changed_slots": 100
+        },
+        "multilingual_tamil": {
+          "ppl": 15660.537737711104,
+          "kl": 8.414021174112955,
+          "transitions": 5,
+          "changed_slots": 103
+        },
+        "multilingual_french": {
+          "ppl": 27785.31436113723,
+          "kl": 8.101255904796512,
+          "transitions": 5,
+          "changed_slots": 81
+        },
+        "rare_knowledge": {
+          "ppl": 3675.630041646544,
+          "kl": 6.2282562255859375,
+          "transitions": 4,
+          "changed_slots": 42
+        },
+        "abrupt_topic_switch": {
+          "ppl": 18247.244718364145,
+          "kl": 5.6680912691004135,
+          "transitions": 4,
+          "changed_slots": 65
+        }
+      }
+    },
+    {
+      "method": "B5-Oracle",
+      "active_fraction": 0.25,
+      "stored_bytes_bf16": 627572736,
+      "resident_bytes_bf16": 156893184,
+      "transitions_per_token": 0.9764705882352941,
+      "expert_churn_per_token": 24.309803921568626,
+      "logical_read_mb_per_token": 196.6227937882353,
+      "transition_read_mb_per_token": 39.729609788235294,
+      "val_ppl": 1185.8982068115477,
+      "ppl_rel_delta_pct": 20863.277306219225,
+      "kl_to_b0": 5.2469811533011645,
+      "peak_rss_mb": 2928.77734375,
+      "latency_ms": 33622.397700000874,
+      "diagnostic_only": true,
+      "per_category": {
+        "coding": {
+          "ppl": 373.81417837014413,
+          "kl": 5.589880625406901,
+          "transitions": 47,
+          "changed_slots": 1114
+        },
+        "reasoning": {
+          "ppl": 105.95859730088168,
+          "kl": 3.382080078125,
+          "transitions": 47,
+          "changed_slots": 1319
+        },
+        "multilingual_tamil": {
+          "ppl": 1435.9338291084514,
+          "kl": 6.037769317626953,
+          "transitions": 47,
+          "changed_slots": 1241
+        },
+        "multilingual_french": {
+          "ppl": 16417.555464098557,
+          "kl": 7.247240643168604,
+          "transitions": 42,
+          "changed_slots": 1132
+        },
+        "rare_knowledge": {
+          "ppl": 926.9526151059396,
+          "kl": 4.805605720071232,
+          "transitions": 33,
+          "changed_slots": 714
+        },
+        "abrupt_topic_switch": {
+          "ppl": 6442.304207487101,
+          "kl": 4.19091796875,
+          "transitions": 33,
+          "changed_slots": 679
+        }
+      }
+    }
+  ],
+  "gates": {
+    "Gate_1_Correctness": "PASS",
+    "Gate_2_B8_vs_B3": "PASS",
+    "Gate_3_B8_vs_GlobalFreq": "PASS",
+    "Gate_3_B8_vs_GlobalFreq_KL": "FAIL",
+    "Gate_4_Storage_Read_Reduction": "PASS (theoretical 50.0% logical read cut at f=0.50)",
+    "Gate_5_Quality_PPL_2pct": "FAIL",
+    "Gate_5_Reasoning_Factual_1pp": "PENDING VALIDATION",
+    "Gate_6_Net_Latency_Win": "FAIL (CPU Python hook simulation; not fused sparse kernel)",
+    "Gate_7_Physical_2GB_RAM": "PENDING VALIDATION",
+    "Gate_8_Offline": "PASS"
+  },
+  "verdict": "STOP \u2014 Post-hoc training-free SwiGLU channel dropping fails Gate 5 (>2% PPL degradation even at B5-Oracle 75% active)."
+}
