@@ -316,3 +316,64 @@ def test_random_cluster_negative_control_builds_valid_index(tmp_path: Path) -> N
         got, info = cve_greedy_step(h, idx, w, ref_dtype="float32")
         assert info["fallback"] is False
         assert got == reference_argmax_exhaustive(w, h, ref_dtype="float32")
+
+
+@pytest.mark.parametrize("bound_type", ALL_BOUNDS)
+def test_bf16_ref_triple_rounding_adversarial_zero_violations(
+    tmp_path: Path, bound_type: BoundType
+) -> None:
+    """Regression: w, h, and final dot all round UP simultaneously in BF16 reference mode.
+
+    Previously `_ref_error_envelope` only budgeted 2^-7 (= 2 * 2^-8), causing violations
+    when weight_dtype='float32' and ref_dtype='bfloat16' (e.g., -1.95e-3 at wi=0, hi=63).
+    """
+
+    def _just_above_bf16_mid(n_u16: int) -> np.float32:
+        u32 = (np.uint32(n_u16) << np.uint32(16)) + np.uint32(0x8001)
+        return np.array([u32], dtype=np.uint32).view(np.float32)[0]
+
+    w_grid = [_just_above_bf16_mid(0x3F80 + i) for i in range(0, 128)]
+    violations = 0
+    for wi in range(0, 128, 16):
+        w = np.array([[w_grid[wi]]], dtype=np.float32)
+        idx_path = tmp_path / f"bf16_triple_{bound_type}_{wi}.cvdx"
+        build_cvdx_index(
+            w,
+            idx_path,
+            bound_type=bound_type,
+            num_clusters=1,
+            num_groups=1,
+            weight_dtype="float32",
+            ref_dtype="bfloat16",
+            precomputed_clusters=[np.array([0], dtype=np.uint32)],
+        )
+        with CVDXIndex(idx_path) as idx:
+            for hi in range(0, 128):
+                h = np.array([w_grid[hi]], dtype=np.float32)
+                b = float(idx.compute_safe_upper_bounds(h, ref_dtype="bfloat16")[0])
+                l = float(reference_dot_exact(w, h, ref_dtype="bfloat16")[0])
+                if b < l:
+                    violations += 1
+    assert violations == 0
+
+
+def test_corrupted_header_num_clusters_does_not_oom_or_crash(tmp_path: Path) -> None:
+    """Regression: corrupted num_clusters in header must fail CRC before allocation."""
+    import struct
+
+    w = _make_clustered_weights(vocab_size=32, hidden_dim=16, num_centers=4, seed=42)
+    idx_path = tmp_path / "clean_hdr.cvdx"
+    build_cvdx_index(w, idx_path, bound_type="SPH", num_clusters=4, weight_dtype="float32")
+    raw = bytearray(idx_path.read_bytes())
+    raw[16:20] = struct.pack("<I", 0x40000004)  # huge num_clusters
+    bad_path = tmp_path / "bad_num_clusters.cvdx"
+    bad_path.write_bytes(bytes(raw))
+
+    h = np.ones(16, dtype=np.float32)
+    expected = reference_argmax_exhaustive(w, h, ref_dtype="float32")
+    with CVDXIndex(bad_path) as bad_idx:
+        assert not bad_idx.is_healthy()
+        assert bad_idx.integrity_error == "Header CRC32 mismatch"
+        tok, info = cve_greedy_step(h, bad_idx, w, ref_dtype="float32")
+        assert info["fallback"] is True
+        assert tok == expected

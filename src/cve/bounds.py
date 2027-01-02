@@ -120,11 +120,15 @@ def _ref_error_envelope(
         # + absolute subnormal floor.
         err = (gamma_f32 + 2.0 * gamma_f64) * abs_bound + float(d) * SUBNORMAL_MIN_F32
     elif ref_dtype == "bfloat16":
-        # BF16 reference dot product accumulates in FP32 and rounds final result
-        # to BF16 (max relative error 2^-8; use 2^-7 for safety against FMA/order
-        # differences plus BF16 subnormal floor).
-        bf16_round = (2.0**-7) * np.maximum(np.abs(raw_bound), abs_bound)
-        err = (gamma_f32 + 2.0 * gamma_f64) * abs_bound + bf16_round + float(d) * SUBNORMAL_MIN_BF16
+        # BF16 reference dot product rounds w and h to BF16 (u_b = 2^-8 each),
+        # accumulates in FP32 (Higham gamma_f32), and rounds the final result
+        # to BF16 (u_b). Total multiplicative error factor:
+        #   (1 + u_b)^3 * (1 + gamma_f32) - 1  (~3.01 * 2^-8 > 2^-7).
+        bf16_rel = ((1.0 + UNIT_ROUNDOFF_BF16) ** 3) * (1.0 + gamma_f32) - 1.0
+        err = (
+            (bf16_rel + 2.0 * gamma_f64) * np.maximum(np.abs(raw_bound), abs_bound)
+            + float(d) * SUBNORMAL_MIN_BF16
+        )
     else:
         raise ValueError(f"Unsupported ref_dtype: {ref_dtype!r}")
 

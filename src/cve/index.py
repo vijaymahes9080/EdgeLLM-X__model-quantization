@@ -438,6 +438,27 @@ class CVDXIndex:
             blocks_offset=blocks_offset,
         )
 
+        # Verify header CRC32 and basic bounds BEFORE allocating directory/table buffers
+        # so a corrupted num_clusters or hidden_dim cannot trigger MemoryError / OOM.
+        if _compute_header_crc32(header_raw) != header_crc32:
+            self._integrity_error = "Header CRC32 mismatch"
+            return
+
+        dir_bytes_len = int(num_clusters) * DIR_ENTRY_SIZE
+        if (
+            num_clusters <= 0
+            or hidden_dim <= 0
+            or vocab_size <= 0
+            or directory_offset < HEADER_SIZE
+            or directory_offset + dir_bytes_len > file_size
+            or tables_offset < directory_offset + dir_bytes_len
+            or tables_offset > file_size
+            or blocks_offset < tables_offset
+            or blocks_offset > file_size
+        ):
+            self._integrity_error = "Corrupted header dimensions or section offsets"
+            return
+
         # Load directory
         self.block_offsets = np.empty(num_clusters, dtype=np.uint64)
         self.block_counts = np.empty(num_clusters, dtype=np.uint32)
@@ -445,8 +466,8 @@ class CVDXIndex:
         self.block_crc32 = np.empty(num_clusters, dtype=np.uint32)
 
         self._file.seek(directory_offset)
-        dir_raw = self._file.read(num_clusters * DIR_ENTRY_SIZE)
-        if len(dir_raw) != num_clusters * DIR_ENTRY_SIZE:
+        dir_raw = self._file.read(dir_bytes_len)
+        if len(dir_raw) != dir_bytes_len:
             self._integrity_error = "Truncated cluster directory"
             return
         for c_id in range(num_clusters):
@@ -580,7 +601,7 @@ class CVDXIndex:
                 self._integrity_error = "Payload SHA-256 prefix mismatch"
                 return False
 
-            seen = np.zeros(self.header.vocab_size, dtype=np.uint8)
+            seen = np.zeros(self.header.vocab_size, dtype=np.uint32)
             itemsize = 2 if self.header.weight_dtype == "bfloat16" else 4
             for c_id in range(self.header.num_clusters):
                 off = int(self.block_offsets[c_id])
@@ -607,7 +628,7 @@ class CVDXIndex:
                     self._integrity_error = f"min_token_id mismatch in block {c_id}"
                     self._integrity_ok = False
                     return False
-                seen[tids] += 1
+                np.add.at(seen, tids, 1)
 
             if not np.all(seen == 1):
                 self._integrity_ok = False
