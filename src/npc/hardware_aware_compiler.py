@@ -143,10 +143,16 @@ class OpNode:
         for v in self.params.values():
             if isinstance(v, np.ndarray):
                 b += v.nbytes
+            elif isinstance(v, list):
+                for item in v:
+                    if isinstance(item, np.ndarray):
+                        b += item.nbytes
             elif isinstance(v, (int, np.integer)):
                 b += 4
             elif isinstance(v, (float, np.floating)):
                 b += 4
+        for c in self.children:
+            b += c.param_bytes()
         return b
 
     def estimate_latency_us(self, in_dim: int, hw: HardwareProfile) -> float:
@@ -218,10 +224,20 @@ def _apply_graph(graph: OpNode, x: np.ndarray) -> np.ndarray:
         U = graph.params["U"]  # (m, r)
         V = graph.params["V"]  # (n, r)
         return U @ (V.T @ x)
+    if graph.kind == "seq":
+        out = x
+        for c in graph.children:
+            out = _apply_graph(c, out)
+        return out
+    if graph.kind == "add":
+        return sum(_apply_graph(c, x) for c in graph.children)
+    raise ValueError(f"Unsupported graph kind: {graph.kind}")
 
 
 def _fit_diag(W: np.ndarray, X: np.ndarray) -> tuple[OpNode, float]:
-    m = W.shape[0]
+    m, n = W.shape
+    if m != n:
+        raise ValueError(f"diag requires square matrix, got shape ({m}, {n})")
     wx = W @ X
     numer = np.sum(wx * X, axis=1)
     denom = np.maximum(np.sum(X * X, axis=1), 1e-12)
@@ -275,29 +291,45 @@ def _fit_kron(W: np.ndarray, X: np.ndarray, groups: int, rank: int) -> tuple[OpN
 def _fit_lowrank(W: np.ndarray, X: np.ndarray, rank: int) -> tuple[OpNode, float]:
     """Activation-aware low-rank fit using whitened SVD.
 
-    Fits W ≈ U_r V_r^T where the SVD is taken on W @ C^{1/2} to weight by
-    activation covariance C = X X^T / N. This matches the independent SVD
-    baseline but with activation awareness.
+    Fits W ≈ U_r V_r^T minimizing ||(W - U_r V_r^T) X||_F^2 using thin SVD
+    of the scaled activation matrix X / sqrt(N). This avoids forming an
+    n x n covariance matrix (fast and numerically safe for rank-deficient or
+    large input dimensions).
     """
     m, n = W.shape
     r = min(rank, m, n)
-    # Activation covariance
-    C = X @ X.T / max(X.shape[1], 1)
-    # Whitened matrix: W @ C^{1/2}
-    # Use eigen decomposition of C for the square root
-    eigvals, eigvecs = np.linalg.eigh(C)
-    sqrt_C = (eigvecs * np.sqrt(np.maximum(eigvals, 1e-12))) @ eigvecs.T
-    W_white = W @ sqrt_C
-    # SVD on whitened matrix
-    U, S, Vt = np.linalg.svd(W_white, full_matrices=False)
-    Ur = U[:, :r] * np.sqrt(S[:r])  # (m, r)
-    Vt_r = Vt[:r]  # (r, n)
-    # V = C^{-1/2} @ Vt_r^T to undo whitening: (n,n) @ (n,r) = (n,r)
-    inv_sqrt_C = (eigvecs / np.sqrt(np.maximum(eigvals, 1e-12))) @ eigvecs.T
-    V_r = (inv_sqrt_C @ Vt_r.T).astype(np.float32)  # (n, r)
-    graph = OpNode("lowrank", {"U": Ur.astype(np.float32), "V": V_r, "rank": r})
-    pred = _apply_graph(graph, X)
-    actual = W @ X
+    Xf = np.asarray(X, dtype=np.float32)
+    Wf = np.asarray(W, dtype=np.float32)
+    n_samples = max(Xf.shape[1], 1)
+    X_scaled = Xf / math.sqrt(n_samples)
+
+    # Thin SVD of X_scaled = Q @ diag(s_x) @ P^T
+    Q, s_x, _ = np.linalg.svd(X_scaled, full_matrices=False)
+    tol = max(float(s_x[0]) * 1e-6, 1e-6) if s_x.size > 0 else 1e-6
+    keep = s_x > tol
+
+    if not np.any(keep):
+        # Degenerate zero-activation fallback: weight-space SVD
+        U, S, Vt = np.linalg.svd(Wf, full_matrices=False)
+        r_eff = min(r, len(S))
+        sqrt_S = np.sqrt(np.maximum(S[:r_eff], 0.0))
+        Ur = (U[:, :r_eff] * sqrt_S).astype(np.float32)
+        V_r = (Vt[:r_eff].T * sqrt_S).astype(np.float32)
+    else:
+        Q_k = Q[:, keep]  # (n, k)
+        s_k = s_x[keep]  # (k,)
+        # Whitened projection in activation subspace: Z = W @ Q_k @ diag(s_k)
+        Z = (Wf @ Q_k) * s_k[None, :]  # (m, k)
+        U, S, Vt = np.linalg.svd(Z, full_matrices=False)
+        r_eff = min(r, len(S))
+        sqrt_S = np.sqrt(np.maximum(S[:r_eff], 0.0))
+        Ur = (U[:, :r_eff] * sqrt_S).astype(np.float32)  # (m, r_eff)
+        # Undo whitening: V_r = Q_k @ diag(1 / s_k) @ Vt[:r_eff].T @ diag(sqrt_S)
+        V_r = (Q_k @ ((Vt[:r_eff].T * sqrt_S) / s_k[:, None])).astype(np.float32)  # (n, r_eff)
+
+    graph = OpNode("lowrank", {"U": Ur, "V": V_r, "rank": r_eff})
+    pred = _apply_graph(graph, Xf)
+    actual = Wf @ Xf
     err = float(np.sum((pred - actual) ** 2) / max(float(np.sum(actual * actual)), 1e-12))
     return graph, err
 
@@ -341,11 +373,20 @@ def _fit_graph(graph: OpNode, W: np.ndarray, X: np.ndarray) -> tuple[OpNode, flo
         fitted, err = _fit_butterfly(W, X, graph.params["s"])
     elif graph.kind == "seq":
         y = X
-        for c in graph.children:
-            c, _, _ = _fit_graph(c, W, y)
-            y = _apply_graph(c, y)
-        fitted = OpNode("seq", {}, graph.children)
         actual = W @ X
+        children = []
+        for idx, c in enumerate(graph.children):
+            if idx > 0 and c.kind == "diag":
+                # Match the original target W @ X given intermediate activations y
+                numer = np.sum(actual * y, axis=1)
+                denom = np.maximum(np.sum(y * y, axis=1), 1e-12)
+                scale = (numer / denom).astype(np.float32)
+                cf = OpNode("diag", {"scale": scale, "n": y.shape[0]})
+            else:
+                cf, _, _ = _fit_graph(c, W, y)
+            children.append(cf)
+            y = _apply_graph(cf, y)
+        fitted = OpNode("seq", {}, children)
         err = float(np.sum((y - actual) ** 2) / max(float(np.sum(actual * actual)), 1e-12))
     elif graph.kind == "add":
         children = []
@@ -521,9 +562,13 @@ def search_projection(
                 continue
             lat_us = _measure_latency(fitted, X_sel)
             ws_bytes = _measure_workspace(fitted, W.shape[1])
+            if fitted.kind == "lowrank":
+                cand_name = f"lowrank_r{fitted.params.get('rank', 0)}"
+            else:
+                cand_name = f"{fitted.kind}_g{fitted.params.get('groups', 1)}"
             rows.append(
                 Candidate(
-                    name=f"{fitted.kind}_g{fitted.params.get('groups', 1)}",
+                    name=cand_name,
                     graph=fitted,
                     weights_bytes=w_bytes,
                     activation_error=sel_error,
@@ -605,22 +650,79 @@ def allocate_global(
 # ---------------------------------------------------------------------------
 
 
+def _serialize_opnode(node: OpNode, arrays: list[bytes]) -> dict[str, Any]:
+    params_meta: dict[str, Any] = {}
+    for k, v in node.params.items():
+        if isinstance(v, np.ndarray):
+            raw = v.astype(np.float32, copy=False).tobytes(order="C")
+            offset = sum(len(a) for a in arrays)
+            arrays.append(raw)
+            params_meta[k] = {
+                "__type__": "ndarray",
+                "shape": list(v.shape),
+                "dtype": "float32",
+                "offset": offset,
+                "nbytes": len(raw),
+            }
+        elif isinstance(v, list) and all(isinstance(item, np.ndarray) for item in v):
+            items_meta = []
+            for item in v:
+                raw = item.astype(np.float32, copy=False).tobytes(order="C")
+                offset = sum(len(a) for a in arrays)
+                arrays.append(raw)
+                items_meta.append(
+                    {
+                        "__type__": "ndarray",
+                        "shape": list(item.shape),
+                        "dtype": "float32",
+                        "offset": offset,
+                        "nbytes": len(raw),
+                    }
+                )
+            params_meta[k] = {"__type__": "ndarray_list", "items": items_meta}
+        else:
+            params_meta[k] = v
+    return {
+        "kind": node.kind,
+        "params": params_meta,
+        "children": [_serialize_opnode(c, arrays) for c in node.children],
+    }
+
+
+def _deserialize_opnode(meta: dict[str, Any], payload: bytes) -> OpNode:
+    params: dict[str, Any] = {}
+    for k, v in meta.get("params", {}).items():
+        if isinstance(v, dict) and v.get("__type__") == "ndarray":
+            off, nb = v["offset"], v["nbytes"]
+            arr = np.frombuffer(payload[off : off + nb], dtype=np.dtype(v["dtype"])).reshape(v["shape"]).copy()
+            params[k] = arr
+        elif isinstance(v, dict) and v.get("__type__") == "ndarray_list":
+            params[k] = [
+                np.frombuffer(payload[it["offset"] : it["offset"] + it["nbytes"]], dtype=np.dtype(it["dtype"]))
+                .reshape(it["shape"])
+                .copy()
+                for it in v["items"]
+            ]
+        elif isinstance(v, list):
+            params[k] = np.array(v, dtype=np.float32)
+        else:
+            params[k] = v
+    children = [_deserialize_opnode(c, payload) for c in meta.get("children", [])]
+    return OpNode(meta["kind"], params, children)
+
+
 def serialize_candidate(candidate: Candidate) -> bytes:
+    arrays: list[bytes] = []
     header = {
         "name": candidate.name,
-        "kind": candidate.graph.kind,
-        "params": {k: (v.tolist() if isinstance(v, np.ndarray) else v) for k, v in candidate.graph.params.items()},
+        "graph": _serialize_opnode(candidate.graph, arrays),
         "weights_bytes": candidate.weights_bytes,
         "activation_error": candidate.activation_error,
         "latency_us": candidate.latency_us,
         "workspace_bytes": candidate.workspace_bytes,
     }
     hb = json.dumps(header).encode("utf-8")
-    blob = b"NPC2" + struct.pack("<I", len(hb)) + hb
-    for v in candidate.graph.params.values():
-        if isinstance(v, np.ndarray):
-            blob += v.astype(np.float32).tobytes(order="C")
-    return blob
+    return b"NPC2" + struct.pack("<I", len(hb)) + hb + b"".join(arrays)
 
 
 def deserialize_candidate(raw: bytes) -> Candidate:
@@ -628,13 +730,17 @@ def deserialize_candidate(raw: bytes) -> Candidate:
         raise ValueError("invalid NPC2 package")
     hlen = struct.unpack("<I", raw[4:8])[0]
     header = json.loads(raw[8 : 8 + hlen].decode("utf-8"))
-    params = {}
-    for k, v in header["params"].items():
-        if isinstance(v, list):
-            params[k] = np.array(v, dtype=np.float32)
-        else:
-            params[k] = v
-    graph = OpNode(header["kind"], params)
+    payload = raw[8 + hlen :]
+    if "graph" in header:
+        graph = _deserialize_opnode(header["graph"], payload)
+    else:
+        params = {}
+        for k, v in header["params"].items():
+            if isinstance(v, list):
+                params[k] = np.array(v, dtype=np.float32)
+            else:
+                params[k] = v
+        graph = OpNode(header["kind"], params)
     return Candidate(
         name=header["name"],
         graph=graph,

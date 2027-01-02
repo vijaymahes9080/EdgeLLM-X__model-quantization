@@ -28,9 +28,9 @@ import torch
 os.environ["HF_HUB_OFFLINE"] = "1"
 os.environ["TRANSFORMERS_OFFLINE"] = "1"
 os.environ["HF_DATASETS_OFFLINE"] = "1"
-os.environ["OPENBLAS_NUM_THREADS"] = "1"
-os.environ["OMP_NUM_THREADS"] = "1"
-torch.set_num_threads(1)
+os.environ["OPENBLAS_NUM_THREADS"] = "4"
+os.environ["OMP_NUM_THREADS"] = "4"
+torch.set_num_threads(4)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -90,15 +90,21 @@ def independent_svd_error(u: np.ndarray, v: np.ndarray, W: np.ndarray, X: np.nda
 
 
 def direct_share_fit(weights: list[np.ndarray], activations: list[np.ndarray]) -> np.ndarray:
-    """Direct cross-layer weight sharing: weighted mean projection."""
-    W_stack = np.stack(weights)  # (L, m, n)
-    # Compute per-layer covariance and average (robust to shape differences)
-    C_list = []
-    for X in activations:
-        C_list.append(X @ X.T / max(X.shape[1], 1))
-    C = np.mean(np.stack(C_list), axis=0)  # (n, n)
-    W_sum = np.sum(W_stack @ C[None, :, :], axis=0)  # (m, n)
-    shared = (W_sum @ np.linalg.pinv(C)).astype(np.float32)
+    """Direct cross-layer weight sharing: exact activation-weighted least squares.
+
+    Solves min_S sum_l || (S - W_l) X_l ||_F^2 => S = (sum_l W_l C_l) pinv(sum_l C_l).
+    Casts activations and weights to float32 to avoid float16 overflow/TypeError.
+    """
+    n = weights[0].shape[1]
+    C_sum = np.zeros((n, n), dtype=np.float32)
+    WC_sum = np.zeros_like(weights[0], dtype=np.float32)
+    for W, X in zip(weights, activations):
+        Xf = np.asarray(X, dtype=np.float32)
+        Wf = np.asarray(W, dtype=np.float32)
+        C_l = (Xf @ Xf.T) / max(Xf.shape[1], 1)
+        C_sum += C_l
+        WC_sum += Wf @ C_l
+    shared = (WC_sum @ np.linalg.pinv(C_sum)).astype(np.float32)
     return shared
 
 
@@ -148,41 +154,67 @@ def capture_activations(model, blocks, layers, role, weights, tokenizer, cal_tex
     return x_list, counts, originals, parents
 
 
-def score_perplexity_and_kl(model, held_ids, parent, role, original, replacement=None):
+class NPCReplacement(torch.nn.Module):
+    """Apply a compiled OpNode graph in-place without dense weight materialization."""
+
+    def __init__(self, graph, bias=None):
+        super().__init__()
+        self.graph = graph
+        self.bias = bias
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        orig_shape = x.shape
+        x_2d = x.detach().reshape(-1, orig_shape[-1]).cpu().numpy().astype(np.float32).T
+        y_2d = _apply_graph(self.graph, x_2d).T
+        y = torch.from_numpy(y_2d).to(device=x.device, dtype=x.dtype).reshape(*orig_shape[:-1], -1)
+        if self.bias is not None:
+            y = y + self.bias
+        return y
+
+
+def score_perplexity_and_kl(
+    model,
+    held_ids,
+    parent,
+    role,
+    original,
+    replacement=None,
+    cached_teacher=None,
+):
     """Score held-out perplexity and KL divergence vs teacher."""
-    teacher_nll_total = 0.0
-    teacher_tokens = 0
+    replacement_nll_total = 0.0
     kl_sum = 0.0
     agree_sum = 0
     token_sum = 0
 
-    # Teacher pass
-    with torch.inference_mode():
-        for ids in held_ids:
-            logits = model(ids, use_cache=False).logits
-            logits = logits[0, :-1].float()
-            labels = ids[0, 1:]
-            logp = torch.log_softmax(logits, dim=-1)
-            nll = -logp.gather(1, labels[:, None]).sum().item()
-            teacher_nll_total += nll
-            teacher_tokens += labels.numel()
+    if cached_teacher is not None:
+        teacher_nll_total, teacher_tokens, teacher_logps = cached_teacher
+    else:
+        teacher_nll_total = 0.0
+        teacher_tokens = 0
+        teacher_logps = []
+        with torch.inference_mode():
+            for ids in held_ids:
+                logits = model(ids, use_cache=False).logits
+                logits = logits[0, :-1].float()
+                labels = ids[0, 1:]
+                logp = torch.log_softmax(logits, dim=-1)
+                nll = -logp.gather(1, labels[:, None]).sum().item()
+                teacher_nll_total += nll
+                teacher_tokens += labels.numel()
+                teacher_logps.append(logp)
 
     # Replacement pass (if provided)
     if replacement is not None:
         setattr(parent, role, replacement.eval())
         try:
             with torch.inference_mode():
-                for ids in held_ids:
+                for idx, ids in enumerate(held_ids):
                     logits_conv = model(ids, use_cache=False).logits
-                    # Restore teacher
-                    setattr(parent, role, original)
-                    with torch.inference_mode():
-                        logits_teach = model(ids, use_cache=False).logits
-                    setattr(parent, role, replacement.eval())
-
-                    lp_conv = torch.log_softmax(logits_conv[0, :-1], dim=-1)
-                    lp_teach = torch.log_softmax(logits_teach[0, :-1], dim=-1)
+                    lp_conv = torch.log_softmax(logits_conv[0, :-1].float(), dim=-1)
+                    lp_teach = teacher_logps[idx]
                     labels = ids[0, 1:]
+                    replacement_nll_total += -lp_conv.gather(1, labels[:, None]).sum().item()
                     kl = (lp_teach.exp() * (lp_teach - lp_conv)).sum().item()
                     agree = (lp_teach.argmax(-1) == lp_conv.argmax(-1)).sum().item()
                     kl_sum += kl
@@ -191,13 +223,19 @@ def score_perplexity_and_kl(model, held_ids, parent, role, original, replacement
         finally:
             setattr(parent, role, original)
 
-    return {
-        "teacher_perplexity": float(np.exp(teacher_nll_total / max(teacher_tokens, 1))),
+    teacher_ppl = float(np.exp(teacher_nll_total / max(teacher_tokens, 1)))
+    result = {
+        "teacher_perplexity": teacher_ppl,
         "teacher_tokens": teacher_tokens,
         "kl_per_token": kl_sum / max(token_sum, 1),
         "argmax_agreement": agree_sum / max(token_sum, 1),
         "evaluation_tokens": token_sum,
     }
+    if replacement is not None and token_sum > 0:
+        repl_ppl = float(np.exp(replacement_nll_total / max(token_sum, 1)))
+        result["replacement_perplexity"] = repl_ppl
+        result["perplexity_rel_increase"] = (repl_ppl - teacher_ppl) / max(teacher_ppl, 1e-12)
+    return result
 
 
 def main() -> None:
@@ -221,7 +259,7 @@ def main() -> None:
 
     import psutil
 
-    torch.set_num_threads(1)
+    torch.set_num_threads(4)
     disk = sum(f.stat().st_size for f in shards)
     vm = psutil.virtual_memory()
     required = max(2 * disk, 1 * 1024**3) + 256 * 1024**2
@@ -277,83 +315,114 @@ def main() -> None:
 
     all_results = {}
     all_subspace = {}
+    proc = psutil.Process()
+    peak_rss_mb = proc.memory_info().rss / (1024.0 ** 2)
+    held_ids = [tokenizer(t, return_tensors="pt", truncation=True, max_length=SEQ_LEN)["input_ids"] for t in held]
+    capture_rng = np.random.default_rng(SEEDS[0])
+
+    # Baseline teacher perplexity and log-probs computed ONCE (unchanged model)
+    teacher_nll_total = 0.0
+    teacher_tokens = 0
+    teacher_logps = []
+    with torch.inference_mode():
+        for ids in held_ids:
+            logits = model(ids, use_cache=False).logits[0, :-1].float()
+            labels = ids[0, 1:]
+            logp = torch.log_softmax(logits, dim=-1)
+            teacher_nll_total += -logp.gather(1, labels[:, None]).sum().item()
+            teacher_tokens += labels.numel()
+            teacher_logps.append(logp)
+    cached_teacher = (teacher_nll_total, teacher_tokens, teacher_logps)
+    first_parent = getattr(blocks[LAYERS[0]], "self_attn")
+    first_orig = getattr(first_parent, "q_proj")
+    baseline_teacher = score_perplexity_and_kl(
+        model, held_ids, first_parent, "q_proj", first_orig, cached_teacher=cached_teacher
+    )
+    metadata["baseline_teacher"] = baseline_teacher
 
     for role in ROLES:
         role_results = {}
         role_subspace = {}
-        print(f"\n=== Role: {role} ===")
+        print(f"\n=== Role: {role} ===", flush=True)
 
-        for layer in LAYERS:
-            layer_results = {}
-            print(f"  Layer {layer}...")
+        parents = [getattr(blocks[l], "self_attn" if role in ("q_proj", "k_proj", "v_proj", "o_proj") else "mlp") for l in LAYERS]
+        originals = [getattr(p, role) for p in parents]
+        if not all(isinstance(o, torch.nn.Linear) for o in originals):
+            print(f"  SKIP: {role} is not Linear across all layers", flush=True)
+            continue
 
-            parents = [getattr(blocks[l], "self_attn" if role in ("q_proj", "k_proj", "v_proj", "o_proj") else "mlp") for l in LAYERS]
-            originals = [getattr(p, role) for p in parents]
-            layer_idx = LAYERS.index(layer)
+        weights = [o.weight.detach().cpu().numpy().astype(np.float32) for o in originals]
+        if any(w.shape != weights[0].shape for w in weights):
+            print(f"  SKIP: {role} shape mismatch", flush=True)
+            continue
+
+        # Capture activations ONCE per role (not 6x redundant forward passes per layer)
+        x_list, counts, _, _ = capture_activations(
+            model, blocks, LAYERS, role, weights, tokenizer, cal, capture_rng, SEQ_LEN, SAMPLES
+        )
+
+        # Cross-layer subspace similarity (principal angles) ONCE per role
+        m0, n0 = weights[0].shape
+        svds = None
+        try:
+            svds = [np.linalg.svd(w, full_matrices=False) for w in weights]
+            U_list = [s[0] for s in svds]
+            V_list = [s[2].T for s in svds]
+            rank = min(8, m0, n0)
+            sim_output = np.zeros((len(LAYERS), len(LAYERS)))
+            sim_input = np.zeros((len(LAYERS), len(LAYERS)))
+            for i in range(len(LAYERS)):
+                for j in range(len(LAYERS)):
+                    Qo = U_list[i][:, :rank]
+                    Qi = U_list[j][:, :rank]
+                    sim_output[i, j] = float(np.linalg.norm(Qo.T @ Qi, "fro") ** 2 / rank)
+                    Qi_v = V_list[i][:, :rank]
+                    Qj_v = V_list[j][:, :rank]
+                    sim_input[i, j] = float(np.linalg.norm(Qi_v.T @ Qj_v, "fro") ** 2 / rank)
+            role_subspace = {
+                "output_similarity": sim_output.tolist(),
+                "input_similarity": sim_input.tolist(),
+                "mean_output_sim": float(np.mean(sim_output)),
+                "mean_input_sim": float(np.mean(sim_input)),
+            }
+        except Exception as e:
+            print(f"  Subspace similarity failed: {e}", flush=True)
+
+        # Precompute direct-share matrix ONCE per role
+        shared_w = direct_share_fit(weights, x_list)
+        family_dense_bytes = sum(w.nbytes for w in weights)
+
+        for layer_idx, layer in enumerate(LAYERS):
+            print(f"  Layer {layer}...", flush=True)
             original = originals[layer_idx]
-            if not isinstance(original, torch.nn.Linear):
-                print(f"    SKIP: {role} at layer {layer} is not Linear")
-                continue
-
-            weights = [o.weight.detach().cpu().numpy().astype(np.float32) for o in originals]
-            if any(w.shape != weights[0].shape for w in weights):
-                print(f"    SKIP: shape mismatch")
-                continue
-
             W = weights[layer_idx]
             m, n = W.shape
-
-            # Capture activations for all layers of this role
-            rng = np.random.default_rng(SEEDS[0])
-            x_list, counts, _, _ = capture_activations(
-                model, blocks, LAYERS, role, weights, tokenizer, cal, rng, SEQ_LEN, SAMPLES
-            )
             X = x_list[layer_idx]
 
-            # Cross-layer subspace similarity (principal angles)
-            W_stack = np.stack(weights)
-            try:
-                svds = [np.linalg.svd(w, full_matrices=False) for w in W_stack]
-                U_list = [s[0] for s in svds]
-                V_list = [s[2].T for s in svds]
-                rank = min(8, m, n)
-                sim_output = np.zeros((len(LAYERS), len(LAYERS)))
-                sim_input = np.zeros((len(LAYERS), len(LAYERS)))
-                for i in range(len(LAYERS)):
-                    for j in range(len(LAYERS)):
-                        Qo = U_list[i][:, :rank]
-                        Qi = U_list[j][:, :rank]
-                        sim_output[i, j] = float(np.linalg.norm(Qo.T @ Qi, "fro") ** 2 / rank)
-                        Qi_v = V_list[i][:, :rank]
-                        Qj_v = V_list[j][:, :rank]
-                        sim_input[i, j] = float(np.linalg.norm(Qi_v.T @ Qj_v, "fro") ** 2 / rank)
-                role_subspace[f"layer_{layer}"] = {
-                    "output_similarity": sim_output.tolist(),
-                    "input_similarity": sim_input.tolist(),
-                    "mean_output_sim": float(np.mean(sim_output)),
-                    "mean_input_sim": float(np.mean(sim_input)),
-                }
-            except Exception as e:
-                print(f"    Subspace similarity failed: {e}")
-
-            # Dense family bytes (budget reference)
-            dense_bytes = sum(w.nbytes for w in weights)
+            # Single-layer dense byte budget (not 6x family sum)
+            dense_bytes = W.nbytes
             budget_bytes = dense_bytes
 
-            # Teacher score
-            held_ids = [tokenizer(t, return_tensors="pt", truncation=True, max_length=SEQ_LEN)["input_ids"] for t in held]
-            teacher_stats = score_perplexity_and_kl(model, held_ids, parents[layer_idx], role, original)
+            # Reuse precomputed SVD of W (hoisted out of per-seed and per-k loops)
+            if svds is not None:
+                U_w, S_w, Vt_w = svds[layer_idx]
+            else:
+                U_w, S_w, Vt_w = np.linalg.svd(W, full_matrices=False)
+            max_svd_k = min(len(S_w), budget_bytes // (4 * (m + n)))
 
-            # Run NPC search per seed
+            # Run NPC search, SVD baseline, and direct-share baseline per seed
             npc_results_per_seed = []
             svd_results_per_seed = []
             direct_results_per_seed = []
+            best_npc_for_eval = None
+            best_npc_err = float("inf")
 
             for seed in SEEDS:
                 seed_rng = np.random.default_rng(seed)
+                perm = seed_rng.permutation(X.shape[1])
                 split = max(1, X.shape[1] // 2)
-                X_cal = X[:, :split].astype(np.float32)
-                X_sel = X[:, split:].astype(np.float32)
+                X_cal = X[:, perm[:split]].astype(np.float32)
+                X_sel = X[:, perm[split:]].astype(np.float32)
 
                 # NPC search
                 cands = search_projection(W.astype(np.float32), X_cal, X_sel, hw, budget_bytes=budget_bytes)
@@ -368,36 +437,49 @@ def main() -> None:
                         "workspace_bytes": best_npc.workspace_bytes,
                         "fit_seconds": best_npc.fit_seconds,
                     })
+                    if best_npc.activation_error < best_npc_err:
+                        best_npc_err = best_npc.activation_error
+                        best_npc_for_eval = best_npc
 
-                # Independent SVD baseline at matched byte budget
-                best_svd_k = 0
-                best_svd_err = float("inf")
-                for k in range(min(m, n), 0, -1):
-                    u, v = independent_svd_fit(W, k)
-                    b = independent_svd_bytes(u, v)
-                    if b > budget_bytes:
-                        continue
-                    err = independent_svd_error(u, v, W, X_sel)
-                    if err < best_svd_err:
-                        best_svd_err = err
-                        best_svd_k = k
-                if best_svd_k > 0:
-                    u, v = independent_svd_fit(W, best_svd_k)
+                # Independent SVD baseline at matched single-layer byte budget
+                if max_svd_k > 0:
+                    u_k = (U_w[:, :max_svd_k] * S_w[:max_svd_k]).astype(np.float32)
+                    v_k = Vt_w[:max_svd_k].T.astype(np.float32)
+                    svd_err = independent_svd_error(u_k, v_k, W, X_sel)
                     svd_results_per_seed.append({
                         "seed": seed,
-                        "rank": best_svd_k,
-                        "weights_bytes": independent_svd_bytes(u, v),
-                        "activation_error": best_svd_err,
+                        "rank": int(max_svd_k),
+                        "weights_bytes": independent_svd_bytes(u_k, v_k),
+                        "activation_error": svd_err,
                     })
 
                 # Direct share baseline (same shared matrix for all layers)
-                shared = direct_share_fit(weights, x_list)
-                direct_err = direct_share_error(shared, W, X_sel)
+                direct_err = direct_share_error(shared_w, W, X_sel)
                 direct_results_per_seed.append({
                     "seed": seed,
-                    "weights_bytes": direct_share_bytes(shared),
+                    "weights_bytes": direct_share_bytes(shared_w),
                     "activation_error": direct_err,
                 })
+
+            # Score real held-out perplexity and KL with best NPC replacement
+            if best_npc_for_eval is not None:
+                repl_module = NPCReplacement(best_npc_for_eval.graph, original.bias)
+                teacher_stats = score_perplexity_and_kl(
+                    model,
+                    held_ids,
+                    parents[layer_idx],
+                    role,
+                    original,
+                    replacement=repl_module,
+                    cached_teacher=cached_teacher,
+                )
+            else:
+                teacher_stats = baseline_teacher
+
+            # Track peak RSS
+            rss_mb = proc.memory_info().rss / (1024.0 ** 2)
+            if rss_mb > peak_rss_mb:
+                peak_rss_mb = rss_mb
 
             # Aggregate across seeds
             def agg(results_list, key):
@@ -415,9 +497,11 @@ def main() -> None:
             layer_results = {
                 "shape": [int(m), int(n)],
                 "dense_bytes": int(dense_bytes),
+                "family_dense_bytes": int(family_dense_bytes),
                 "budget_bytes": int(budget_bytes),
                 "calibration_vectors": counts[layer_idx] if layer_idx < len(counts) else 0,
                 "teacher": teacher_stats,
+                "peak_rss_mb": float(peak_rss_mb),
                 "npc": {
                     "per_seed": npc_results_per_seed,
                     "aggregated": {k: agg(npc_results_per_seed, k) for k in
@@ -438,11 +522,15 @@ def main() -> None:
             # Falsification check: does NPC dominate SVD at matched bytes?
             npc_agg = layer_results["npc"]["aggregated"]
             svd_agg = layer_results["independent_svd"]["aggregated"]
-            if npc_agg and svd_agg:
-                npc_err = npc_agg.get("activation_error", {}).get("mean", float("inf"))
-                svd_err = svd_agg.get("activation_error", {}).get("mean", float("inf"))
-                npc_bytes = npc_agg.get("weights_bytes", {}).get("mean", 0)
-                svd_bytes = svd_agg.get("weights_bytes", {}).get("mean", 0)
+            npc_err_entry = npc_agg.get("activation_error") if npc_agg else None
+            svd_err_entry = svd_agg.get("activation_error") if svd_agg else None
+            npc_b_entry = npc_agg.get("weights_bytes") if npc_agg else None
+            svd_b_entry = svd_agg.get("weights_bytes") if svd_agg else None
+            if npc_err_entry and svd_err_entry and npc_b_entry and svd_b_entry:
+                npc_err = npc_err_entry["mean"]
+                svd_err = svd_err_entry["mean"]
+                npc_bytes = npc_b_entry["mean"]
+                svd_bytes = svd_b_entry["mean"]
                 layer_results["falsification"] = {
                     "npc_mean_error": npc_err,
                     "svd_mean_error": svd_err,
@@ -453,12 +541,19 @@ def main() -> None:
                 }
 
             role_results[f"layer_{layer}"] = layer_results
+            all_results[role] = role_results
+            all_subspace[role] = role_subspace
+            metadata["results"] = all_results
+            metadata["subspace_similarity"] = all_subspace
+            metadata["peak_rss_mb"] = float(peak_rss_mb)
+            save()
 
         all_results[role] = role_results
         all_subspace[role] = role_subspace
 
     metadata["results"] = all_results
     metadata["subspace_similarity"] = all_subspace
+    metadata["peak_rss_mb"] = float(peak_rss_mb)
     metadata["status"] = "COMPONENT_EVALUATED"
     metadata["omitted"] = [
         "whole-model conversion",
@@ -471,8 +566,15 @@ def main() -> None:
     ]
     save()
     print(f"\nCompleted pro-max NPC experiment; report: {report_path}")
+    print(f"Peak RSS: {peak_rss_mb:.2f} MB")
 
-    # Print summary
+    # Print summary (guarded against None values from agg())
+    def _fmt_mean(agg_dict, key):
+        entry = agg_dict.get(key) if agg_dict else None
+        if not entry or entry.get("mean") is None:
+            return "N/A"
+        return f"{entry['mean']:.6f}"
+
     print("\n=== SUMMARY ===")
     for role, role_results in all_results.items():
         for lname, lres in role_results.items():
@@ -480,8 +582,8 @@ def main() -> None:
             npc_a = lres["npc"]["aggregated"]
             svd_a = lres["independent_svd"]["aggregated"]
             print(f"{role}/{lname}: "
-                  f"NPC err={npc_a.get('activation_error', {}).get('mean', 'N/A'):.6f} "
-                  f"SVD err={svd_a.get('activation_error', {}).get('mean', 'N/A'):.6f} "
+                  f"NPC err={_fmt_mean(npc_a, 'activation_error')} "
+                  f"SVD err={_fmt_mean(svd_a, 'activation_error')} "
                   f"NPC dom SVD={fals.get('npc_dominates_svd', False)} "
                   f"SVD dom NPC={fals.get('svd_dominates_npc', False)}")
 

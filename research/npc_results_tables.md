@@ -79,17 +79,66 @@
 
 ---
 
-## Table 5: NPC Pro-Max Real-Model Results (LOCAL_MEASUREMENT — PENDING)
+## Table 5: NPC Pro-Max Real-Model Results (LOCAL_MEASUREMENT — Qwen2.5-0.5B)
 
-| Role | Layer | Variant | Activation Error | Weights Bytes | Latency (µs) | KL/token | Argmax Agreement | SVD Dominates? | NPC Dominates SVD? |
-|------|-------|---------|-----------------|---------------|--------------|----------|------------------|----------------|-------------------|
-| | | | | | | | | | |
-| | | | | | | | | | |
-| | | | | | | | | | |
+**Source:** `research/npc_promax_run/report.json` (`status: COMPONENT_EVALUATED`, 7 roles × 6 layers × 3 seeds = 126 runs, CPU-only, peak RSS **1,785.06 MB**).  
+**Baseline teacher perplexity:** `11.6337` (70 held-out tokens).  
+**Candidate distribution (126 seed runs):** `lowrank_r8`: 108, `kron_g2`: 18.  
+**Classification:** **REAL SELECTED-PROJECTION EXPERIMENT ONLY** — NOT whole-model conversion, NOT 32B deployment, NOT compact runtime.
 
-**Status:** BLANK — awaiting `research/npc_promax_run/report.json`
+| Role | Layer | Best NPC | NPC Err | NPC Bytes | Latency (µs) | SVD Err | SVD Bytes | SVD Rank | Direct-Share Err | KL/tok | Argmax Agr | PPL Rel Inc | NPC Dom? | SVD Dom? |
+|------|-------|----------|---------|-----------|--------------|---------|-----------|----------|------------------|--------|------------|-------------|----------|----------|
+| q_proj | 0 | lowrank_r8 | 0.047699 | 57,348 | 13.3 | 0.000035 | 3,211,264 | 448 | 836.994324 | 0.0289 | 0.9714 | +6.08% | False | False |
+| q_proj | 1 | lowrank_r8 | 0.388573 | 57,348 | 16.1 | 0.017536 | 3,211,264 | 448 | 37,876.535156 | 0.0165 | 0.9286 | +1.51% | False | False |
+| q_proj | 2 | lowrank_r8 | 0.451651 | 57,348 | 12.4 | 0.022454 | 3,211,264 | 448 | 50,935.059896 | 0.0261 | 0.9000 | -1.56% | False | False |
+| q_proj | 3 | lowrank_r8 | 0.414982 | 57,348 | 12.5 | 0.009689 | 3,211,264 | 448 | 37,541.535156 | 0.0086 | 0.9429 | -4.57% | False | False |
+| q_proj | 4 | lowrank_r8 | 0.247179 | 57,348 | 13.2 | 0.020623 | 3,211,264 | 448 | 38,087.617188 | 0.0123 | 0.9286 | -4.36% | False | False |
+| q_proj | 5 | lowrank_r8 | 0.361482 | 57,348 | 14.0 | 0.019196 | 3,211,264 | 448 | 62,695.410156 | 0.0230 | 0.9571 | -2.52% | False | False |
+| k_proj | 0 | lowrank_r8 | 0.030849 | 32,772 | 9.9 | 0.000062 | 458,752 | 112 | 1,219.620728 | 0.1329 | 0.9571 | +8.94% | False | False |
+| k_proj | 1 | lowrank_r8 | 0.416991 | 32,772 | 12.7 | 0.006424 | 458,752 | 112 | 19,609.837891 | 0.0268 | 0.9429 | +4.42% | False | False |
+| k_proj | 2 | lowrank_r8 | 0.470093 | 32,772 | 8.8 | 0.011779 | 458,752 | 112 | 23,456.444010 | 0.0216 | 0.9143 | +2.68% | False | False |
+| k_proj | 3 | lowrank_r8 | 0.427911 | 32,772 | 11.6 | 0.002277 | 458,752 | 112 | 17,530.485677 | 0.0073 | 0.9429 | -2.20% | False | False |
+| k_proj | 4 | lowrank_r8 | 0.213148 | 32,772 | 9.7 | 0.005928 | 458,752 | 112 | 22,386.958984 | 0.0110 | 0.9429 | -2.56% | False | False |
+| k_proj | 5 | lowrank_r8 | 0.292306 | 32,772 | 11.2 | 0.007605 | 458,752 | 112 | 35,174.986979 | 0.0223 | 0.9143 | -0.24% | False | False |
+| v_proj | 0 | lowrank_r8 | 0.446678 | 32,772 | 9.8 | 0.021523 | 458,752 | 112 | 97,217.057292 | 0.3432 | 0.8286 | +51.20% | False | False |
+| v_proj | 1 | lowrank_r8 | 0.712779 | 60,085 | 23.0 | 0.134922 | 458,752 | 112 | 24,747.085938 | 0.1814 | 0.8429 | +25.91% | False | False |
+| v_proj | 2 | lowrank_r8 | 0.641135 | 32,772 | 11.8 | 0.108430 | 458,752 | 112 | 25,085.173828 | 0.1662 | 0.8571 | +20.18% | False | False |
+| v_proj | 3 | lowrank_r8 | 0.640554 | 60,085 | 20.2 | 0.140548 | 458,752 | 112 | 16,863.089844 | 0.0217 | 0.9571 | +1.56% | False | False |
+| v_proj | 4 | lowrank_r8 | 0.410833 | 32,772 | 14.2 | 0.171306 | 458,752 | 112 | 6,397.687012 | 0.0631 | 0.9286 | -6.57% | False | False |
+| v_proj | 5 | lowrank_r8 | 0.518843 | 32,772 | 11.0 | 0.276561 | 458,752 | 112 | 9,678.696289 | 0.0828 | 0.8714 | -6.25% | False | False |
+| o_proj | 0 | lowrank_r8 | 0.120510 | 57,348 | 13.2 | 0.002976 | 3,211,264 | 448 | 19,762.034505 | 0.7025 | 0.7000 | +63.11% | False | False |
+| o_proj | 1 | lowrank_r8 | 0.262682 | 57,348 | 17.6 | 0.020221 | 3,211,264 | 448 | 21,328.505208 | 0.1229 | 0.8286 | +14.09% | False | False |
+| o_proj | 2 | lowrank_r8 | 0.516353 | 57,348 | 18.8 | 0.031692 | 3,211,264 | 448 | 30,468.949219 | 0.1132 | 0.8571 | +10.69% | False | False |
+| o_proj | 3 | kron_g2 | 0.617540 | 554,342 | 99.2 | 0.036657 | 3,211,264 | 448 | 27,973.433594 | 0.0108 | 0.9571 | -1.86% | False | False |
+| o_proj | 4 | lowrank_r8 | 0.561687 | 57,348 | 14.9 | 0.046975 | 3,211,264 | 448 | 30,045.985026 | 0.0420 | 0.9143 | -4.58% | False | False |
+| o_proj | 5 | lowrank_r8 | 0.393985 | 57,348 | 12.3 | 0.058809 | 3,211,264 | 448 | 24,578.457031 | 0.0315 | 0.9429 | -2.28% | False | False |
+| gate_proj | 0 | lowrank_r8 | 0.383718 | 184,324 | 41.0 | 0.034214 | 17,418,240 | 756 | 69,087.513021 | 4.1959 | 0.3286 | +4533.96% | False | False |
+| gate_proj | 1 | lowrank_r8 | 0.377127 | 184,324 | 43.9 | 0.027277 | 17,418,240 | 756 | 62,368.772135 | 0.3781 | 0.7429 | +49.10% | False | False |
+| gate_proj | 2 | lowrank_r8 | 0.396914 | 184,324 | 28.1 | 0.034658 | 17,418,240 | 756 | 63,405.562500 | 0.3882 | 0.6857 | +57.09% | False | False |
+| gate_proj | 3 | lowrank_r8 | 0.107185 | 184,324 | 44.4 | 0.093341 | 17,418,240 | 756 | 18,883.207031 | 0.4308 | 0.6143 | +58.55% | False | False |
+| gate_proj | 4 | lowrank_r8 | 0.242658 | 184,324 | 28.7 | 0.031090 | 17,418,240 | 756 | 47,341.720052 | 0.2125 | 0.8143 | +15.26% | False | False |
+| gate_proj | 5 | lowrank_r8 | 0.121171 | 184,324 | 27.7 | 0.017109 | 17,418,240 | 756 | 21,977.901693 | 0.2595 | 0.8286 | +22.09% | False | False |
+| up_proj | 0 | lowrank_r8 | 0.780916 | 1,575,605 | 328.2 | 0.133613 | 17,418,240 | 756 | 4,115.978841 | 6.5165 | 0.0714 | +98146.95% | False | False |
+| up_proj | 1 | kron_g2 | 0.775717 | 4,358,168 | 732.2 | 0.097854 | 17,418,240 | 756 | 3,874.572591 | 0.3113 | 0.8286 | +24.74% | False | False |
+| up_proj | 2 | lowrank_r8 | 0.414130 | 184,324 | 37.9 | 0.053732 | 17,418,240 | 756 | 1,849.863525 | 0.6034 | 0.6857 | +80.87% | False | False |
+| up_proj | 3 | lowrank_r8 | 0.322853 | 184,324 | 29.0 | 0.470489 | 17,418,240 | 756 | 1,474.845093 | 0.2839 | 0.8000 | +30.42% | True | False |
+| up_proj | 4 | lowrank_r8 | 0.723758 | 1,575,605 | 255.0 | 0.126790 | 17,418,240 | 756 | 3,246.808024 | 0.1791 | 0.7857 | +40.88% | False | False |
+| up_proj | 5 | lowrank_r8 | 0.654607 | 184,324 | 36.5 | 0.126753 | 17,418,240 | 756 | 3,151.747965 | 0.3146 | 0.7857 | +14.65% | False | False |
+| down_proj | 0 | kron_g2 | 0.616473 | 4,358,168 | 914.0 | 0.028517 | 17,418,240 | 756 | 450,198.364583 | 4.5781 | 0.1143 | +13990.42% | False | False |
+| down_proj | 1 | kron_g2 | 0.683983 | 4,358,168 | 919.2 | 0.073358 | 17,418,240 | 756 | 1,361,879.208333 | 0.3702 | 0.7714 | +32.29% | False | False |
+| down_proj | 2 | lowrank_r8 | 0.000840 | 184,324 | 24.2 | 0.069070 | 17,418,240 | 756 | 682.284566 | 0.3638 | 0.7286 | +60.08% | True | False |
+| down_proj | 3 | lowrank_r8 | 0.000280 | 184,324 | 19.7 | 0.069377 | 17,418,240 | 756 | 611.638458 | 0.2543 | 0.7857 | +28.33% | True | False |
+| down_proj | 4 | kron_g2 | 0.674100 | 4,358,168 | 897.6 | 0.040038 | 17,418,240 | 756 | 973,799.625000 | 0.2173 | 0.8143 | +28.91% | False | False |
+| down_proj | 5 | lowrank_r8 | 0.295649 | 184,324 | 20.0 | 0.068175 | 17,418,240 | 756 | 452,582.864583 | 0.2713 | 0.7857 | +8.57% | False | False |
 
-**Falsification rule:** NPC rejected if SVD dominates NPC (lower error AND lower/equal bytes) at matched budget.
+**Summary:**
+- NPC dominates SVD: **3/42** (`up_proj/3`, `down_proj/2`, `down_proj/3`).
+- SVD dominates NPC: **0/42** (NPC's enumerated menu caps `lowrank` at `r=8`, so NPC uses far fewer bytes than SVD's full single-layer dense budget `r=112..756`; thus neither strictly dominates on the other 39/42 pairs).
+- Direct-share baseline exhibits massive error (`611.6`–`1,361,879.2`) because unregularized `pinv(sum_l C_l)` on rank-deficient cross-layer activation covariance amplifies off-subspace components on held-out vectors.
+- Perplexity rel increase ≤ 5%: **16/42 pass, 26/42 fail** (large blowups on early MLP projections: `gate_proj/0`, `up_proj/0`, `down_proj/0`).
+- No `block` operator reported 12 bytes (`block_12_bytes_bugs = 0`). `direct_share_fit` completed without `TypeError`.
+
+**Falsification rule:** NPC rejected if ANY pre-registered criterion fails. Under the current menu (`lowrank` capped at `r=8`), NPC is **REJECTED / NOT ESTABLISHED** (fails perplexity, activation error, and broad SVD dominance).
 
 ---
 
@@ -112,17 +161,17 @@
 
 ## Table 7: Falsification Criteria (PRE-REGISTERED)
 
-| Criterion | Threshold | Status |
-|-----------|-----------|--------|
-| Perplexity relative increase | ≤ 5% | PENDING |
-| Reasoning/factual exact-match decrease | ≤ 2 percentage points | PENDING |
-| 95% paired bootstrap CI upper bound | Below margins | PENDING |
-| Component activation relative error | ≤ 0.05 (screening only) | PENDING |
-| System peak physical memory | < 2,048 MB | PENDING |
-| Generated tokens/sec | ≥ 1 tok/s on named device | PENDING |
-| NPC dominates SVD at matched bytes | YES required | PENDING |
+| Criterion | Threshold | Measured / Status | Verdict |
+|-----------|-----------|-------------------|---------|
+| Perplexity relative increase | ≤ 5% | 16/42 pass, 26/42 fail (up to +98,146.95% on `up_proj/0`) | ❌ FAIL |
+| Reasoning/factual exact-match decrease | ≤ 2 percentage points | Not run (component-level only) | ⏭️ NOT_RUN |
+| 95% paired bootstrap CI upper bound | Below margins | Not computed (3 seeds, 70 held-out tokens) | ⏭️ NOT_RUN |
+| Component activation relative error | ≤ 0.05 (screening only) | 4/42 pass (`q_proj/0`, `k_proj/0`, `down_proj/2`, `down_proj/3`) | ❌ FAIL |
+| System peak physical memory | < 2,048 MB | 1,785.06 MB peak RSS | ✅ PASS |
+| Generated tokens/sec | ≥ 1 tok/s on named device | Not run (single-projection component run) | ⏭️ NOT_RUN |
+| NPC dominates SVD at matched bytes | YES required | 3/42 NPC dominates SVD; 0/42 SVD dominates NPC (unmatched menu cap `r≤8`) | ❌ FAIL |
 
-**Reject NPC if ANY criterion fails.**
+**Overall Verdict:** **REJECTED under current operator menu.** Reject NPC if ANY criterion fails. Re-evaluation requires higher-rank/matched-budget operator enumeration, regularized cross-layer sharing, and full-model benchmarks. No novelty established without verification against ProcrustesGPT/Basis Sharing/DictLLM.
 
 ---
 
@@ -136,11 +185,11 @@
 | Mathematical derivations | ✅ COMPLETE | research/npc_research_plan.md (Phase 4) |
 | Explicit resource budget | ⚠️ PARTIAL | research/npc_results_tables.md (Table 6 — theoretical only) |
 | Algorithm pseudocode | ⚠️ PARTIAL | research/npc_architecture.md (search + allocation) |
-| File-by-file roadmap | ❌ PENDING | — |
+| File-by-file roadmap | ✅ COMPLETE | research/npc_implementation_roadmap.md |
 | Controlled experiment plan | ✅ COMPLETE | research/npc_research_plan.md (Phase 6) |
 | Baseline and ablation matrix | ✅ COMPLETE | research/npc_research_plan.md (Table 5 alternatives) |
 | Blank results tables | ✅ COMPLETE | this document |
-| Regression and negative tests | ✅ COMPLETE | tests/test_npc_compiler.py (17 tests) |
+| Regression and negative tests | ✅ COMPLETE | tests/test_npc_compiler.py (25 tests) |
 | Falsification criteria | ✅ COMPLETE | research/npc_architecture.md (Table 7) |
 | Independent validation protocol | ✅ COMPLETE | research/npc_research_plan.md (Phase 8) |
 | Honest limitations | ✅ COMPLETE | research/npc_research_plan.md |
